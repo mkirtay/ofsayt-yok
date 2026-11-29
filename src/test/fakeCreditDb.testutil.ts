@@ -390,6 +390,8 @@ export function createFakeCreditDb(opts: { now?: () => number } = {}) {
     referral: auto.referral,
     premiumGrant: auto.premiumGrant,
     predictionRecord: auto.predictionRecord,
+    // Takımım paketi bu testlerin konusu değil: kimsenin paketi yok (rota teamPassCovers ile okur).
+    teamPass: { async findFirst() { return null; }, async findMany() { return []; } },
     async $transaction<T>(fn: (tx: ReturnType<typeof client>) => Promise<T>): Promise<T> {
       const ctx: Ctx = { id: Symbol('tx'), undo: [], held: new Set() };
       try {
