@@ -259,6 +259,11 @@ export default function ComparePage({ seo = null }: Partial<ComparePageProps> = 
   const shellUrl = `${siteBaseUrl()}/compare/${slug}`;
   return (
     <Container>
+      {/* GSC 2026-11-29: 83 compare sayfası "standart sayfa olmadan kopya" (önbellek boşken başlık yalnız "Scor3").
+          Sitemap'te yok, aramaya girmesi istenmiyor; bağlantılar izlenmeye devam eder. */}
+      <Head>
+        <meta name="robots" content="noindex, follow" key="robots" />
+      </Head>
       {seo ? (
         <>
           <Head>

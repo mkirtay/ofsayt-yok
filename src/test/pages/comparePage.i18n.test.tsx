@@ -82,6 +82,23 @@ vi.mock('@/hooks/useComparePage', () => ({
 }));
 
 import ComparePage from '@/pages/compare/[slug]';
+import { metaTags, renderHeadTags } from '../headTags.testutil';
+
+describe('<ComparePage /> — arama dizini', () => {
+  it('önbellek boşken de (seo yok) noindex,follow verir', () => {
+    const tags = renderHeadTags(<ComparePage seo={null} />);
+    const robots = metaTags(tags, 'name', 'robots');
+    expect(robots).toHaveLength(1);
+    expect(robots[0].props.content).toBe('noindex, follow');
+  });
+
+  it('önbellek doluyken de noindex,follow verir', () => {
+    const seo = { team1: 'Galatasaray', team2: 'Fenerbahçe', summary: null };
+    const robots = metaTags(renderHeadTags(<ComparePage seo={seo} />), 'name', 'robots');
+    expect(robots).toHaveLength(1);
+    expect(robots[0].props.content).toBe('noindex, follow');
+  });
+});
 
 function render(lang: 'tr' | 'en'): string {
   locale.value = lang;
