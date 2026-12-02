@@ -597,7 +597,7 @@ $match-card-header-blue: var(--text-secondary); // tema-uyumlu (eskiden sabit la
   min-width: 0;
 }
 
-// Sekme: başlık tipografisi (11 px büyük harf) korunur; seçili sekme tek aksiyon rengi (yeşil) alt çizgi + metin.
+// Sekme: 12 px kalın; seçili sekme tek aksiyon rengi (yeşil) alt çizgi + metin.
 .h2hTab {
   flex: 0 1 auto;
   min-width: 0;
@@ -607,11 +607,10 @@ $match-card-header-blue: var(--text-secondary); // tema-uyumlu (eskiden sabit la
   border-bottom: 2px solid transparent;
   background: none;
   font: inherit;
-  font-size: var(--fs-micro);
+  // Büyük harf yok: lang="tr" yabancı takım adını "CİTY" yapıyordu.
+  font-size: var(--fs-caption);
   font-weight: 700;
   color: $color-text-secondary;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   cursor: pointer;
   white-space: nowrap;
   overflow: hidden;
@@ -647,7 +646,6 @@ $match-card-header-blue: var(--text-secondary); // tema-uyumlu (eskiden sabit la
 
   .h2hTab {
     padding: 6px 6px;
-    letter-spacing: 0.02em;
   }
 
   .h2hTabFull {
