@@ -569,6 +569,10 @@
 
 // ── Mobile menu ──────────────────────────────────
 
+// Header'ın DIŞINDA, portal ile uygulama kökünde çizilir (bkz. index.tsx yorumu) → `fixed` gerçekten ekrana göre.
+// Katman: sayfadaki tüm yüzen öğelerin (alt gezinme 110, çerez 120, ✦ asistan 131, lig seçici 1000) ÜSTÜNDE;
+// diyaloglar (1100+), toast (1200) ve yükleme şeridinin altında. Header (100) ile çakışmaz: menü onun altından başlar.
+// Bu sırayı mobileMenuLayer.test.ts tüm SCSS'i tarayarak korur — araya yeni katman girerse test kırılır.
 .mobileMenu {
   position: fixed;
   top: var(--header-height);
@@ -577,8 +581,9 @@
   bottom: 0;
   background: linear-gradient(180deg, $color-surface-dark 0%, $color-surface-dark-alt 100%);
   border-top: 1px solid $color-border-dark;
-  z-index: 95;
-  padding: $spacing-6 $spacing-4 calc(var(--bottom-nav-height) + var(--safe-bottom) + #{$spacing-4});
+  z-index: 1050;
+  color: $color-text-on-dark;
+  padding: $spacing-6 $spacing-4 calc(var(--safe-bottom) + #{$spacing-6});
   display: flex;
   flex-direction: column;
   gap: $spacing-4;
@@ -809,6 +814,11 @@
 
   :global(html[data-chrome-hidden]) .header {
     transform: translateY(-100%);
+  }
+
+  // Menü açıkken logo bandı gizlenmez (menü `top: var(--header-height)` ile hemen altında başlar).
+  :global(html[data-chrome-hidden][data-mobile-menu-open]) .header {
+    transform: none;
   }
 
   @media (prefers-reduced-motion: reduce) {

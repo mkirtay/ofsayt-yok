@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useSession, signOut } from 'next-auth/react';
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { prefetchAiStatsDashboard } from '@/hooks/useAiStatsDashboard';
 import { prefetchHomeHubMatches } from '@/hooks/useHomeHubMatches';
@@ -52,6 +53,9 @@ export default function Header() {
   useEffect(() => {
     if (!mobileMenuOpen) return;
     const unlock = lockBodyScroll();
+    // Menü açıkken header görünür kalsın (mobil ana sayfada kaydırınca gizlenen logo bandı; menü onun hemen altında başlar).
+    const root = document.documentElement;
+    root.setAttribute('data-mobile-menu-open', '');
     const close = () => setMobileMenuOpen(false);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') close();
@@ -72,6 +76,7 @@ export default function Header() {
     mql.addEventListener('change', onMql);
     return () => {
       unlock();
+      root.removeAttribute('data-mobile-menu-open');
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('mousedown', onDown);
       document.removeEventListener('touchstart', onDown);
@@ -215,6 +220,7 @@ export default function Header() {
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label={t('toggleMenu')}
             aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-menu"
           >
             <span />
             <span />
@@ -222,8 +228,18 @@ export default function Header() {
           </button>
         </Container>
 
-        {mobileMenuOpen && (
-          <div ref={menuRef} className={styles.mobileMenu}>
+      </header>
+      {/*
+        Mobil menü PORTAL ile uygulama köküne çizilir — header'ın İÇİNDE DEĞİL. Kök neden (defalarca tekrarlayan hata):
+        header'da `backdrop-filter` / `transform` (gizlenen logo bandı) var; ikisi de `position: fixed` çocuklar için
+        kapsayıcı blok ve yığın bağlamı kurar → menü ekrana değil header kutusuna göre konumlanıyor (yükseklik ≈ yalnız
+        padding, "yarım" görünüm) ve header'ın z-index'ine (100) hapsoluyordu; sayfadaki 105–131'lik katmanlar (ticker,
+        karşılama kartı, ✦ asistan, alt gezinme) üstüne çıkıyordu. Katman sırası: header.module.scss `.mobileMenu`.
+        Koruma testi: src/components/Header/mobileMenuLayer.test.ts
+      */}
+      {mobileMenuOpen &&
+        createPortal(
+          <div ref={menuRef} className={styles.mobileMenu} id="mobile-menu">
             <HeaderSearch onNavigate={() => setMobileMenuOpen(false)} />
             <nav className={styles.mobileNav}>
               <Link href="/bugun" className={styles.mobileNavLink}>
@@ -309,9 +325,9 @@ export default function Header() {
                 <LangFlag lang={targetLang} className={styles.flag} />
               </button>
             </div>
-          </div>
+          </div>,
+          document.querySelector('[data-app-root]') ?? document.body,
         )}
-      </header>
     </>
   );
 }
