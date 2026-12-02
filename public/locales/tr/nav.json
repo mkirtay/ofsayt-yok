@@ -49,5 +49,10 @@
   "gameLong": "{{game}}: skorları tahmin et",
   "today": "Bugün",
   "referees": "Hakemler",
-  "rulesCorner": "Kural Köşesi"
+  "rulesCorner": "Kural Köşesi",
+  "search": {
+    "placeholder": "Takım, oyuncu veya lig ara…",
+    "label": "Takım, oyuncu veya lig ara",
+    "players": "Oyuncular"
+  }
 }

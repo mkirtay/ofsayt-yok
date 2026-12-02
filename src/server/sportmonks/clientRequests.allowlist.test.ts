@@ -37,6 +37,8 @@ const CASES: [string, string, Record<string, string>][] = [
   ['lig adı (favoriler)', 'football/leagues/600', {}],
   ['takım adı (favoriler)', 'football/teams/34', {}],
   ['takım arama (Türkçe, boşluk)', 'football/teams/search/fenerbahçe spor', {}],
+  ['oyuncu arama (başlık)', 'football/players/search/Mauro Icardi', {}],
+  ['oyuncu arama (Türkçe)', 'football/players/search/Kerem Aktürkoğlu', {}],
   ['takım sayfası özeti', 'football/teams/34', { include: TEAM_OVERVIEW_INCLUDE }],
   ['takım istatistik + sakatlar', 'football/teams/34', { include: TEAM_STATS_INCLUDE, filters: 'teamStatisticSeasons:25749,25580' }],
   ['takım sıradaki maçlar', 'football/teams/34', { include: TEAM_UPCOMING_INCLUDE }],

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { HOME_SIDEBAR_LEAGUES } from '@/config/leagues';
 import { useTeamSearch } from '@/hooks/useTeamSearch';
+import { usePlayerSearch } from '@/hooks/usePlayerSearch';
 import { useTranslation } from '@/lib/i18n';
 import { resolveSidebarLeagueLogo } from '@/utils/leagueLogo';
 import { leagueDisplayName, leagueSearchTerms } from '@/utils/leagueName';
@@ -20,6 +21,7 @@ type Props = {
 export default function HeaderSearch({ onNavigate, expandable = false, onExpandedChange }: Props) {
   const { t } = useTranslation('match');
   const { t: tl } = useTranslation('leagues');
+  const { t: tn } = useTranslation('nav');
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState(!expandable);
@@ -27,7 +29,10 @@ export default function HeaderSearch({ onNavigate, expandable = false, onExpande
   const inputRef = useRef<HTMLInputElement>(null);
 
   const trimmed = query.trim();
-  const { teams, loading, active } = useTeamSearch(query);
+  const { teams, loading: teamsLoading, active } = useTeamSearch(query);
+  // Oyuncular 3. harften itibaren (takım/lig 2. harfte başlar); iki istek paralel, gruplar geldikçe dolar.
+  const { players, loading: playersLoading } = usePlayerSearch(query);
+  const loading = teamsLoading || playersLoading;
 
   // Ligler yerel listeden anında filtrelenir.
   const leagueHits = useMemo(() => {
@@ -81,7 +86,7 @@ export default function HeaderSearch({ onNavigate, expandable = false, onExpande
     onNavigate?.();
   }
 
-  const empty = active && !loading && teams.length === 0 && leagueHits.length === 0;
+  const empty = active && !loading && teams.length === 0 && players.length === 0 && leagueHits.length === 0;
 
   return (
     <div
@@ -97,7 +102,7 @@ export default function HeaderSearch({ onNavigate, expandable = false, onExpande
         <button
           type="button"
           className={styles.expandBtn}
-          aria-label={t('search.label')}
+          aria-label={tn('search.label')}
           aria-expanded={false}
           onClick={() => {
             setExpandedBoth(true);
@@ -111,8 +116,8 @@ export default function HeaderSearch({ onNavigate, expandable = false, onExpande
         tabIndex={expandable && !expanded ? -1 : undefined}
         type="search"
         className={styles.input}
-        placeholder={t('search.placeholder')}
-        aria-label={t('search.label')}
+        placeholder={tn('search.placeholder')}
+        aria-label={tn('search.label')}
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);
@@ -148,7 +153,22 @@ export default function HeaderSearch({ onNavigate, expandable = false, onExpande
               ))}
             </>
           )}
-          {loading && teams.length === 0 && <div className={styles.note}>{t('search.searching')}</div>}
+          {players.length > 0 && (
+            <>
+              <div className={styles.groupLabel}>{tn('search.players')}</div>
+              {players.map((p) => (
+                <Link key={p.id} href={`/players/${p.id}`} prefetch={false} className={styles.hit} onClick={close}>
+                  {p.photo ? (
+                    <TeamLogo src={p.photo} alt="" width={18} height={18} className={`${styles.logo} ${styles.photo}`} />
+                  ) : (
+                    <span className={`${styles.logoPh} ${styles.photo}`} />
+                  )}
+                  <span>{p.name}</span>
+                </Link>
+              ))}
+            </>
+          )}
+          {loading && teams.length === 0 && players.length === 0 && <div className={styles.note}>{t('search.searching')}</div>}
           {empty && <div className={styles.note}>{t('search.noResults')}</div>}
         </div>
       ) : null}

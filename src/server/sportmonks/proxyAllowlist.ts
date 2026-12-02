@@ -45,6 +45,8 @@ const PATH_PATTERNS: { name: string; re: RegExp }[] = [
   // `;`, `=`, `<`, `>` vb. yok; `%`, `?`, `#`, `/`, `\` zaten güvensiz segment (400).
   { name: 'teams/search/{q}', re: /^football\/teams\/search\/[\p{L}\p{M}\p{N} .'’&(),-]{1,60}$/u },
   { name: 'players/{id}', re: new RegExp(`^football/players/${ID}$`) },
+  // Başlık araması oyuncu grubu (`usePlayerSearch`, en az 3 harf) — takım aramasıyla aynı karakter kümesi; include yok.
+  { name: 'players/search/{q}', re: /^football\/players\/search\/[\p{L}\p{M}\p{N} .'’&(),-]{1,60}$/u },
 ];
 
 /** Include token'ları (`;` ile ayrılmış; `:alan,alan` seçimi yok sayılır). */

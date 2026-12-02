@@ -158,6 +158,12 @@
   flex-shrink: 0;
 }
 
+// Oyuncu fotoğrafı: logolar `contain` (şeffaf arma), yüz fotoğrafı yuvarlak + `cover`.
+.photo {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
 .logoPh {
   width: 18px;
   height: 18px;

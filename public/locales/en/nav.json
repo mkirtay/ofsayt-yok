@@ -49,5 +49,10 @@
   "gameLong": "{{game}}: predict the scores",
   "today": "Today",
   "referees": "Referees",
-  "rulesCorner": "Rules Corner"
+  "rulesCorner": "Rules Corner",
+  "search": {
+    "placeholder": "Search team, player or league…",
+    "label": "Search team, player or league",
+    "players": "Players"
+  }
 }
