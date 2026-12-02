@@ -148,11 +148,66 @@ $match-card-header-blue: var(--text-secondary); // tema-uyumlu (eskiden sabit la
   flex-direction: column;
   align-items: center;
   gap: $spacing-2;
+  min-width: 0;
+  max-width: 100%;
+  color: inherit;
+}
+
+// Logo ve ad ayrı bağlantı (aynı takım sayfası): ad satırında sıra rozeti ayrı bir bağlantı (puan durumu).
+.teamLogoLink {
+  display: block;
+  line-height: 0;
+
+  &:hover ~ .teamName .teamNameLink {
+    color: $color-primary;
+  }
+}
+
+.teamNameLink {
   color: inherit;
   text-decoration: none;
 
-  &:hover .teamName {
+  &:hover {
     color: $color-primary;
+  }
+}
+
+// Takımın turnuva tablosundaki sırası: adın dış tarafında küçük nötr rozet ("3."), tıklanınca puan durumu.
+.rankBadge {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 18px;
+  padding: 0 4px;
+  border: 1px solid $color-border;
+  border-radius: 4px;
+  background: $color-muted;
+  color: $color-text-secondary;
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  transition: $transition-base;
+
+  // Dokunma alanı ≈ 40 px (görünür rozet küçük kalır)
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -11px -8px;
+  }
+
+  &:hover {
+    color: $color-primary-text;
+    border-color: currentColor;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-action-text);
+    outline-offset: 2px;
   }
 }
 
@@ -186,7 +241,10 @@ $match-card-header-blue: var(--text-secondary); // tema-uyumlu (eskiden sabit la
 // Kırmızı kart adın DIŞ tarafına mutlak konumlu: ortalanmış ad yerinde kalır (kart akışta yer kaplamaz).
 .teamNameText {
   position: relative;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
 }
 
 .redCardHome,

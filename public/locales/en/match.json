@@ -43,6 +43,7 @@
   "formWin": "Win",
   "formLoss": "Loss",
   "formDraw": "Draw",
+  "rankBadge": "#{{rank}} in {{league}} ({{points}} pts)",
   "formCard": { "home": "(H)", "away": "(A)" },
   "aggregate": {
     "short": "Agg. {{home}}–{{away}}",

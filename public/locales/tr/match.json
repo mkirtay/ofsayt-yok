@@ -41,6 +41,7 @@
   "formWin": "Galibiyet",
   "formLoss": "Mağlubiyet",
   "formDraw": "Beraberlik",
+  "rankBadge": "{{league}} {{rank}}. sırada ({{points}} puan)",
   "formCard": { "home": "(E)", "away": "(D)" },
   "aggregate": {
     "short": "Top. {{home}}–{{away}}",

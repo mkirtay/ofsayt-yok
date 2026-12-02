@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Router from 'next/router';
 import Link from 'next/link';
 import { useTranslation } from '@/lib/i18n';
-import MatchCard from '@/components/MatchCard';
+import MatchCard, { type MatchRankBadges } from '@/components/MatchCard';
 import EventTimeline from '@/components/EventTimeline';
 import Lineup from '@/components/Lineup';
 import type { Head2HeadData } from '@/services/liveScoreService';
@@ -52,6 +52,8 @@ type Props = {
   initialH2h?: Head2HeadData | null;
   /** SSR'da hazırlanan AI analizi ücretsiz önizlemesi (yalnız sayfa) — AI sekmesi ilk HTML'de gizli çizilir. */
   initialAnalysisPreview?: AnalysisPreview | null;
+  /** Takım sıra rozetleri (yalnız sayfa, SSR önbelleği); bkz. MatchCard `rankBadges`. */
+  rankBadges?: MatchRankBadges | null;
   /** Maç tahmin oyununda (yalnız sayfa, SSR) → sekmelerin üstünde "skorunu tahmin et" kartı; yer ilk HTML'de (CLS yok). */
   gameSlot?: GameSlot | null;
 };
@@ -90,7 +92,7 @@ export { tabFromSearch } from './tabDeepLink';
  * `/matches/[slug]` sayfası ile split-view paneli aynı bileşeni kullanır; yükleme
  * durumlarında alt bileşenler kendi iskeletlerini (skeleton) gösterir.
  */
-export default function MatchDetailContent({ detail, requestedMatchId, variant = 'page', initialH2h, initialAnalysisPreview = null, gameSlot = null }: Props) {
+export default function MatchDetailContent({ detail, requestedMatchId, variant = 'page', initialH2h, initialAnalysisPreview = null, gameSlot = null, rankBadges = null }: Props) {
   const { t } = useTranslation('match');
   const { match, matchLoading, statsLoading, eventsLoading, lineupsLoading } = detail;
   const effectiveMatchId = detail.matchId || requestedMatchId;
@@ -299,7 +301,7 @@ export default function MatchDetailContent({ detail, requestedMatchId, variant =
 
   return (
     <div ref={contentRef} className={`${styles.content} ${variant === 'panel' ? styles.contentPanel : ''}`.trim()}>
-      <MatchCard match={match} loading={matchLoading} initialH2h={initialH2h} />
+      <MatchCard match={match} loading={matchLoading} initialH2h={initialH2h} rankBadges={rankBadges} />
       {myCounts ? (
         <div className={styles.countersLine}>
           <MatchCountersBadge counts={myCounts} variant="header" />

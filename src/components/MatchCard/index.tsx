@@ -19,6 +19,7 @@ import { useTurkeyTeamTiers } from '@/hooks/useTurkeyTeamTiers';
 import { isTurkishCupMatch } from '@/utils/cupTeamTier';
 import { getTeamsHead2Head, type Head2HeadData, type Head2HeadRecentMatch, type Head2HHistoricalMatch } from '@/services/liveScoreService';
 import { TEAM_SHORT_NAMES } from '@/config/teamShortNames';
+import { withLocative, type StandingsSide } from '@/utils/matchStandingsLine';
 import { MatchCardSkeleton } from '@/components/Skeleton';
 import TeamLogo from '@/components/TeamLogo';
 import { impliedProbabilities } from '@/utils/impliedProbability';
@@ -43,6 +44,27 @@ interface MatchCardProps {
    * istemci çeker ve yer iskeletle ayrılır.
    */
   initialH2h?: Head2HeadData | null;
+  /**
+   * Takımların turnuva tablosundaki sırası (SSR, yalnız önbellek; uygunluk `standingsBadgeEligible`). Yoksa rozet
+   * çizilmez ve yer de ayrılmaz.
+   */
+  rankBadges?: MatchRankBadges | null;
+}
+
+export type MatchRankBadges = { leagueHref: string | null; home: StandingsSide | null; away: StandingsSide | null };
+
+/** Takım adının yanındaki küçük sıra rozeti ("3."); tıklanınca puan durumu. */
+function RankBadge({ side, href, label, className }: { side: StandingsSide; href: string | null; label: string; className: string }) {
+  const content = `${side.rank}.`;
+  return href ? (
+    <Link href={href} prefetch={false} className={className} title={label} aria-label={label} data-testid="rank-badge">
+      {content}
+    </Link>
+  ) : (
+    <span className={className} title={label} aria-label={label} role="img" data-testid="rank-badge">
+      {content}
+    </span>
+  );
 }
 
 function formatTrDate(isoDate: string | undefined): string {
@@ -173,7 +195,7 @@ function H2hSkeleton({ className }: { className?: string }) {
   );
 }
 
-export default function MatchCard({ match, loading, initialH2h }: MatchCardProps) {
+export default function MatchCard({ match, loading, initialH2h, rankBadges }: MatchCardProps) {
   const { t } = useTranslation('match');
   const { t: tl } = useTranslation('leagues');
   // Form + karşılaşma geçmişi tek state'te, takım çiftine bağlı. SSR verdiyse onunla başlar (istek yok, kart uzamaz).
@@ -321,6 +343,53 @@ export default function MatchCard({ match, loading, initialH2h }: MatchCardProps
   const refereeText = refereeName || (isPre && !special ? ts('refereeTba') : '');
   const refereeStatsAvailable = Boolean(refereeName && match.referee_id && match.season_id);
   const refStatsId = `referee-stats-${match.id}`;
+  // Sıra rozeti: "Premier League'de 3. sırada (28 puan)" — kısa lig adı (kart başlığındaki tam ad değil).
+  const rankLeague = leagueNameById(match.competition?.id, match.competition?.name, tl);
+  const rankLabel = (s: StandingsSide) =>
+    t('rankBadge', { league: locale === 'en' ? rankLeague : withLocative(rankLeague), rank: s.rank, points: s.points });
+  const teamBlock = (sideKey: 'home' | 'away') => {
+    const team = sideKey === 'home' ? match.home : match.away;
+    const name = sideKey === 'home' ? homeName : awayName;
+    const logo = sideKey === 'home' ? homeLogo : awayLogo;
+    const href = teamHref(team?.id || '', name);
+    const rank = rankBadges?.[sideKey] ?? null;
+    const badge =
+      rank && rankLeague ? <RankBadge side={rank} href={rankBadges?.leagueHref ?? null} label={rankLabel(rank)} className={styles.rankBadge} /> : null;
+    return (
+      <div className={styles.team}>
+        <div className={styles.teamLink}>
+          {/* Logo ve ad aynı takım sayfasına; ekran okuyucu / Tab için tek bağlantı (ad), sıra rozeti ayrı bağlantı. */}
+          <Link href={href} className={styles.teamLogoLink} tabIndex={-1} aria-hidden="true">
+            {logo ? (
+              <TeamLogo src={logo} alt="" className={styles.logo} width={56} height={56} priority />
+            ) : (
+              <div className={styles.logoPlaceholder}>{name.charAt(0)}</div>
+            )}
+          </Link>
+          <div className={styles.teamName}>
+            <span className={styles.teamNameText}>
+              {sideKey === 'home' ? badge : null}
+              <Link href={href} className={styles.teamNameLink}>
+                {name}
+              </Link>
+              {sideKey === 'away' ? badge : null}
+              <RedCardBadge
+                count={redCardCountFor(match, sideKey)}
+                size="md"
+                className={sideKey === 'home' ? styles.redCardHome : styles.redCardAway}
+              />
+            </span>
+          </div>
+          <TeamTierBadge match={match} teamId={team?.id} tiers={cupTiers} />
+        </div>
+        <CoachLink
+          name={sideKey === 'home' ? match.coaches?.home : match.coaches?.away}
+          id={sideKey === 'home' ? match.coaches?.homeId : match.coaches?.awayId}
+          full={sideKey === 'home' ? match.coaches?.homeFull : match.coaches?.awayFull}
+        />
+      </div>
+    );
+  };
 
   const showFormRow = homeForm.length > 0 || awayForm.length > 0;
   const homeRecent: Head2HeadRecentMatch[] = homeBrief?.recent ?? [];
@@ -560,23 +629,7 @@ export default function MatchCard({ match, loading, initialH2h }: MatchCardProps
 
       <div className={styles.teamsContainer}>
         <div className={styles.teamsTopRow}>
-          <div className={styles.team}>
-            <Link href={teamHref(match.home?.id || '', homeName)} className={styles.teamLink}>
-              {homeLogo ? (
-                <TeamLogo src={homeLogo} alt={homeName} className={styles.logo} width={56} height={56} priority />
-              ) : (
-                <div className={styles.logoPlaceholder}>{homeName.charAt(0)}</div>
-              )}
-              <div className={styles.teamName}>
-                <span className={styles.teamNameText}>
-                  {homeName}
-                  <RedCardBadge count={redCardCountFor(match, 'home')} size="md" className={styles.redCardHome} />
-                </span>
-              </div>
-              <TeamTierBadge match={match} teamId={match.home?.id} tiers={cupTiers} />
-            </Link>
-            <CoachLink name={match.coaches?.home} id={match.coaches?.homeId} full={match.coaches?.homeFull} />
-          </div>
+          {teamBlock('home')}
 
           <div className={styles.scoreContainer}>
             {minuteBadgeText ? (
@@ -627,23 +680,7 @@ export default function MatchCard({ match, loading, initialH2h }: MatchCardProps
             ) : null}
           </div>
 
-          <div className={styles.team}>
-            <Link href={teamHref(match.away?.id || '', awayName)} className={styles.teamLink}>
-              {awayLogo ? (
-                <TeamLogo src={awayLogo} alt={awayName} className={styles.logo} width={56} height={56} priority />
-              ) : (
-                <div className={styles.logoPlaceholder}>{awayName.charAt(0)}</div>
-              )}
-              <div className={styles.teamName}>
-                <span className={styles.teamNameText}>
-                  {awayName}
-                  <RedCardBadge count={redCardCountFor(match, 'away')} size="md" className={styles.redCardAway} />
-                </span>
-              </div>
-              <TeamTierBadge match={match} teamId={match.away?.id} tiers={cupTiers} />
-            </Link>
-            <CoachLink name={match.coaches?.away} id={match.coaches?.awayId} full={match.coaches?.awayFull} />
-          </div>
+          {teamBlock('away')}
         </div>
 
         {isSecondLeg(match) ? <TiePill match={match} /> : null}

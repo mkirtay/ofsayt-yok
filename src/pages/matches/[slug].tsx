@@ -25,7 +25,7 @@ import { leagueNameById } from '@/utils/leagueName';
 import { resolveMatchPage } from '@/server/resolveMatchPage';
 import { loadAnalysisPreviewForPage, loadPostMatchAnalysisForPage, type PostMatchAnalysisText } from '@/server/analysisPreviewForPage';
 import { loadMatchStandingsLine } from '@/server/matchStandingsLine';
-import { standingsSentence, type MatchStandingsLine } from '@/utils/matchStandingsLine';
+import { standingsBadgeEligible, standingsSentence, type MatchStandingsLine } from '@/utils/matchStandingsLine';
 import type { AnalysisPreview } from '@/utils/analysisPreview';
 import { analysisPaywallJsonLd } from '@/utils/analysisPaywall';
 import { defaultMatchPageOptionalDeps, loadMatchPageOptionalSections } from '@/server/matchPageOptional';
@@ -521,6 +521,12 @@ export default function MatchDetail({
                 detail={detail}
                 requestedMatchId={requestedMatchId}
                 initialH2h={initialH2h}
+                // Sıra rozeti yalnız maçın kendi turnuva tablosundan (kupa/eleme/milli maç: yok) — SSR önbelleği, ek istek yok.
+                rankBadges={
+                  standingsLine && initialMatch && standingsBadgeEligible(initialMatch)
+                    ? { leagueHref: standingsLine.leagueHref, home: standingsLine.home, away: standingsLine.away }
+                    : null
+                }
                 initialAnalysisPreview={initialAnalysisPreview ?? null}
                 gameSlot={gameSlot ?? null}
               />
