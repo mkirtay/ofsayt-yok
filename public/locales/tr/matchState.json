@@ -83,6 +83,10 @@
     }
   },
   "h2h": {
+    "tabShort": "Karşılıklı",
+    "tabsLabel": "Karşılaşma geçmişi ve son maçlar",
+    "teamRecent": "{{team}} son maçlar",
+    "recentNone": "Son maç verisi yok.",
     "showAll": "Tümünü göster",
     "none": "Bu iki takımın karşılaşma geçmişi yok.",
     "loadError": "Karşılaşma geçmişi yüklenemedi.",

@@ -86,6 +86,10 @@
     }
   },
   "h2h": {
+    "tabShort": "H2H",
+    "tabsLabel": "Head-to-head and recent matches",
+    "teamRecent": "{{team}} recent",
+    "recentNone": "No recent match data.",
     "showAll": "Show all",
     "none": "These teams have no head-to-head history.",
     "loadError": "Couldn't load the head-to-head.",

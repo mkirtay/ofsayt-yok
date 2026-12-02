@@ -532,6 +532,119 @@ $match-card-header-blue: var(--text-secondary); // tema-uyumlu (eskiden sabit la
   letter-spacing: 0.04em;
 }
 
+.h2hTabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 $spacing-3 $spacing-2;
+  min-width: 0;
+}
+
+// Sekme: başlık tipografisi (11 px büyük harf) korunur; seçili sekme tek aksiyon rengi (yeşil) alt çizgi + metin.
+.h2hTab {
+  flex: 0 1 auto;
+  min-width: 0;
+  min-height: 32px;
+  padding: 6px $spacing-2;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  color: $color-text-secondary;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: $transition-base;
+
+  &:hover {
+    color: $color-text;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-action-text);
+    outline-offset: -2px;
+    border-radius: 4px;
+  }
+}
+
+.h2hTabActive {
+  color: $color-primary-text;
+  border-bottom-color: $color-primary;
+}
+
+.h2hTabShort {
+  display: none;
+}
+
+// Dar ekranda kısa etiketler ("Karşılıklı" | "GS" | "FB"); yine sığmazsa üç nokta.
+@media (max-width: 479px) {
+  .h2hTabs {
+    padding: 0 $spacing-2 $spacing-2;
+    gap: 0;
+  }
+
+  .h2hTab {
+    padding: 6px 6px;
+    letter-spacing: 0.02em;
+  }
+
+  .h2hTabFull {
+    display: none;
+  }
+
+  .h2hTabShort {
+    display: inline;
+  }
+}
+
+.h2hPanels {
+  display: grid;
+}
+
+.h2hPanel {
+  grid-area: 1 / 1;
+  align-self: start; // kendi içerik yüksekliği ("Tümünü göster" ölçümü seçili panele bakar)
+  min-width: 0;
+}
+
+.h2hPanelHidden {
+  visibility: hidden;
+}
+
+// Takım sekmesi: skor, takımın sonucunun renginde (G yeşil / B gri / M kırmızı) — Son 5 Maç kutularıyla aynı renkler.
+.h2hResult {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-weight: 700;
+  color: var(--color-on-status);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.h2hResultWin {
+  @include form-badge-win;
+}
+
+.h2hResultDraw {
+  @include form-badge-draw;
+}
+
+.h2hResultLoss {
+  @include form-badge-loss;
+}
+
 .h2hTableScroll {
   overflow-x: auto;
   padding: 0 $spacing-3;

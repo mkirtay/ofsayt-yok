@@ -17,7 +17,8 @@ import TeamTierBadge from '@/components/TeamTierBadge';
 import RedCardBadge, { redCardCountFor } from '@/components/RedCardBadge';
 import { useTurkeyTeamTiers } from '@/hooks/useTurkeyTeamTiers';
 import { isTurkishCupMatch } from '@/utils/cupTeamTier';
-import { getTeamsHead2Head, type Head2HeadData, type Head2HHistoricalMatch } from '@/services/liveScoreService';
+import { getTeamsHead2Head, type Head2HeadData, type Head2HeadRecentMatch, type Head2HHistoricalMatch } from '@/services/liveScoreService';
+import { TEAM_SHORT_NAMES } from '@/config/teamShortNames';
 import { MatchCardSkeleton } from '@/components/Skeleton';
 import TeamLogo from '@/components/TeamLogo';
 import { impliedProbabilities } from '@/utils/impliedProbability';
@@ -111,6 +112,9 @@ export function H2hError({ message, retryLabel, onRetry }: { message: string; re
   );
 }
 
+export type H2hTab = 'h2h' | 'home' | 'away';
+const H2H_TABS: readonly H2hTab[] = ['h2h', 'home', 'away'];
+
 export type H2hBoxMode = 'skeleton' | 'error' | 'reserved' | 'none' | 'sections';
 
 /**
@@ -183,6 +187,7 @@ export default function MatchCard({ match, loading, initialH2h }: MatchCardProps
   const [reserveH2h] = useState(() => initialH2h === undefined);
   const [h2hExpanded, setH2hExpanded] = useState(false);
   const [h2hClipped, setH2hClipped] = useState(false);
+  const [h2hTab, setH2hTab] = useState<H2hTab>('h2h');
   const reservedRef = useRef<HTMLDivElement>(null);
 
   function minuteBadgeLabel(status: string, time: string): string | null {
@@ -214,7 +219,13 @@ export default function MatchCard({ match, loading, initialH2h }: MatchCardProps
   const h2hError = h2hCurrent?.error === true;
   const h2hData = h2hError ? null : h2hCurrent ? (h2hCurrent.data ?? null) : teamKey ? undefined : null;
   const h2hPending = h2hData === undefined && !h2hError;
-  const h2hHasTable = Boolean(h2hData && Array.isArray(h2hData.h2h) && h2hData.h2h.length > 0);
+  // Tablo alanı: karşılaşma geçmişi ya da takımlardan birinin son maçları (sekmeler) varsa.
+  const h2hHasTable = Boolean(
+    h2hData &&
+      ((Array.isArray(h2hData.h2h) && h2hData.h2h.length > 0) ||
+        (h2hData.team1.recent?.length ?? 0) > 0 ||
+        (h2hData.team2.recent?.length ?? 0) > 0),
+  );
   const h2hHasForm = Boolean(
     h2hData && ((h2hData.team1.overall_form?.length ?? 0) > 0 || (h2hData.team2.overall_form?.length ?? 0) > 0),
   );
@@ -230,8 +241,12 @@ export default function MatchCard({ match, loading, initialH2h }: MatchCardProps
   const h2hReserved = h2hMode === 'reserved';
   useEffect(() => {
     const el = reservedRef.current;
-    setH2hClipped(el ? el.scrollHeight > el.clientHeight + 1 : false);
-  }, [h2hReserved, h2hData]);
+    if (!el) return setH2hClipped(false);
+    // Sekmeler üst üste (en uzun panel kutuyu doldurur): yalnız SEÇİLİ panelin sonu kutuyu aşıyorsa "Tümünü göster".
+    const active = el.querySelector<HTMLElement>('[data-active-panel="true"]');
+    const bottom = active ? active.getBoundingClientRect().bottom - el.getBoundingClientRect().top : el.scrollHeight;
+    setH2hClipped(bottom > el.clientHeight + 1);
+  }, [h2hReserved, h2hData, h2hTab]);
   const team1IsHome = h2hData ? Number(h2hData.team1.id) === match?.home?.id : true;
   const homeBrief = h2hData ? (team1IsHome ? h2hData.team1 : h2hData.team2) : undefined;
   const awayBrief = h2hData ? (team1IsHome ? h2hData.team2 : h2hData.team1) : undefined;
@@ -308,7 +323,96 @@ export default function MatchCard({ match, loading, initialH2h }: MatchCardProps
   const refStatsId = `referee-stats-${match.id}`;
 
   const showFormRow = homeForm.length > 0 || awayForm.length > 0;
-  const showH2hTable = h2hHistory.length > 0;
+  const homeRecent: Head2HeadRecentMatch[] = homeBrief?.recent ?? [];
+  const awayRecent: Head2HeadRecentMatch[] = awayBrief?.recent ?? [];
+  // Dar ekranda (≤ 479 px) kısa etiket: "Karşılıklı" | kısa takım adı (teamShortNames, yoksa ad); tam ad aria-label'da.
+  // Sekmeler: karşılaşma geçmişi + iki takımın son maçları (aynı yanıttan, ek istek yok). Hiçbirinde veri yoksa eski
+  // davranış: formun altında "geçmiş yok" notu.
+  const showH2hTable = h2hHistory.length > 0 || homeRecent.length > 0 || awayRecent.length > 0;
+  const tabDefs: { key: H2hTab; full: string; short: string }[] = [
+    { key: 'h2h', full: t('h2hHistory'), short: ts('h2h.tabShort') },
+    {
+      key: 'home',
+      full: ts('h2h.teamRecent', { team: homeName }),
+      short: TEAM_SHORT_NAMES[Number(match.home?.id)] ?? homeName,
+    },
+    {
+      key: 'away',
+      full: ts('h2h.teamRecent', { team: awayName }),
+      short: TEAM_SHORT_NAMES[Number(match.away?.id)] ?? awayName,
+    },
+  ];
+  const tabIdBase = `h2h-${match.id}`;
+  const onTabKey = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    const i = H2H_TABS.indexOf(h2hTab);
+    const next = e.key === 'ArrowRight' ? (i + 1) % 3 : e.key === 'ArrowLeft' ? (i + 2) % 3 : e.key === 'Home' ? 0 : e.key === 'End' ? 2 : -1;
+    if (next < 0) return;
+    e.preventDefault();
+    setH2hTab(H2H_TABS[next]!);
+    (e.currentTarget.parentElement?.children[next] as HTMLElement | undefined)?.focus();
+  };
+
+  const h2hTableHead = (
+    <>
+      <colgroup>
+        <col className={styles.h2hColDate} />
+        <col className={styles.h2hColHome} />
+        <col className={styles.h2hColScore} />
+        <col className={styles.h2hColAway} />
+        <col className={styles.h2hColHt} />
+      </colgroup>
+      <thead>
+        <tr>
+          <th>{t('h2hDate')}</th>
+          <th className={styles.h2hThHome}>{t('h2hHome')}</th>
+          <th>{t('h2hScore')}</th>
+          <th className={styles.h2hThAway}>{t('h2hAway')}</th>
+          <th>{t('h2hHt')}</th>
+        </tr>
+      </thead>
+    </>
+  );
+
+  /** Takım sekmesi tablosu: H2H ile aynı düzen; kazanan yeşil (aynı mantık), skor takımın G/B/M renginde. */
+  const recentTable = (rows: Head2HeadRecentMatch[]) =>
+    rows.length === 0 ? (
+      <p className={styles.h2hNone} data-testid="recent-none">{ts('h2h.recentNone')}</p>
+    ) : (
+      <div className={styles.h2hTableScroll}>
+        <table className={styles.h2hTable}>
+          {h2hTableHead}
+          <tbody>
+            {rows.map((row) => {
+              const winner = h2hWinner(row.score, row.ps_score);
+              const finishKey = row.finish ? finishedLabelKey(row) : null;
+              const resultCls =
+                row.result === 'W' ? styles.h2hResultWin : row.result === 'L' ? styles.h2hResultLoss : styles.h2hResultDraw;
+              const resultText = row.result === 'W' ? t('formWin') : row.result === 'L' ? t('formLoss') : t('formDraw');
+              return (
+                <tr key={row.id} className={styles.h2hTr}>
+                  <td className={styles.h2hTdDate}>{h2hDateCell(row.date)}</td>
+                  <td className={`${styles.h2hTdHome} ${winner === 'home' ? styles.h2hWinner : ''}`.trim()}>{row.home_name || '—'}</td>
+                  <td className={styles.h2hTdScore}>
+                    <Link
+                      href={buildMatchHref({ id: Number(row.id), home_name: row.home_name, away_name: row.away_name })}
+                      className={`${styles.h2hResult} ${resultCls}`}
+                      prefetch={false}
+                      rel="nofollow"
+                      aria-label={`${resultText}: ${row.home_name ?? ''} ${row.score ?? ''} ${row.away_name ?? ''}`}
+                    >
+                      {row.score?.trim() || '—'}
+                    </Link>
+                    {finishKey ? <span className={styles.h2hFinishTag}>{t(finishKey)}</span> : null}
+                  </td>
+                  <td className={`${styles.h2hTdAway} ${winner === 'away' ? styles.h2hWinner : ''}`.trim()}>{row.away_name || '—'}</td>
+                  <td>{compactHt(row.ht_score)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    );
 
   const h2hSections = (
     <>
@@ -327,56 +431,85 @@ export default function MatchCard({ match, loading, initialH2h }: MatchCardProps
 
       {showH2hTable ? (
         <div className={styles.h2hTableWrap}>
-          <div className={styles.h2hTableTitle}>{t('h2hHistory')}</div>
-          <div className={styles.h2hTableScroll}>
-            <table className={styles.h2hTable}>
-              <colgroup>
-                <col className={styles.h2hColDate} />
-                <col className={styles.h2hColHome} />
-                <col className={styles.h2hColScore} />
-                <col className={styles.h2hColAway} />
-                <col className={styles.h2hColHt} />
-              </colgroup>
-              <thead>
-                <tr>
-                  <th>{t('h2hDate')}</th>
-                  <th className={styles.h2hThHome}>{t('h2hHome')}</th>
-                  <th>{t('h2hScore')}</th>
-                  <th className={styles.h2hThAway}>{t('h2hAway')}</th>
-                  <th>{t('h2hHt')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {h2hHistory.map((row) => {
-                  // Kazanan kalın ve vurgulu; beraberlikte ikisi nötr. Uzatma / penaltı: skorun yanında küçük etiket.
-                  const winner = h2hWinner(row.score, row.ps_score);
-                  const finishKey = row.finish ? finishedLabelKey(row) : null;
-                  return (
-                    <tr key={row.id} className={styles.h2hTr}>
-                      <td className={styles.h2hTdDate}>{h2hDateCell(row.date)}</td>
-                      <td className={`${styles.h2hTdHome} ${winner === 'home' ? styles.h2hWinner : ''}`.trim()}>
-                        {row.home_name || '—'}
-                      </td>
-                      <td className={styles.h2hTdScore}>
-                        <Link
-                          href={buildMatchHref({ id: Number(row.id), home_name: row.home_name, away_name: row.away_name })}
-                          className={styles.h2hScoreLink}
-                          prefetch={false}
-                          {...(h2hFollowed.has(row.id) ? {} : { rel: 'nofollow' })}
-                        >
-                          {row.score?.trim() || '—'}
-                        </Link>
-                        {finishKey ? <span className={styles.h2hFinishTag}>{t(finishKey)}</span> : null}
-                      </td>
-                      <td className={`${styles.h2hTdAway} ${winner === 'away' ? styles.h2hWinner : ''}`.trim()}>
-                        {row.away_name || '—'}
-                      </td>
-                      <td>{compactHt(row.ht_score)}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          <div className={styles.h2hTabs} role="tablist" aria-label={ts('h2h.tabsLabel')}>
+            {tabDefs.map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                id={`${tabIdBase}-tab-${tab.key}`}
+                aria-controls={`${tabIdBase}-panel-${tab.key}`}
+                aria-selected={h2hTab === tab.key}
+                tabIndex={h2hTab === tab.key ? 0 : -1}
+                className={`${styles.h2hTab} ${h2hTab === tab.key ? styles.h2hTabActive : ''}`.trim()}
+                onClick={() => setH2hTab(tab.key)}
+                onKeyDown={onTabKey}
+                title={tab.full}
+                aria-label={tab.full}
+              >
+                <span className={styles.h2hTabFull}>{tab.full}</span>
+                <span className={styles.h2hTabShort} aria-hidden="true">{tab.short}</span>
+              </button>
+            ))}
+          </div>
+          {/* Üç panel aynı ızgara hücresinde üst üste: yükseklik en uzununa göre, sekme değişince kart zıplamaz. */}
+          <div className={styles.h2hPanels}>
+            {H2H_TABS.map((key) => (
+              <div
+                key={key}
+                role="tabpanel"
+                id={`${tabIdBase}-panel-${key}`}
+                aria-labelledby={`${tabIdBase}-tab-${key}`}
+                className={`${styles.h2hPanel} ${h2hTab === key ? '' : styles.h2hPanelHidden}`.trim()}
+                data-testid={`h2h-panel-${key}`}
+                data-active-panel={h2hTab === key}
+                {...(h2hTab === key ? {} : { 'aria-hidden': true, inert: true })}
+              >
+                {key === 'h2h' ? (
+                  h2hHistory.length > 0 ? (
+                    <div className={styles.h2hTableScroll}>
+                      <table className={styles.h2hTable}>
+                        {h2hTableHead}
+                        <tbody>
+                          {h2hHistory.map((row) => {
+                            // Kazanan kalın ve vurgulu; beraberlikte ikisi nötr. Uzatma / penaltı: skorun yanında küçük etiket.
+                            const winner = h2hWinner(row.score, row.ps_score);
+                            const finishKey = row.finish ? finishedLabelKey(row) : null;
+                            return (
+                              <tr key={row.id} className={styles.h2hTr}>
+                                <td className={styles.h2hTdDate}>{h2hDateCell(row.date)}</td>
+                                <td className={`${styles.h2hTdHome} ${winner === 'home' ? styles.h2hWinner : ''}`.trim()}>
+                                  {row.home_name || '—'}
+                                </td>
+                                <td className={styles.h2hTdScore}>
+                                  <Link
+                                    href={buildMatchHref({ id: Number(row.id), home_name: row.home_name, away_name: row.away_name })}
+                                    className={styles.h2hScoreLink}
+                                    prefetch={false}
+                                    {...(h2hFollowed.has(row.id) ? {} : { rel: 'nofollow' })}
+                                  >
+                                    {row.score?.trim() || '—'}
+                                  </Link>
+                                  {finishKey ? <span className={styles.h2hFinishTag}>{t(finishKey)}</span> : null}
+                                </td>
+                                <td className={`${styles.h2hTdAway} ${winner === 'away' ? styles.h2hWinner : ''}`.trim()}>
+                                  {row.away_name || '—'}
+                                </td>
+                                <td>{compactHt(row.ht_score)}</td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : (
+                    <H2hNone message={ts('h2h.none')} />
+                  )
+                ) : (
+                  recentTable(key === 'home' ? homeRecent : awayRecent)
+                )}
+              </div>
+            ))}
           </div>
         </div>
       ) : showFormRow ? (
