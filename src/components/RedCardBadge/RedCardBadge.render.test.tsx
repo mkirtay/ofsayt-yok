@@ -95,7 +95,7 @@ describe('yerleşim: kart adın dış tarafında (ad skora bitişik kalır)', ()
   it('maç başlığı: kart ad kutusunun içinde, mutlak konumlu (ortalanmış ad kaymaz)', () => {
     const html = withQc(<MatchCard match={m({ status: 'FINISHED', red_cards: { home: 0, away: 1 } })} />);
     expect(badges(html)).toEqual(['Kırmızı kart']);
-    expect(html).toMatch(/Manchester City<span role="img" aria-label="Kırmızı kart"[^>]*class="[^"]*redCardAway/);
+    expect(html).toMatch(/Manchester City(?:<\/a>)?<span role="img" aria-label="Kırmızı kart"[^>]*class="[^"]*redCardAway/); // ad kendi bağlantısında (sıra rozeti ayrı bağlantı)
     const scss = readFileSync(join(__dirname, '../MatchCard/matchCard.module.scss'), 'utf8');
     expect(scss).toMatch(/\.redCardAway \{[^}]*position: absolute/);
   });
