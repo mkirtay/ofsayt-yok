@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import fixture from './__fixtures__/accessibleLeagues.json';
 import {
   BIG_FIVE_IDS,
+  BIG_SIX_IDS,
+  SUPER_LIG_ID,
   SECOND_TIER_LEAGUE_IDS,
   compareLeaguePriority,
   leaguePriorityGroup,
@@ -46,6 +48,22 @@ describe('leaguePriorityGroup — gerçek 34 liglik veri kümesiyle', () => {
   it('bilinmeyen lig alt kademe gibi davranmaz: grup 3 (yanlışlıkla 4. gruba atılmaz, 1-2. gruba da çıkmaz)', () => {
     expect(leaguePriorityGroup(999999)).toBe(3);
     expect(leaguePriorityGroup(null)).toBe(3);
+  });
+});
+
+describe('BIG_SIX_IDS — tek kural', () => {
+  it('sıra: Süper Lig, Premier League, La Liga, Bundesliga, Serie A, Ligue 1; eski sabitler buradan türer', () => {
+    expect([...BIG_SIX_IDS]).toEqual([600, 8, 564, 82, 384, 301]);
+    expect(SUPER_LIG_ID).toBe(600);
+    expect([...BIG_FIVE_IDS]).toEqual([8, 564, 82, 384, 301]);
+  });
+
+  it('ana sayfa listesi davranışı değişmedi: 6 büyük lig karışık verilse de BIG_SIX_IDS sırasıyla ve en üstte', () => {
+    const mk = (leagueId: number) => ({ leagueId, competition_name: String(leagueId), country_name: 'X' });
+    const input = [301, 2, 603, 82, 600, 384, 8, 564].map(mk);
+    const sorted = input.sort(compareLeaguePriority).map((x) => x.leagueId);
+    expect(sorted.slice(0, 6)).toEqual([...BIG_SIX_IDS]);
+    expect(sorted.slice(6)).toEqual([2, 603]); // UEFA (grup 3) → Türkiye 1. Lig (grup 4)
   });
 });
 

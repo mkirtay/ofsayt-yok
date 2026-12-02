@@ -22,9 +22,16 @@
  * kalıyordu; alt kademe DEĞİL oldukları için grup 3'te, grubun başında (UEFA sabit sırayla) gösterilir.
  */
 
-export const SUPER_LIG_ID = 600;
-/** Premier League, La Liga, Bundesliga, Serie A, Ligue 1 — SIRA ÖNEMLİ. */
-export const BIG_FIVE_IDS = [8, 564, 82, 384, 301] as const;
+/**
+ * SİTENİN TEK LİG SIRALAMA KURALI — "6 Büyük Lig", bu sırayla: Süper Lig (600), Premier League (8), La Liga (564),
+ * Bundesliga (82), Serie A (384), Ligue 1 (301). Ana sayfa maç listesi (`compareLeaguePriority`) ve sol paneldeki lig
+ * listesi (`config/hubLeagueGroups.ts`) ikisi de buradan türer; sırayı yalnız burada değiştir.
+ * Diğerleri: Türkiye'nin diğer ligleri ve kupası → Avrupa Kupaları → Diğer Avrupa → Amerika → Diğer.
+ */
+export const BIG_SIX_IDS = [600, 8, 564, 82, 384, 301] as const;
+export const SUPER_LIG_ID = BIG_SIX_IDS[0];
+/** Premier League, La Liga, Bundesliga, Serie A, Ligue 1 — SIRA ÖNEMLİ (BIG_SIX_IDS'in Süper Lig'siz hâli). */
+export const BIG_FIVE_IDS: readonly number[] = BIG_SIX_IDS.slice(1);
 /** UEFA CL, EL, ECL, Süper Kupa — grup 3'ün başında bu sırayla. */
 export const UEFA_CLUB_IDS = [2, 5, 2286, 1328] as const;
 
@@ -62,7 +69,7 @@ export function compareLeaguePriority(a: LeaguePriorityInput, b: LeaguePriorityI
   if (ga !== gb) return ga - gb;
 
   if (ga === 2) {
-    return (BIG_FIVE_IDS as readonly number[]).indexOf(a.leagueId!) - (BIG_FIVE_IDS as readonly number[]).indexOf(b.leagueId!);
+    return (BIG_SIX_IDS as readonly number[]).indexOf(a.leagueId!) - (BIG_SIX_IDS as readonly number[]).indexOf(b.leagueId!);
   }
   if (ga === 3) {
     const ua = (UEFA_CLUB_IDS as readonly number[]).indexOf(a.leagueId ?? -1);

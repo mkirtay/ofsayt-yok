@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import trLeagues from '../../public/locales/tr/leagues.json';
 import enLeagues from '../../public/locales/en/leagues.json';
 import { PLAN_SPORTMONKS_LEAGUE_IDS } from '@/config/leagueNameKeys';
+import { BIG_SIX_IDS } from '@/config/leaguePriority';
 import { buildHubLeagueGroups, filterHubLeagueGroups, HUB_LEAGUE_GROUP_ORDER, HUB_LEAGUE_IDS } from './hubLeagueGroups';
 
 /** `useTranslation('leagues').t` taklidi: noktalı anahtar, yoksa anahtarın kendisi. */
@@ -25,20 +26,24 @@ describe('Ligler sekmesi grupları', () => {
   });
 
   it('grup sırası ve başlıklar (TR / EN)', () => {
-    expect(tr.map((g) => g.key)).toEqual(['turkey', 'europeCups', 'bigFive', 'otherEurope', 'americas', 'other']);
+    expect(tr.map((g) => g.key)).toEqual(['bigSix', 'turkey', 'europeCups', 'otherEurope', 'americas', 'other']);
     expect(HUB_LEAGUE_GROUP_ORDER).toEqual(tr.map((g) => g.key));
-    expect(tr.map((g) => g.title)).toEqual(['Türkiye', 'Avrupa Kupaları', '5 Büyük Lig', 'Diğer Avrupa', 'Amerika', 'Diğer']);
-    expect(en.map((g) => g.title)).toEqual(['Turkey', 'European Cups', 'Big Five', 'Other Europe', 'Americas', 'Other']);
+    expect(tr.map((g) => g.title)).toEqual(['6 Büyük Lig', 'Türkiye', 'Avrupa Kupaları', 'Diğer Avrupa', 'Amerika', 'Diğer']);
+    expect(en.map((g) => g.title)).toEqual(['Big Six Leagues', 'Turkey', 'European Cups', 'Other Europe', 'Americas', 'Other']);
   });
 
   it('sabit gruplarda lig sırası', () => {
     const ids = (key: string) => tr.find((g) => g.key === key)!.leagues.map((l) => l.id);
-    expect(ids('turkey')).toEqual([600, 603, 1282, 1283, 606]); // Süper Lig, 1. Lig, 2. Lig'ler, Türkiye Kupası
+    expect(ids('bigSix')).toEqual([600, 8, 564, 82, 384, 301]); // Süper Lig, PL, La Liga, Bundesliga, Serie A, Ligue 1
+    expect(ids('bigSix')).toEqual([...BIG_SIX_IDS]); // tek kaynak
+    expect(ids('turkey')).toEqual([603, 1282, 1283, 606]); // 1. Lig, 2. Lig'ler, Türkiye Kupası
     expect(ids('europeCups')).toEqual([2, 5, 2286, 1328]);
-    expect(ids('bigFive')).toEqual([8, 82, 564, 384, 301]);
     expect(ids('americas')).toEqual([648, 636, 779]); // Brezilya, Arjantin, MLS
     expect(ids('other')).toEqual([944]);
-    expect(names(tr.slice(0, 1))).toEqual(['Süper Lig', '1. Lig', '2. Lig Beyaz', '2. Lig Kırmızı', 'Türkiye Kupası']);
+    expect(names(tr.slice(0, 2))).toEqual([
+      'Süper Lig', 'Premier League', 'La Liga', 'Bundesliga', 'Serie A', 'Ligue 1',
+      '1. Lig', '2. Lig Beyaz', '2. Lig Kırmızı', 'Türkiye Kupası',
+    ]);
   });
 
   it('Diğer Avrupa ülke adına göre alfabetik (dilin kendi sıralamasıyla), aynı ülkede lig → kupa', () => {
@@ -52,11 +57,12 @@ describe('Ligler sekmesi grupları', () => {
     expect(spain).toEqual([567, 570]);
   });
 
-  it('ülke adı lig adında geçiyorsa tekrar yazılmaz; Türkiye ve Avrupa kupalarında hiç yazılmaz', () => {
+  it('ülke adı lig adında geçiyorsa tekrar yazılmaz; Türkiye grubu ve Avrupa kupalarında hiç yazılmaz', () => {
     const row = (id: number) => tr.flatMap((g) => g.leagues).find((l) => l.id === id)!;
     expect(row(636)).toMatchObject({ name: 'Arjantin Liga Profesional', showCountry: false });
     expect(row(9)).toMatchObject({ name: 'Championship', country: 'İngiltere', showCountry: true });
-    expect(row(600).showCountry).toBe(false);
+    expect(row(600)).toMatchObject({ country: 'Türkiye', showCountry: true }); // 6 Büyük Lig'de diğerleri gibi ülkeli
+    expect(row(603).showCountry).toBe(false);
     expect(row(2).showCountry).toBe(false);
   });
 });
@@ -76,10 +82,11 @@ describe('Ligler sekmesi araması (Türkçe karakter duyarsız)', () => {
     expect(ids(filterHubLeagueGroups(tr, 'serie a')).sort((a, b) => a - b)).toEqual([384, 648]);
   });
 
-  it('"turkiye" / "Türkiye" → Türkiye grubunun tamamı, yalnız o grup', () => {
+  it('"turkiye" / "Türkiye" → Süper Lig (6 Büyük Lig içinde) + Türkiye grubunun tamamı', () => {
     const r = filterHubLeagueGroups(tr, 'turkiye');
-    expect(r.map((g) => g.key)).toEqual(['turkey']);
+    expect(r.map((g) => g.key)).toEqual(['bigSix', 'turkey']);
     expect(ids(r)).toEqual([600, 603, 1282, 1283, 606]);
+    expect(ids(filterHubLeagueGroups(en, 'turkey'))).toEqual([600, 603, 1282, 1283, 606]);
     expect(ids(filterHubLeagueGroups(tr, 'Türkiye'))).toEqual(ids(r));
   });
 

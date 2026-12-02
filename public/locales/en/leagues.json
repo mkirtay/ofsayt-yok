@@ -57,9 +57,9 @@
     "secondLeague": "2. Lig"
   },
   "groups": {
+    "bigSix": "Big Six Leagues",
     "turkey": "Turkey",
     "europeCups": "European Cups",
-    "bigFive": "Big Five",
     "otherEurope": "Other Europe",
     "americas": "Americas",
     "other": "Other"

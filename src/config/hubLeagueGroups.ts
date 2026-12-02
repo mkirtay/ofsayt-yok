@@ -3,15 +3,17 @@
  * Kaynak `config/leagueNameKeys.ts` (lig id → ad anahtarı); burada yalnızca grup, sıra ve ülke var.
  * Yeni Sportmonks isteği yok — logo deterministik CDN yolundan, maç sayısı ekrandaki günün verisinden.
  *
- * Grup sırası: Türkiye → Avrupa Kupaları → 5 Büyük Lig → Diğer Avrupa (ülke adına göre alfabetik) → Amerika → Diğer.
+ * Grup sırası (tek kural `config/leaguePriority.ts` → BIG_SIX_IDS): 6 Büyük Lig → Türkiye (1. Lig, 2. Lig'ler, Kupa) →
+ * Avrupa Kupaları → Diğer Avrupa (ülke adına göre alfabetik) → Amerika → Diğer.
  * Ülke adları burada iki dilde: aramada "arjantin" de "argentina" da bulsun (iki dilin adı birlikte aranır).
  */
 import { SPORTMONKS_LEAGUE_NAME_KEYS } from '@/config/leagueNameKeys';
+import { BIG_SIX_IDS } from '@/config/leaguePriority';
 import { normalizeSearchText } from '@/utils/searchText';
 
-export type HubLeagueGroupKey = 'turkey' | 'europeCups' | 'bigFive' | 'otherEurope' | 'americas' | 'other';
+export type HubLeagueGroupKey = 'bigSix' | 'turkey' | 'europeCups' | 'otherEurope' | 'americas' | 'other';
 
-export const HUB_LEAGUE_GROUP_ORDER: readonly HubLeagueGroupKey[] = ['turkey', 'europeCups', 'bigFive', 'otherEurope', 'americas', 'other'];
+export const HUB_LEAGUE_GROUP_ORDER: readonly HubLeagueGroupKey[] = ['bigSix', 'turkey', 'europeCups', 'otherEurope', 'americas', 'other'];
 
 type CountryName = { tr: string; en: string };
 
@@ -45,9 +47,20 @@ type HubLeagueDef = { id: number; group: HubLeagueGroupKey; country: CountryName
  * Sabit gruplarda (Diğer Avrupa hariç) sıra bu dizinin sırası. Diğer Avrupa'da ülke adına göre alfabetik, aynı ülkede
  * bu dizinin sırası (lig → alt lig → kupa).
  */
+/** 6 Büyük Lig'in ülkesi; SIRA burada değil BIG_SIX_IDS'te. */
+const BIG_SIX_COUNTRY: Record<(typeof BIG_SIX_IDS)[number], CountryName> = {
+  600: C.turkey,
+  8: C.england,
+  564: C.spain,
+  82: C.germany,
+  384: C.italy,
+  301: C.france,
+};
+
 const HUB_LEAGUE_DEFS: readonly HubLeagueDef[] = [
-  // Türkiye: Süper Lig, 1. Lig, 2. Lig'ler, Türkiye Kupası
-  { id: 600, group: 'turkey', country: C.turkey },
+  // 6 Büyük Lig — sıra tek kaynaktan (leaguePriority.ts)
+  ...BIG_SIX_IDS.map((id): HubLeagueDef => ({ id, group: 'bigSix', country: BIG_SIX_COUNTRY[id] })),
+  // Türkiye: 1. Lig, 2. Lig'ler, Türkiye Kupası (Süper Lig 6 Büyük Lig'de)
   { id: 603, group: 'turkey', country: C.turkey },
   { id: 1282, group: 'turkey', country: C.turkey },
   { id: 1283, group: 'turkey', country: C.turkey },
@@ -57,12 +70,6 @@ const HUB_LEAGUE_DEFS: readonly HubLeagueDef[] = [
   { id: 5, group: 'europeCups', country: C.europe },
   { id: 2286, group: 'europeCups', country: C.europe },
   { id: 1328, group: 'europeCups', country: C.europe },
-  // 5 Büyük Lig (lig filtresi / maç listesiyle aynı sıra: İngiltere, Almanya, İspanya, İtalya, Fransa)
-  { id: 8, group: 'bigFive', country: C.england },
-  { id: 82, group: 'bigFive', country: C.germany },
-  { id: 564, group: 'bigFive', country: C.spain },
-  { id: 384, group: 'bigFive', country: C.italy },
-  { id: 301, group: 'bigFive', country: C.france },
   // Diğer Avrupa
   { id: 9, group: 'otherEurope', country: C.england },
   { id: 85, group: 'otherEurope', country: C.germany },
