@@ -51,6 +51,9 @@ export default function FormPills({ pills, teamId }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const pointerType = useRef<string>('mouse');
+  // Dokunuş başladığında bu kutunun kartı zaten açık mıydı? (Dokunuş önce odak verir → odak kartı açar; tıklamada
+  // "açık" görünür. Karar dokunuşun BAŞINDAKİ duruma göre: kapalıysa yalnız aç, açıksa maça git.)
+  const openAtDown = useRef(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const baseId = useId();
 
@@ -139,6 +142,7 @@ export default function FormPills({ pills, teamId }: Props) {
             data-testid="form-pill-link"
             onPointerDown={(e) => {
               pointerType.current = e.pointerType;
+              openAtDown.current = isOpen;
             }}
             onPointerEnter={(e) => {
               if (e.pointerType === 'mouse') openAt(i, e.currentTarget);
@@ -149,8 +153,9 @@ export default function FormPills({ pills, teamId }: Props) {
             onFocus={(e) => openAt(i, e.currentTarget)}
             onBlur={scheduleClose}
             onClick={(e) => {
-              // Dokunmatik: ilk dokunuş kartı açar, ikinci (kart açıkken) maça gider.
-              if (pointerType.current !== 'mouse' && pointerType.current !== '' && !isOpen) {
+              // Dokunmatik: ilk dokunuş kartı açar, ikinci (kart açıkken) maça gider. Klavye (Enter) doğrudan gider.
+              if (e.detail === 0) return; // klavye
+              if (pointerType.current !== 'mouse' && pointerType.current !== '' && !openAtDown.current) {
                 e.preventDefault();
                 openAt(i, e.currentTarget);
               }
