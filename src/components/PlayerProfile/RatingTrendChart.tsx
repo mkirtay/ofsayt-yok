@@ -7,6 +7,7 @@ import { useI18n, useTranslation } from '@/lib/i18n';
 import '@/lib/i18nNamespaces/player';
 import { MIN_MINUTES_FOR_AVERAGE } from '@/utils/playerVs';
 import { CONSISTENCY_MIN_MATCHES, ratingChartLayout, type RatingPoint, type RatingSeries, type RatingSummary } from '@/utils/ratingTrend';
+import { leagueNameById } from '@/utils/leagueName';
 import styles from './ratingTrend.module.scss';
 import TeamLogo from '@/components/TeamLogo';
 
@@ -57,6 +58,11 @@ export type RatingTrendChartProps = {
   series: RatingSeries;
   /** 15'+ maç yoksa `null`: noktalar yine çizilir, özet "—" */
   summary: RatingSummary | null;
+  /**
+   * Dördüncü özet kutusu: `consistency` (Rating Grafiği, varsayılan) ya da `matches` (Rakibe karşı: grafikteki maç
+   * sayısı — birkaç maçta istikrar anlamsız).
+   */
+  fourthStat?: 'consistency' | 'matches';
 };
 
 /**
@@ -64,8 +70,9 @@ export type RatingTrendChartProps = {
  * burada yalnızca render + etkileşim: fare üstü / odak → ipucu; tıklama → maç detayı. Dokunmatikte ilk dokunuş ipucunu
  * açar, aynı noktaya ikinci dokunuş (ya da ipucundaki "Maça git") maça gider.
  */
-export default function RatingTrendChart({ series, summary }: RatingTrendChartProps) {
+export default function RatingTrendChart({ series, summary, fourthStat = 'consistency' }: RatingTrendChartProps) {
   const { t } = useTranslation('player');
+  const { t: tl } = useTranslation('leagues');
   const { locale } = useI18n();
   const [wrapRef, width] = useWidth<HTMLDivElement>();
   const [active, setActive] = useState<number | null>(null);
@@ -119,6 +126,12 @@ export default function RatingTrendChart({ series, summary }: RatingTrendChartPr
             </div>
           </>
         ) : null}
+        {fourthStat === 'matches' ? (
+          <div className={styles.stat}>
+            <dt>{t('ratingTrend.matches')}</dt>
+            <dd className={styles.count} data-testid="rating-match-count">{n}</dd>
+          </div>
+        ) : (
         <div className={styles.stat}>
           <dt>{t('ratingTrend.consistency')}</dt>
           <dd>
@@ -136,6 +149,7 @@ export default function RatingTrendChart({ series, summary }: RatingTrendChartPr
             )}
           </dd>
         </div>
+        )}
       </dl>
       {series.shortCount > 0 ? (
         <p className={styles.shortNote} data-testid="rating-short-note">
@@ -245,6 +259,9 @@ export default function RatingTrendChart({ series, summary }: RatingTrendChartPr
               <Opponent p={dot} t={t} />
               <span className={styles.tooltipScore}>{dot.score ?? '—'}</span>
             </div>
+            {dot.leagueId || dot.leagueName ? (
+              <div className={styles.tooltipLeague}>{leagueNameById(dot.leagueId, dot.leagueName, tl)}</div>
+            ) : null}
             {dot.short ? <div className={styles.tooltipShort}>{shortText}</div> : null}
             <div className={styles.tooltipRow}>
               <span className={styles.tooltipRating}>

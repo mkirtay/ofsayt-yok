@@ -10,6 +10,8 @@ import { useI18n, useTranslation } from '@/lib/i18n';
 import '@/lib/i18nNamespaces/player';
 import { countsForAverage, MIN_MINUTES_FOR_AVERAGE, type PlayerLineupRow, type VsOpponent } from '@/utils/playerVs';
 import { leagueNameById } from '@/utils/leagueName';
+import { buildVsRatingSeries, summarizeRatings, VS_CHART_MIN_POINTS } from '@/utils/ratingTrend';
+import RatingTrendChart from './RatingTrendChart';
 import styles from './playerVs.module.scss';
 import TeamLogo from '@/components/TeamLogo';
 
@@ -249,6 +251,9 @@ export default function PlayerVsOpponent({ playerId }: { playerId: number }) {
   const data = vs.data;
   const s = data?.summary;
   const shortRated = data?.matches.some((r) => r.rating != null && !countsForAverage(r)) ?? false;
+  // Grafik: yalnız ortalamaya katılan maçlar (reytingli + 15'+) → grafik ortalaması özet kutusundakiyle aynı.
+  const chartSeries = useMemo(() => (data ? buildVsRatingSeries(data.matches) : null), [data]);
+  const chartSummary = useMemo(() => (chartSeries ? summarizeRatings(chartSeries.points) : null), [chartSeries]);
 
   return (
     <section className={styles.card} aria-labelledby="pp-vs" data-testid="player-vs">
@@ -310,6 +315,14 @@ export default function PlayerVsOpponent({ playerId }: { playerId: number }) {
                   <dd>{s.minutes}</dd>
                 </div>
               </dl>
+              <div className={styles.chartBlock} data-testid="vs-chart">
+                <h3 className={styles.chartTitle}>{t('vs.chartTitle')}</h3>
+                {chartSeries && chartSeries.points.length >= VS_CHART_MIN_POINTS ? (
+                  <RatingTrendChart series={chartSeries} summary={chartSummary} fourthStat="matches" />
+                ) : (
+                  <p className={styles.note} data-testid="vs-chart-too-few">{t('vs.chartTooFew')}</p>
+                )}
+              </div>
               <ul className={styles.rows}>
                 {data.matches.map((r) => (
                   <MatchRow key={r.fixtureId} r={r} />

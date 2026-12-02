@@ -82,6 +82,13 @@
   color: var(--text-tertiary);
 }
 
+.count {
+  font-size: var(--fs-title);
+  font-weight: 700;
+  line-height: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
 .muted {
   color: var(--text-tertiary);
   font-size: 12px;
@@ -209,6 +216,15 @@
   margin-left: 6px;
   padding-left: 6px;
   border-left: 1px solid $color-border;
+}
+
+.tooltipLeague {
+  margin-bottom: 4px;
+  font-size: var(--fs-micro);
+  color: $color-text-secondary;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .tooltipShort {

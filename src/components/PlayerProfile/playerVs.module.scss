@@ -246,6 +246,22 @@
 }
 
 // ── Maç satırları ──────────────────────────────────────
+.chartBlock {
+  margin: 0 0 $spacing-3;
+
+  .note {
+    margin: 0;
+  }
+}
+
+// Alt başlık dili (subTitle ile aynı ağırlık): grafik, özet kutularıyla maç listesi arasında ayrı bölüm.
+.chartTitle {
+  margin: 0 0 $spacing-2;
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  color: $color-text-secondary;
+}
+
 .rows {
   margin: 0;
   padding: 0;

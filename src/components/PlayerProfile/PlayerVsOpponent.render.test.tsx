@@ -44,6 +44,11 @@ describe('<PlayerVsOpponent />', () => {
     expect(html).toMatch(/data-tone="poor"[^>]*>6\.4</);
     expect(html).toContain('0-3'); // oyuncunun takımı açısından (FB 0 - GS 3)
     expect(html).not.toContain('kadroda, oynamadı');
+    // Grafik listenin üstünde, Rating Grafiği ile aynı bileşen; 4. kutu maç sayısı
+    expect(html.indexOf('data-testid="vs-chart"')).toBeLessThan(html.indexOf('data-testid="vs-row"'));
+    expect(html).toContain('data-testid="rating-trend-svg"');
+    expect(html).toMatch(/data-testid="rating-match-count"[^>]*>2</);
+    expect((html.match(/<a [^>]*href="\/matches\/\d+"[^>]*aria-label="[^"]*rating/g) ?? []).length).toBe(2);
   });
 
   it('Icardi vs Fenerbahçe: yedekte kalınan maç ayrı satır, 1\' reytingsiz "—", 8\' reyting yıldızlı ve ortalamada yok', () => {
@@ -54,6 +59,9 @@ describe('<PlayerVsOpponent />', () => {
     expect(html).toContain('15 dakikadan az oynanan maçların ratingi ortalamaya katılmaz');
     expect(html).toMatch(/data-tone="none"[^>]*>—</); // ortalama yok (tek reytingli maç 8')
     expect(vsOpponent(rowsOf('icardi'), 88).summary.averageRating).toBeNull();
+    // Grafiğe girecek (15'+ reytingli) maç yok → grafik yerine not
+    expect(html).toContain('data-testid="vs-chart-too-few"');
+    expect(html).not.toContain('rating-trend-svg');
   });
 
   it('karşılaşmadığı rakip: boş durum', () => {

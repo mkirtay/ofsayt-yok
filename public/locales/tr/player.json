@@ -39,6 +39,7 @@
     "average": "Ortalama",
     "best": "En iyi",
     "worst": "En kötü",
+    "matches": "Maç",
     "consistency": "İstikrar",
     "consistencyLabel": {
       "stable": "İstikrarlı",
@@ -82,6 +83,8 @@
     "shortMinutesNote": "* {{min}} dakikadan az oynanan maçların ratingi ortalamaya katılmaz.",
     "shortMinutesMark": "{{min}} dakikadan az — ortalamaya katılmaz",
     "rowLabel": "{{date}}, {{league}}, {{home}} {{score}} {{away}}, {{minutes}} dakika, rating {{rating}}",
+    "chartTitle": "Rating grafiği",
+    "chartTooFew": "Grafik için bu rakibe karşı en az 2 maçta rating (15 dakika ve üstü) gerekir.",
     "coverageNote": "2024/25'ten itibaren lig ve kupa maçları; Avrupa kupalarında daha eski maçlar dahil. Milli maçlar dahil değil."
   },
   "detailed": {

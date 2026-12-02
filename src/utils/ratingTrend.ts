@@ -38,6 +38,9 @@ export type RatingPoint = {
   minutes?: number;
   /** 15 dakikadan az: noktada soluk/işaretli görünür, ortalama/istikrar/en iyi-en kötü hesabına GİRMEZ */
   short: boolean;
+  /** Turnuva (Sportmonks league_id + API adı) — ipucunda */
+  leagueId?: number;
+  leagueName?: string;
 };
 
 export type RatingSeries = {
@@ -76,6 +79,8 @@ export function buildRatingSeries(rows: PlayerLineupRow[], limit = RATING_TREND_
         ? { score: r.isHome ? `${r.goalsFor}-${r.goalsAgainst}` : `${r.goalsAgainst}-${r.goalsFor}` }
         : {}),
       ...(r.minutes != null ? { minutes: r.minutes } : {}),
+      ...(r.leagueId ? { leagueId: r.leagueId } : {}),
+      ...(r.leagueName ? { leagueName: r.leagueName } : {}),
     }))
     .reverse();
   return {
@@ -85,6 +90,20 @@ export function buildRatingSeries(rows: PlayerLineupRow[], limit = RATING_TREND_
     considered: recent.length,
   };
 }
+
+/**
+ * "Rakibe karşı" grafiği: o rakiple sahaya çıkılan TÜM maçlardan yalnız ortalamaya katılanlar (reytingli VE 15'+,
+ * `countsForAverage`) — kısa giriş ve reytingsiz maç grafiğe girmez (listede kalır). Böylece grafik ortalaması
+ * `summarizeVs().averageRating` ile birebir aynıdır.
+ */
+export function buildVsRatingSeries(rows: PlayerLineupRow[]): RatingSeries {
+  const all = buildRatingSeries(rows, Number.POSITIVE_INFINITY);
+  const points = all.points.filter((p) => !p.short);
+  return { points, missing: all.considered - points.length, shortCount: 0, considered: all.considered };
+}
+
+/** Bu kadardan az nokta varsa "Rakibe karşı" grafiği yerine kısa not. */
+export const VS_CHART_MIN_POINTS = 2;
 
 /** Popülasyon standart sapması (gösterilen maçların kendisi — örneklem değil). */
 export function standardDeviation(values: number[]): number {

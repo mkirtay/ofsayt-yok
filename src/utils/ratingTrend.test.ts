@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { PlayerLineupRow } from '@/utils/playerVs';
+import { summarizeVs, type PlayerLineupRow } from '@/utils/playerVs';
 import {
   buildRatingSeries,
+  buildVsRatingSeries,
   consistencyOf,
   ratingChartLayout,
   ratingYDomain,
@@ -159,5 +160,35 @@ describe('ratingYDomain / ratingChartLayout', () => {
     expect(l.dots[0].x).toBe(160);
     expect(l.averageY).toBeNull();
     expect(l.ticks.map((t) => t.value)).toEqual([6, 7, 8, 9, 10]);
+  });
+});
+
+describe('buildVsRatingSeries — Rakibe karşı grafiği', () => {
+  const rows = [
+    m(1, 7.2),
+    m(2, 6.4, { minutes: 10, started: false }), // 15 dk altı: grafiğe girmez
+    m(3), // reytingsiz: girmez
+    m(4, 8.1, { leagueId: 2, leagueName: 'UEFA Champions League' }),
+    bench(5), // oynamadı
+    m(6, 6.9),
+  ];
+
+  it('yalnız reytingli VE 15+ dk maçlar, eskiden yeniye; turnuva bilgisi noktada', () => {
+    const s = buildVsRatingSeries(rows);
+    expect(s.points.map((p) => p.matchId)).toEqual([1, 4, 6]);
+    expect(s.shortCount).toBe(0);
+    expect(s.points.every((p) => !p.short)).toBe(true);
+    expect(s.points[1]).toMatchObject({ leagueId: 2, leagueName: 'UEFA Champions League' });
+  });
+
+  it('grafik ortalaması listedeki özet ortalamasıyla birebir aynı', () => {
+    const played = rows.filter((r) => r.started || (r.minutes ?? 0) > 0);
+    const chartAvg = summarizeRatings(buildVsRatingSeries(rows).points)!.average;
+    expect(chartAvg).toBeCloseTo(summarizeVs(played).averageRating!, 10);
+  });
+
+  it('limit yok: 20+ karşılaşmanın hepsi', () => {
+    const many = Array.from({ length: 25 }, (_, i) => m(i + 1, 7));
+    expect(buildVsRatingSeries(many).points).toHaveLength(25);
   });
 });

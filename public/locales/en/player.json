@@ -42,6 +42,7 @@
     "average": "Average",
     "best": "Best",
     "worst": "Worst",
+    "matches": "Matches",
     "consistency": "Consistency",
     "consistencyLabel": {
       "stable": "Consistent",
@@ -87,6 +88,8 @@
     "shortMinutesNote": "* Ratings from matches with fewer than {{min}} minutes are not included in the average.",
     "shortMinutesMark": "Fewer than {{min}} minutes — not in the average",
     "rowLabel": "{{date}}, {{league}}, {{home}} {{score}} {{away}}, {{minutes}} minutes, rating {{rating}}",
+    "chartTitle": "Rating chart",
+    "chartTooFew": "At least 2 rated matches (15+ minutes) against this opponent are needed for the chart.",
     "coverageNote": "League and cup matches from 2024/25 onwards; older matches included for European cups. International matches not included."
   },
   "detailed": {
