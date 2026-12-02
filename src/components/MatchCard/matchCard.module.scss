@@ -178,27 +178,28 @@ $match-card-header-blue: var(--text-secondary); // tema-uyumlu (eskiden sabit la
 }
 
 // Sıra rozeti yeri: masaüstünde adın yanında, dar ekranda armanın dış üst köşesinde (biri görünür).
-.rankBadgeLogo {
+// Çift sınıf: aşağıdaki temel `.rankBadge` kuralı (display/position) bunları ezmesin.
+.rankBadge.rankBadgeLogo {
   display: none;
 }
 
 @media (max-width: 479px) {
-  .rankBadgeName {
+  .rankBadge.rankBadgeName {
     display: none;
   }
 
-  .rankBadgeLogo {
+  .rankBadge.rankBadgeLogo {
     display: inline-flex;
     position: absolute;
     top: -4px;
     background: $color-surface;
   }
 
-  .rankBadgeLogoHome {
+  .rankBadge.rankBadgeLogoHome {
     left: -10px;
   }
 
-  .rankBadgeLogoAway {
+  .rankBadge.rankBadgeLogoAway {
     right: -10px;
   }
 }
