@@ -77,6 +77,8 @@ export default function RatingTrendChart({ series, summary, fourthStat = 'consis
   const [wrapRef, width] = useWidth<HTMLDivElement>();
   const [active, setActive] = useState<number | null>(null);
   const lastPointer = useRef<string>('mouse');
+  // Dokunuş başında bu nokta zaten seçili miydi (dokunuş önce odak verir → odak noktayı seçer; tıklamada seçili görünür).
+  const activeAtDown = useRef<number | null>(null);
   const srId = useId();
 
   const layout = ratingChartLayout(series.points, { ...BOX, width }, summary?.average ?? null);
@@ -207,6 +209,7 @@ export default function RatingTrendChart({ series, summary, fourthStat = 'consis
                 data-tone={tone}
                 onPointerDown={(e) => {
                   lastPointer.current = e.pointerType;
+                  activeAtDown.current = active;
                 }}
                 onPointerEnter={(e) => e.pointerType === 'mouse' && setActive(i)}
                 onFocus={() => setActive(i)}
@@ -214,7 +217,7 @@ export default function RatingTrendChart({ series, summary, fourthStat = 'consis
                 onClick={(e) => {
                   if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // yeni sekme vb. tarayıcıya kalsın
                   e.preventDefault();
-                  if (lastPointer.current === 'touch' && active !== i) {
+                  if (e.detail !== 0 && lastPointer.current === 'touch' && activeAtDown.current !== i) {
                     setActive(i);
                     return;
                   }
