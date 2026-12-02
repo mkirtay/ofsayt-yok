@@ -154,13 +154,18 @@ $match-card-header-blue: var(--text-secondary); // tema-uyumlu (eskiden sabit la
 }
 
 // Logo ve ad ayrı bağlantı (aynı takım sayfası): ad satırında sıra rozeti ayrı bir bağlantı (puan durumu).
+.teamLogoWrap {
+  position: relative;
+  line-height: 0;
+}
+
 .teamLogoLink {
   display: block;
   line-height: 0;
+}
 
-  &:hover ~ .teamName .teamNameLink {
-    color: $color-primary;
-  }
+.teamLogoWrap:hover ~ .teamName .teamNameLink {
+  color: $color-primary;
 }
 
 .teamNameLink {
@@ -169,6 +174,32 @@ $match-card-header-blue: var(--text-secondary); // tema-uyumlu (eskiden sabit la
 
   &:hover {
     color: $color-primary;
+  }
+}
+
+// Sıra rozeti yeri: masaüstünde adın yanında, dar ekranda armanın dış üst köşesinde (biri görünür).
+.rankBadgeLogo {
+  display: none;
+}
+
+@media (max-width: 479px) {
+  .rankBadgeName {
+    display: none;
+  }
+
+  .rankBadgeLogo {
+    display: inline-flex;
+    position: absolute;
+    top: -4px;
+    background: $color-surface;
+  }
+
+  .rankBadgeLogoHome {
+    left: -10px;
+  }
+
+  .rankBadgeLogoAway {
+    right: -10px;
   }
 }
 

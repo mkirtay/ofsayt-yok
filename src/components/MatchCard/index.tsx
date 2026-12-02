@@ -54,14 +54,14 @@ interface MatchCardProps {
 export type MatchRankBadges = { leagueHref: string | null; home: StandingsSide | null; away: StandingsSide | null };
 
 /** Takım adının yanındaki küçük sıra rozeti ("3."); tıklanınca puan durumu. */
-function RankBadge({ side, href, label, className }: { side: StandingsSide; href: string | null; label: string; className: string }) {
+function RankBadge({ side, href, label, className, testId = 'rank-badge' }: { side: StandingsSide; href: string | null; label: string; className: string; testId?: string }) {
   const content = `${side.rank}.`;
   return href ? (
-    <Link href={href} prefetch={false} className={className} title={label} aria-label={label} data-testid="rank-badge">
+    <Link href={href} prefetch={false} className={className} title={label} aria-label={label} data-testid={testId}>
       {content}
     </Link>
   ) : (
-    <span className={className} title={label} aria-label={label} role="img" data-testid="rank-badge">
+    <span className={className} title={label} aria-label={label} role="img" data-testid={testId}>
       {content}
     </span>
   );
@@ -353,19 +353,33 @@ export default function MatchCard({ match, loading, initialH2h, rankBadges }: Ma
     const logo = sideKey === 'home' ? homeLogo : awayLogo;
     const href = teamHref(team?.id || '', name);
     const rank = rankBadges?.[sideKey] ?? null;
-    const badge =
-      rank && rankLeague ? <RankBadge side={rank} href={rankBadges?.leagueHref ?? null} label={rankLabel(rank)} className={styles.rankBadge} /> : null;
+    // Masaüstünde adın dış yanında; dar ekranda (≤ 479 px) takım sütunu ~70 px, ad zaten taşıyor → armanın dış üst
+    // köşesinde (aynı rozet, CSS ile biri gizli; gizli olan erişilebilirlik ağacında yok).
+    const badgeFor = (where: 'name' | 'logo') =>
+      rank && rankLeague ? (
+        <RankBadge
+          side={rank}
+          href={rankBadges?.leagueHref ?? null}
+          label={rankLabel(rank)}
+          className={`${styles.rankBadge} ${where === 'logo' ? `${styles.rankBadgeLogo} ${sideKey === 'home' ? styles.rankBadgeLogoHome : styles.rankBadgeLogoAway}` : styles.rankBadgeName}`}
+          testId={where === 'logo' ? 'rank-badge-logo' : 'rank-badge'}
+        />
+      ) : null;
+    const badge = badgeFor('name');
     return (
       <div className={styles.team}>
         <div className={styles.teamLink}>
           {/* Logo ve ad aynı takım sayfasına; ekran okuyucu / Tab için tek bağlantı (ad), sıra rozeti ayrı bağlantı. */}
-          <Link href={href} className={styles.teamLogoLink} tabIndex={-1} aria-hidden="true">
-            {logo ? (
-              <TeamLogo src={logo} alt="" className={styles.logo} width={56} height={56} priority />
-            ) : (
-              <div className={styles.logoPlaceholder}>{name.charAt(0)}</div>
-            )}
-          </Link>
+          <div className={styles.teamLogoWrap}>
+            <Link href={href} className={styles.teamLogoLink} tabIndex={-1} aria-hidden="true">
+              {logo ? (
+                <TeamLogo src={logo} alt="" className={styles.logo} width={56} height={56} priority />
+              ) : (
+                <div className={styles.logoPlaceholder}>{name.charAt(0)}</div>
+              )}
+            </Link>
+            {badgeFor('logo')}
+          </div>
           <div className={styles.teamName}>
             <span className={styles.teamNameText}>
               {sideKey === 'home' ? badge : null}

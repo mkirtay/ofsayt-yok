@@ -41,9 +41,13 @@ describe('MatchCard — sıra rozeti', () => {
     expect(badges[1]![0]).toContain('aria-label="Premier League&#x27;de 1. sırada (29 puan)"');
   });
 
-  it('ev sahibinde adın solunda, deplasmanda sağında', () => {
-    expect(html.indexOf('>6.<')).toBeLessThan(html.indexOf('>Brentford<'));
-    expect(html.indexOf('>1.<')).toBeGreaterThan(html.indexOf('>Arsenal<'));
+  it('ev sahibinde adın solunda, deplasmanda sağında (masaüstü); dar ekran için armada ikinci kopya', () => {
+    const at = (rank: string) => html.search(new RegExp(`data-testid="rank-badge"[^>]*>${rank.replace('.', '\\.')}<`));
+    expect(at('6.')).toBeGreaterThan(0);
+    expect(at('6.')).toBeLessThan(html.indexOf('>Brentford<'));
+    expect(at('1.')).toBeGreaterThan(html.indexOf('>Arsenal<'));
+    // ≤ 479 px: armanın dış köşesindeki kopya (CSS ile biri görünür)
+    expect((html.match(/data-testid="rank-badge-logo"/g) ?? []).length).toBe(2);
   });
 
   it('veri yoksa rozet yok (yer de ayrılmaz)', () => {
