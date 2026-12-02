@@ -41,6 +41,7 @@
   "formWin": "Galibiyet",
   "formLoss": "Mağlubiyet",
   "formDraw": "Beraberlik",
+  "formCard": { "home": "(E)", "away": "(D)" },
   "aggregate": {
     "short": "Top. {{home}}–{{away}}",
     "compact": "({{home}}–{{away}})",

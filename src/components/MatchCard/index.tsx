@@ -8,7 +8,8 @@ import { useNow } from '@/hooks/useNow';
 import { matchDisplayState, specialKeepsData } from '@/utils/matchDisplayState';
 import { kickoffInfo, relativeKickoffDay } from '@/utils/kickoff';
 import { formatFixtureDate } from '@/utils/fixtureDateLabel';
-import { h2hTeamKey, overallFormToPills, type FormPill } from '@/utils/matchForm';
+import { formPillsWithMatches, h2hTeamKey, type FormPillWithMatch } from '@/utils/matchForm';
+import FormPills from './FormPills';
 import { buildMatchHref } from '@/utils/matchUrl';
 import { competitionLogoNeedsBackdrop } from '@/utils/competitionLogo';
 import { leagueNameById } from '@/utils/leagueName';
@@ -192,26 +193,6 @@ export default function MatchCard({ match, loading, initialH2h }: MatchCardProps
     return null;
   }
 
-  function FormPillBox({ pill }: { pill: FormPill }) {
-    const cls =
-      pill.variant === 'win'
-        ? styles.formPillWin
-        : pill.variant === 'loss'
-          ? styles.formPillLoss
-          : styles.formPillDraw;
-    const title =
-      pill.variant === 'win'
-        ? t('formWin')
-        : pill.variant === 'loss'
-          ? t('formLoss')
-          : t('formDraw');
-    return (
-      <span className={`${styles.formPill} ${cls}`} title={title}>
-        {pill.letter}
-      </span>
-    );
-  }
-
   useEffect(() => {
     if (!teamKey || h2h?.key === teamKey.key) return;
     let cancelled = false;
@@ -252,8 +233,11 @@ export default function MatchCard({ match, loading, initialH2h }: MatchCardProps
     setH2hClipped(el ? el.scrollHeight > el.clientHeight + 1 : false);
   }, [h2hReserved, h2hData]);
   const team1IsHome = h2hData ? Number(h2hData.team1.id) === match?.home?.id : true;
-  const homeForm: FormPill[] = h2hData ? overallFormToPills((team1IsHome ? h2hData.team1 : h2hData.team2).overall_form, 5) : [];
-  const awayForm: FormPill[] = h2hData ? overallFormToPills((team1IsHome ? h2hData.team2 : h2hData.team1).overall_form, 5) : [];
+  const homeBrief = h2hData ? (team1IsHome ? h2hData.team1 : h2hData.team2) : undefined;
+  const awayBrief = h2hData ? (team1IsHome ? h2hData.team2 : h2hData.team1) : undefined;
+  // Kutular son maçlar listesinden (her kutu kendi maçına bağlantı + hover kartı); liste yoksa harften.
+  const homeForm: FormPillWithMatch[] = formPillsWithMatches(homeBrief, 5);
+  const awayForm: FormPillWithMatch[] = formPillsWithMatches(awayBrief, 5);
   const h2hHistory: Head2HHistoricalMatch[] = h2hData && Array.isArray(h2hData.h2h) ? h2hData.h2h : [];
   const h2hFollowed = h2hFollowedIds(h2hHistory);
 
@@ -332,19 +316,11 @@ export default function MatchCard({ match, loading, initialH2h }: MatchCardProps
         <div className={styles.formRow}>
           <div className={styles.formSide}>
             <span className={styles.formLabel}>{t('last5')}</span>
-            <div className={styles.formPills}>
-              {homeForm.map((pill, i) => (
-                <FormPillBox key={i} pill={pill} />
-              ))}
-            </div>
+            <FormPills pills={homeForm} teamId={homeBrief?.id ?? match.home?.id ?? ''} />
           </div>
           <div className={`${styles.formSide} ${styles.formSideAway}`}>
             <span className={styles.formLabel}>{t('last5')}</span>
-            <div className={styles.formPills}>
-              {awayForm.map((pill, i) => (
-                <FormPillBox key={i} pill={pill} />
-              ))}
-            </div>
+            <FormPills pills={awayForm} teamId={awayBrief?.id ?? match.away?.id ?? ''} />
           </div>
         </div>
       ) : null}

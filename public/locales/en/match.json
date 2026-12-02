@@ -43,6 +43,7 @@
   "formWin": "Win",
   "formLoss": "Loss",
   "formDraw": "Draw",
+  "formCard": { "home": "(H)", "away": "(A)" },
   "aggregate": {
     "short": "Agg. {{home}}–{{away}}",
     "compact": "({{home}}–{{away}})",

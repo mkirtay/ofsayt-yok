@@ -1,0 +1,162 @@
+@use '../../styles/variables' as *;
+
+// "Son 5 Maç" kutuları + hover kartı. Kutu boyutu eskisiyle aynı (form-badge): kart yerleşimi değişmez.
+.formPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.formPill {
+  @include form-badge;
+}
+
+.formPillWin {
+  @include form-badge-win;
+}
+
+.formPillDraw {
+  @include form-badge-draw;
+}
+
+.formPillLoss {
+  @include form-badge-loss;
+}
+
+.formPillLink {
+  position: relative;
+  text-decoration: none;
+  cursor: pointer;
+  transition: $transition-base;
+
+  // Dokunma alanı ≈ 40 px yükseklik; görünür kutu 22 px kalır (yerleşime etkisi yok).
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -9px -2px;
+  }
+
+  &:hover {
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-action-text);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:hover {
+      transform: none;
+    }
+  }
+}
+
+// Portal ile uygulama köküne çizilir (maç kartı overflow: hidden). Konum JS'den (fixed, ekran içine sıkıştırılmış).
+.card {
+  position: fixed;
+  z-index: 900;
+  background: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+  box-shadow: $shadow-surface;
+  text-align: left;
+  animation: formCardIn 140ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes formCardIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.cardLink {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: $spacing-2 $spacing-3;
+  color: $color-text;
+  text-decoration: none;
+  border-radius: inherit;
+
+  &:hover .cardOpp {
+    text-decoration: underline;
+  }
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+  min-width: 0;
+}
+
+.cardLogo {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.cardLogoPh {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: $radius-full;
+  background: $color-muted;
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  color: $color-text-secondary;
+}
+
+.cardOpp {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+
+.cardVenue {
+  flex: 0 0 auto;
+  font-size: var(--fs-caption);
+  color: $color-text-secondary;
+}
+
+.cardScore {
+  @include form-badge;
+  flex: 0 0 auto;
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.cardMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: var(--fs-caption);
+  color: $color-text-secondary;
+  line-height: 1.35;
+}
+
+.cardComp {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

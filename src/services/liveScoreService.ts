@@ -898,6 +898,27 @@ export interface Head2HeadTeamBrief {
   name: string;
   overall_form?: string[];
   h2h_form?: string[];
+  /**
+   * Takımın son bitmiş maçları (en yeni önce, en fazla `H2H_RECENT_LIMIT`): `overall_form` ile AYNI süzgeç ve AYNI sıra
+   * (recent[i].result === overall_form[i]). Opsiyonel — eski önbellek / mobil API / milli maç bağlamında yok.
+   */
+  recent?: Head2HeadRecentMatch[];
+}
+
+/** Son maçlar listesinde tutulan en fazla maç (maç kartı "Son 5 Maç" kutuları + takım sekmeleri). */
+export const H2H_RECENT_LIMIT = 10;
+
+/** Takımın son maçı: karşılaşma geçmişi satırı + takımlar (id/logo), turnuva ve takım açısından sonuç. */
+export interface Head2HeadRecentMatch extends Head2HHistoricalMatch {
+  home_id: string;
+  away_id: string;
+  home_logo?: string;
+  away_logo?: string;
+  /** Sportmonks league_id; ad istemcide `leagueNameById` ile (takım formu isteği `league` içermiyor, ek istek yok). */
+  competition_id?: number;
+  competition_name?: string;
+  /** Bu takım açısından sonuç (W/D/L) — `overall_form`'daki harf. */
+  result: 'W' | 'D' | 'L';
 }
 
 /** `teams/head2head` cevabındaki `data.h2h` geçmiş maçlar */
@@ -945,6 +966,29 @@ function deriveFormFromMatches(matches: Match[], teamId: string): string[] {
   return matches
     .map((m) => deriveMatchFormLetter(m, teamId))
     .filter((x): x is 'W' | 'D' | 'L' => x != null);
+}
+
+/**
+ * `overall_form` ile birebir aynı sırada son maçlar (harf üretmeyen maç — bitmemiş/skorsuz — ikisinden de düşer).
+ */
+export function deriveRecentFromMatches(matches: Match[], teamId: string, limit = H2H_RECENT_LIMIT): Head2HeadRecentMatch[] {
+  const out: Head2HeadRecentMatch[] = [];
+  for (const m of matches) {
+    if (out.length >= limit) break;
+    const result = deriveMatchFormLetter(m, teamId);
+    if (!result) continue;
+    out.push({
+      ...matchToH2HHistorical(m),
+      home_id: String(m.home?.id ?? ''),
+      away_id: String(m.away?.id ?? ''),
+      ...(m.home?.logo ? { home_logo: m.home.logo } : {}),
+      ...(m.away?.logo ? { away_logo: m.away.logo } : {}),
+      ...(m.competition?.id != null ? { competition_id: Number(m.competition.id) } : {}),
+      ...(m.competition?.name ? { competition_name: m.competition.name } : {}),
+      result,
+    });
+  }
+  return out;
 }
 
 function resolveTeamNameFromMatches(matches: Match[], teamId: string): string {
@@ -1007,12 +1051,14 @@ export const getTeamsHead2Head = async (
         name: resolveTeamNameFromMatches([...h2hMatches, ...team1Last], team1Id),
         overall_form: deriveFormFromMatches(team1Last, team1Id),
         h2h_form: deriveFormFromMatches(h2hMatches, team1Id),
+        recent: deriveRecentFromMatches(team1Last, team1Id),
       },
       team2: {
         id: team2Id,
         name: resolveTeamNameFromMatches([...h2hMatches, ...team2Last], team2Id),
         overall_form: deriveFormFromMatches(team2Last, team2Id),
         h2h_form: deriveFormFromMatches(h2hMatches, team2Id),
+        recent: deriveRecentFromMatches(team2Last, team2Id),
       },
       h2h: h2hMatches.map(matchToH2HHistorical),
     };

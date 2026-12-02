@@ -181,7 +181,25 @@ describe('getTeamsHead2Head — Faz 3, /fixtures/head-to-head/{id1}/{id2}', () =
       expect(teamUrls).toHaveLength(2);
       for (const u of teamUrls) expect(u).toContain(`include=${TEAM_FORM_INCLUDE}`);
       expect(result?.team1.overall_form).toEqual(['W', 'L']);
+      // Son maçlar listesi harflerle AYNI sırada (kutu i ↔ maç i), rakip/ev-deplasman bilgisiyle
+      const recent = result?.team1.recent ?? [];
+      expect(recent.map((r) => r.result)).toEqual(result?.team1.overall_form);
+      expect(recent.map((r) => r.id)).toEqual(['1', '2']);
+      expect(recent[0]).toMatchObject({ home_id: '83', away_id: '999', score: '2-0', result: 'W' });
+      expect(recent[1]).toMatchObject({ home_id: '999', away_id: '83', result: 'L' });
     });
+  });
+
+  it('recent: en fazla 10 maç, bitmemiş maç harf ve listeden birlikte düşer', async () => {
+    const { deriveRecentFromMatches, H2H_RECENT_LIMIT } = await import('./liveScoreService');
+    const mk = (id: number, status: string, score?: string) =>
+      ({ id, status, time: '', home: { id: 1, name: 'A' }, away: { id: 2, name: 'B' }, date: `2026-11-${String(30 - id).padStart(2, '0')}`, ...(score ? { scores: { score } } : {}) }) as never;
+    const matches = [mk(1, 'IN PLAY', '1-0'), ...Array.from({ length: 12 }, (_, i) => mk(i + 2, 'FINISHED', i % 3 === 0 ? '1-1' : i % 3 === 1 ? '2-0' : '0-1'))];
+    const recent = deriveRecentFromMatches(matches, '1');
+    expect(H2H_RECENT_LIMIT).toBe(10);
+    expect(recent).toHaveLength(10);
+    expect(recent[0]!.id).toBe('2');
+    expect(recent.slice(0, 3).map((r) => r.result)).toEqual(['D', 'W', 'L']);
   });
 
   it('h2h sonucu boşsa null döner', async () => {
