@@ -180,10 +180,13 @@ export type SportmonksLineupPlayer = {
   nationality?: { name?: string; iso2?: string; image_path?: string | null } | null;
 };
 
-/** `include=lineups.details` — oyuncu bazlı maç istatistikleri (~50 tip); yalnızca `RATING` (118) kullanılıyor. */
+/**
+ * `include=lineups.details` — oyuncu bazlı maç istatistikleri (~50 tip): reyting (118), kaptan (40), kadro ipucu kartı
+ * istatistikleri (`LINEUP_STAT_TYPE_IDS`) ve reyting kırılımı (172863 — değeri kategori → katkı nesnesi).
+ */
 export type SportmonksLineupDetail = {
   type_id: number;
-  data: { value: number | string | boolean };
+  data: { value: number | string | boolean | Record<string, number> };
 };
 
 export type SportmonksLineupRow = {

@@ -83,6 +83,47 @@
       "none": "No ratings for this team.",
       "subIn": "on {{minute}}'",
       "subOut": "off {{minute}}'"
+    },
+    "stats": {
+      "title": "Match stats",
+      "minutes": "{{value}} min",
+      "pct": "{{value}}%",
+      "breakdown": "Rating contribution",
+      "noData": "No stats for this player.",
+      "openProfile": "Tap again to open profile",
+      "cat": {
+        "attacking": "Attacking",
+        "passing": "Passing",
+        "defending": "Defending",
+        "duels": "Duels",
+        "possession": "Possession",
+        "goalkeeping": "Goalkeeping",
+        "discipline": "Discipline"
+      },
+      "row": {
+        "goals": "Goals",
+        "assists": "Assists",
+        "shots": "Shots (on target)",
+        "keyPasses": "Key passes",
+        "bigChancesCreated": "Big chances created",
+        "bigChancesMissed": "Big chances missed",
+        "dribbles": "Successful dribbles",
+        "passes": "Pass accuracy",
+        "longBalls": "Long balls",
+        "crosses": "Crosses",
+        "touches": "Touches",
+        "duels": "Duels won",
+        "aerialsWon": "Aerials won",
+        "tackles": "Tackles",
+        "interceptions": "Interceptions",
+        "clearances": "Clearances",
+        "recoveries": "Recoveries",
+        "saves": "Saves",
+        "possessionLost": "Possession lost",
+        "fouls": "Fouls committed",
+        "foulsDrawn": "Fouls won",
+        "offsides": "Offsides"
+      }
     }
   },
   "h2h": {

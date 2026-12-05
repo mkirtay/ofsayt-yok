@@ -63,6 +63,11 @@
   --color-draw: #f59e0b;
   --color-loss: #ef4444;
 
+  // Kadro sahası (her temada yeşil): isim yanındaki forma numarası kutusu — yarı saydam koyu zemin + beyaz rakam (≥ 7:1).
+  --pitch-chip-bg: rgba(0, 0, 0, 0.42);
+  --pitch-chip-border: rgba(255, 255, 255, 0.18);
+  --pitch-chip-text: #ffffff;
+
   // Form rozetleri (G/B/M): doygun durum rengi + koyu yazı (yeşil 6.1:1, amber 8.9:1, kırmızı 5.1:1 — beyaz yazı yeşilde 3.1:1'de kalıyordu)
   --color-on-status: #0b0d10;
 
@@ -163,6 +168,7 @@
   --text-tertiary: #878e9b; // soluk gri (etiket/mikro) — WCAG AA: yüzeyde 5.2:1, muted'da 4.6:1, sayfada 5.8:1 (eski #6b7280 3.5:1)
   --color-action-text: #2fd39b; // koyu zeminde okunur yeşil metin
   --color-warning-text: #f59e0b; // amber METİN (İY) — yüzeyde 7.9:1
+  --color-loss-text: #f87171; // kırmızı METİN (eksi katkı) — yüzeyde 6.1:1
   --color-favorite: #f59e0b; // dolu favori yıldızı (ikon, ≥ 3:1) — yüzeyde 7.9:1
 
   // Karşılaştırma (/compare) TARAF renkleri — sol=A, sağ=B; kulüp rengi değil. Marka yeşilinin (hsl 161°) analog komşusu
@@ -198,6 +204,7 @@
   --text-tertiary: #61706a; // WCAG AA: beyazda 5.2:1, sayfada 4.8:1, muted'da 4.6:1 (eski #7b8a80 3.6:1)
   --color-action-text: #007b55;
   --color-warning-text: #b05108; // #f59e0b beyazda 2.2:1 → 5.2:1 (muted 4.6:1)
+  --color-loss-text: #c81e1e; // beyazda 5.9:1
   --color-favorite: #c26a05; // ikon: beyazda 3.9:1, muted'da 3.5:1 (#f59e0b 2.2:1 idi)
 
   --compare-a: #0099b8; // beyazda 3.4:1 (grafik ≥3:1)

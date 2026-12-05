@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { createContext, useContext, useState } from 'react';
 import Link from 'next/link';
 import type { LineupPlayer, MatchEvent, MatchLineupData } from '@/models/domain';
 import { buildPlayerEvents, hasAnyEvent, type PlayerMatchEvents } from '@/utils/lineupPlayerEvents';
@@ -15,6 +15,10 @@ import RatingBadge from '@/components/RatingBadge';
 import LoadError from '@/components/LoadError';
 import styles from './lineup.module.scss';
 import RatingsList, { rankPlayers } from './RatingsList';
+import { useStatsTooltip, type BindTip, type TipBindings } from './PlayerStatsTooltip';
+
+/** Canlı / bitmiş maçta oyuncu istatistik ipucunun bağlayıcısı; maç öncesi / muhtemel kadroda yok. */
+const StatsTipContext = createContext<BindTip | undefined>(undefined);
 
 // Ekranın altında: sahne ve CSS'i ayrı parçada (ana sayfanın maç paneliyle ilk yüke girmesin). Kutu burada.
 const loadFormationLoading = () => import('@/components/PitchScenes/FormationLoading');
@@ -70,20 +74,31 @@ function Wrapper({
   className,
   title,
   ariaLabel,
+  tip,
   children,
 }: {
   playerId?: string;
   className: string;
   title: string;
   ariaLabel?: string;
+  /** İstatistik ipucu varsa yerel `title` baloncuğu çizilmez (iki ipucu üst üste binmesin). */
+  tip?: TipBindings;
   children: React.ReactNode;
 }) {
+  const titleAttr = tip ? undefined : title;
   return playerId ? (
-    <Link href={`/players/${playerId}`} className={className} title={title} aria-label={ariaLabel} prefetch={false}>
+    <Link href={`/players/${playerId}`} className={className} title={titleAttr} aria-label={ariaLabel} prefetch={false} {...tip}>
       {children}
     </Link>
   ) : (
-    <div className={className} title={title} aria-label={ariaLabel} role={ariaLabel ? 'group' : undefined}>
+    <div
+      className={className}
+      title={titleAttr}
+      aria-label={ariaLabel}
+      role={ariaLabel ? 'group' : undefined}
+      tabIndex={tip ? 0 : undefined}
+      {...tip}
+    >
       {children}
     </div>
   );
@@ -206,12 +221,14 @@ function PlayerToken({
   // Maç öncesi (muhtemel / açıklanmış ilk 11) puan ve olay yok — yalnız canlı / bitmiş maçta.
   const rating = showStats ? formatPlayerRating(player.rating) : null;
   const events = showStats ? ev : undefined;
+  const bindTip = useContext(StatsTipContext);
   return (
     <Wrapper
       className={`${styles.formationPlayer} ${events?.subOut != null ? styles.formationPlayerOut : ''}`.trim()}
       title={player.name}
       playerId={player.id}
       ariaLabel={playerAriaLabel(t, player, rating, events)}
+      tip={showStats ? bindTip?.(player, events) : undefined}
     >
       <span
         className={`${styles.formationDot} ${team === 'home' ? styles.formationDotHome : styles.formationDotAway} ${
@@ -245,7 +262,15 @@ function PlayerToken({
           />
         ) : null}
       </span>
-      <span className={styles.formationName}>{shortName(player.name)}</span>
+      <span className={styles.formationNameRow}>
+        {/* Foto yoksa numara zaten dairenin içinde — tekrar etme. */}
+        {showPhoto && player.shirt_number ? (
+          <span className={styles.formationNumber} data-testid="player-shirt" aria-hidden="true">
+            {player.shirt_number}
+          </span>
+        ) : null}
+        <span className={styles.formationName}>{shortName(player.name)}</span>
+      </span>
       {player.pos_code ? <span className={styles.formationPos} data-testid="player-pos">{player.pos_code}</span> : null}
       <PlayerEventIcons ev={events} variant="pitch" />
     </Wrapper>
@@ -269,6 +294,7 @@ function CompactRow({ player, side, ev, showStats }: { player: LineupPlayer; sid
     );
   const rating = showStats ? formatPlayerRating(player.rating) : null;
   const events = showStats ? ev : undefined;
+  const bindTip = useContext(StatsTipContext);
   const text = (
     <span className={styles.compactText}>
       <span className={styles.compactName}>{player.name}</span>
@@ -285,6 +311,7 @@ function CompactRow({ player, side, ev, showStats }: { player: LineupPlayer; sid
         playerId={player.id}
         title={player.name}
         ariaLabel={playerAriaLabel(t, player, rating, events)}
+        tip={showStats ? bindTip?.(player, events) : undefined}
         className={`${styles.compactRow} ${side === 'home' ? styles.compactRowHome : styles.compactRowAway}`}
       >
         {number}
@@ -419,6 +446,7 @@ export default function Lineup({ lineups, events, loading, match, error, onRetry
   const { t } = useTranslation('matchState');
   // İki görünüm: Saha (diziliş) | Reytingler (sıralı liste). Reyting yoksa sekme şeridi hiç çizilmez.
   const [view, setView] = useState<'pitch' | 'ratings'>('pitch');
+  const { bind: bindTip, tooltip } = useStatsTooltip();
   const state = match ? matchDisplayState(match) : null;
   const phase = state?.phase ?? 'POST';
 
@@ -476,6 +504,7 @@ export default function Lineup({ lineups, events, loading, match, error, onRetry
   const activeView = hasRatings ? view : 'pitch';
 
   return (
+    <StatsTipContext.Provider value={showStats ? bindTip : undefined}>
     <div className={styles.lineupContainer}>
       <LineupTitle probable={probable} />
 
@@ -533,6 +562,8 @@ export default function Lineup({ lineups, events, loading, match, error, onRetry
       ) : null}
       </div>
       )}
+      {activeView === 'pitch' ? tooltip : null}
     </div>
+    </StatsTipContext.Provider>
   );
 }

@@ -621,6 +621,31 @@ $arc-span: 21.5%;
   line-height: 1;
 }
 
+// İsim satırı: [forma no][kısa ad] — numara yarı saydam koyu kutuda, ad kalan genişlikte kısalır.
+.formationNameRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.formationNumber {
+  flex: 0 0 auto;
+  min-width: 15px;
+  padding: 1px 3px;
+  border-radius: 4px;
+  background-color: var(--pitch-chip-bg);
+  border: 1px solid var(--pitch-chip-border);
+  color: var(--pitch-chip-text);
+  font-size: var(--fs-label);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
 .formationName {
   font-size: 11px;
   font-weight: 600;
@@ -639,8 +664,12 @@ $arc-span: 21.5%;
     padding: $spacing-3 4px;
   }
 
+  // Dar ekranda sabit 50 px yerine satırdaki boşluğu eşit paylaş (4'lü hatta ~75 px, 5'li hatta ~60 px): forma
+  // numarası kutusu isimden yer yediği için sabit genişlikte ad 2–3 harfe iniyordu.
   .formationPlayer {
-    width: 50px;
+    flex: 1 1 0;
+    width: auto;
+    max-width: 76px;
   }
 
   .formationDot {
@@ -674,6 +703,11 @@ $arc-span: 21.5%;
 
   .formationName {
     font-size: 9px;
+  }
+
+  .formationNumber {
+    min-width: 12px;
+    padding: 0 2px;
   }
 }
 
@@ -868,8 +902,9 @@ a.compactRow:focus-visible {
     gap: 4px;
   }
 
+  // Yatay sahada hatlar arası ~100 px: isim solundaki forma numarası kutusu (≈18 px) adı fazla kısaltmasın.
   .formationPlayer {
-    width: 76px;
+    width: 88px;
   }
 
   .halfLine {

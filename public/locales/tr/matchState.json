@@ -80,6 +80,47 @@
       "none": "Bu takım için reyting yok.",
       "subIn": "{{minute}}' girdi",
       "subOut": "{{minute}}' çıktı"
+    },
+    "stats": {
+      "title": "Maç istatistikleri",
+      "minutes": "{{value}} dk",
+      "pct": "%{{value}}",
+      "breakdown": "Reyting katkısı",
+      "noData": "Bu oyuncu için istatistik yok.",
+      "openProfile": "Profile git için tekrar dokun",
+      "cat": {
+        "attacking": "Hücum",
+        "passing": "Pas",
+        "defending": "Savunma",
+        "duels": "İkili mücadele",
+        "possession": "Top hâkimiyeti",
+        "goalkeeping": "Kalecilik",
+        "discipline": "Disiplin"
+      },
+      "row": {
+        "goals": "Gol",
+        "assists": "Asist",
+        "shots": "Şut (isabet)",
+        "keyPasses": "Kilit pas",
+        "bigChancesCreated": "Net fırsat yarattı",
+        "bigChancesMissed": "Net fırsat kaçırdı",
+        "dribbles": "Başarılı çalım",
+        "passes": "Pas isabeti",
+        "longBalls": "Uzun top",
+        "crosses": "Orta",
+        "touches": "Topla buluşma",
+        "duels": "İkili mücadele",
+        "aerialsWon": "Hava topu kazandı",
+        "tackles": "Top kapma",
+        "interceptions": "Pas arası",
+        "clearances": "Uzaklaştırma",
+        "recoveries": "Top kazanma",
+        "saves": "Kurtarış",
+        "possessionLost": "Top kaybı",
+        "fouls": "Yaptığı faul",
+        "foulsDrawn": "Kazandığı faul",
+        "offsides": "Ofsayt"
+      }
     }
   },
   "h2h": {

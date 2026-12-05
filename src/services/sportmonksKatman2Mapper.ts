@@ -6,7 +6,15 @@
  * DETAYINI (olaylar/istatistik/kadro) çeviriyor — aynı fixture'ın farklı
  * include'larından gelen, birbirinden bağımsız üç veri seti.
  */
-import type { LineupPlayer, LineupTeam, MatchEvent, MatchLineupData, MatchStatsData } from '@/models/domain';
+import type {
+  LineupPlayer,
+  LineupTeam,
+  MatchEvent,
+  MatchLineupData,
+  MatchStatsData,
+  PlayerMatchStats,
+  PlayerRatingBreakdown,
+} from '@/models/domain';
 import type { TopScorerEntry } from './liveScoreService';
 import type {
   SportmonksEventRow,
@@ -139,6 +147,89 @@ export function extractLineupRating(details: SportmonksLineupRow['details']): nu
   return Number.isFinite(n) && n > 0 ? n : undefined;
 }
 
+/**
+ * `lineups.details[]` oyuncu istatistik türleri → `PlayerMatchStats` alanı. 2026-12-05 gerçek yanıtla doğrulandı
+ * (Kasımpaşa-Konyaspor 19746608 bitmiş, Brentford-Man City 19722071 canlı; `include=lineups.details.type` kodları).
+ * Gol/asist/kart burada değil: maç olaylarından (`buildPlayerEvents`) gelir.
+ */
+export const LINEUP_STAT_TYPE_IDS: Record<keyof PlayerMatchStats, number> = {
+  minutes: 119,
+  touches: 120,
+  passes: 80,
+  passesAccurate: 116,
+  keyPasses: 117,
+  shots: 42,
+  shotsOnTarget: 86,
+  bigChancesCreated: 580,
+  bigChancesMissed: 581,
+  dribbles: 108,
+  dribblesWon: 109,
+  duels: 105,
+  duelsWon: 106,
+  aerialsWon: 107,
+  tackles: 78,
+  interceptions: 100,
+  clearances: 101,
+  recoveries: 27271,
+  possessionLost: 27273,
+  fouls: 56,
+  foulsDrawn: 96,
+  saves: 57,
+  crosses: 98,
+  crossesAccurate: 99,
+  longBalls: 122,
+  longBallsWon: 123,
+  offsides: 51,
+};
+/** "Player Rating Breakdown": `{attacking, passing, defending, duels, possession, goalkeeping, discipline}` (+/− katkı). */
+export const LINEUP_RATING_BREAKDOWN_TYPE_ID = 172863;
+const RATING_BREAKDOWN_KEYS: Array<keyof PlayerRatingBreakdown> = [
+  'attacking',
+  'passing',
+  'defending',
+  'duels',
+  'possession',
+  'goalkeeping',
+  'discipline',
+];
+
+const toFiniteNumber = (raw: unknown): number | undefined => {
+  const n = typeof raw === 'number' ? raw : typeof raw === 'string' ? Number.parseFloat(raw) : NaN;
+  return Number.isFinite(n) ? n : undefined;
+};
+
+/** `details[]` → yalnız gelen, pozitif istatistikler. Hiçbiri yoksa `undefined` (props'a boş nesne yazılmasın). */
+export function extractLineupStats(details: SportmonksLineupRow['details']): PlayerMatchStats | undefined {
+  if (!details?.length) return undefined;
+  const byType = new Map(details.map((d) => [d.type_id, d.data?.value]));
+  const out: PlayerMatchStats = {};
+  let any = false;
+  for (const [field, typeId] of Object.entries(LINEUP_STAT_TYPE_IDS) as Array<[keyof PlayerMatchStats, number]>) {
+    const n = toFiniteNumber(byType.get(typeId));
+    if (n !== undefined && n > 0) {
+      out[field] = n;
+      any = true;
+    }
+  }
+  return any ? out : undefined;
+}
+
+/** Reyting kırılımı: sıfır olmayan kategoriler, 2 ondalığa yuvarlı. Hepsi 0 / yok → `undefined`. */
+export function extractRatingBreakdown(details: SportmonksLineupRow['details']): PlayerRatingBreakdown | undefined {
+  const raw = details?.find((d) => d.type_id === LINEUP_RATING_BREAKDOWN_TYPE_ID)?.data?.value;
+  if (!raw || typeof raw !== 'object') return undefined;
+  const out: PlayerRatingBreakdown = {};
+  let any = false;
+  for (const key of RATING_BREAKDOWN_KEYS) {
+    const n = toFiniteNumber((raw as Record<string, unknown>)[key]);
+    if (n !== undefined && Math.round(n * 100) !== 0) {
+      out[key] = Math.round(n * 100) / 100;
+      any = true;
+    }
+  }
+  return any ? out : undefined;
+}
+
 /** `"2:3"` → `{row:2, col:3}`; boş/bozuk değer için `null` (yedekler ve bazı liglerde `null` geliyor). */
 export function parseFormationField(field: string | null | undefined): { row: number; col: number } | null {
   const m = /^(\d+):(\d+)$/.exec(field ?? '');
@@ -147,6 +238,8 @@ export function parseFormationField(field: string | null | undefined): { row: nu
 
 function mapLineupRowToPlayer(row: SportmonksLineupRow): LineupPlayer {
   const rating = extractLineupRating(row.details);
+  const stats = extractLineupStats(row.details);
+  const breakdown = extractRatingBreakdown(row.details);
   const posCode = detailedPositionCode(row.player?.detailed_position_id, resolvePositionShortCode(row.position_id));
   const grid = row.type_id === BENCH_LINEUP_TYPE_ID ? null : parseFormationField(row.formation_field);
   return {
@@ -164,6 +257,8 @@ function mapLineupRowToPlayer(row: SportmonksLineupRow): LineupPlayer {
     ...(rating !== undefined ? { rating } : {}),
     ...(grid ? { formation_row: grid.row, formation_col: grid.col } : {}),
     ...(row.details?.some((d) => d.type_id === LINEUP_CAPTAIN_TYPE_ID && d.data?.value === true) ? { captain: true as const } : {}),
+    ...(stats ? { match_stats: stats } : {}),
+    ...(breakdown ? { rating_breakdown: breakdown } : {}),
   };
 }
 

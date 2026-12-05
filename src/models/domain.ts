@@ -58,6 +58,55 @@ export interface LineupPlayer {
   formation_col?: number;
   /** Kaptan (Sportmonks `lineups.details` type 40 = true). Yalnızca true iken var. */
   captain?: true;
+  /** Bu maçtaki oyuncu istatistikleri (`lineups.details`); yalnız gelen (sıfır olmayan) alanlar. Maç öncesi / veri yoksa yok. */
+  match_stats?: PlayerMatchStats;
+  /** Reytingin kategori katkıları (Sportmonks type 172863); hepsi 0 ise / veri yoksa yok. */
+  rating_breakdown?: PlayerRatingBreakdown;
+}
+
+/**
+ * Oyuncunun maç istatistikleri — Sportmonks `lineups.details` (tür kimlikleri `sportmonksKatman2Mapper.LINEUP_STAT_TYPE_IDS`).
+ * Sportmonks sıfır değerleri göndermez: alan yoksa "0 / bilinmiyor" — UI yalnız var olanları gösterir.
+ */
+export interface PlayerMatchStats {
+  minutes?: number;
+  touches?: number;
+  passes?: number;
+  passesAccurate?: number;
+  keyPasses?: number;
+  shots?: number;
+  shotsOnTarget?: number;
+  bigChancesCreated?: number;
+  bigChancesMissed?: number;
+  dribbles?: number;
+  dribblesWon?: number;
+  duels?: number;
+  duelsWon?: number;
+  aerialsWon?: number;
+  tackles?: number;
+  interceptions?: number;
+  clearances?: number;
+  recoveries?: number;
+  possessionLost?: number;
+  fouls?: number;
+  foulsDrawn?: number;
+  saves?: number;
+  crosses?: number;
+  crossesAccurate?: number;
+  longBalls?: number;
+  longBallsWon?: number;
+  offsides?: number;
+}
+
+/** Reytingin kategori katkıları (+/−, reyting puanı cinsinden). Yalnız sıfır olmayanlar. */
+export interface PlayerRatingBreakdown {
+  attacking?: number;
+  passing?: number;
+  defending?: number;
+  duels?: number;
+  possession?: number;
+  goalkeeping?: number;
+  discipline?: number;
 }
 
 export interface LineupTeam {
