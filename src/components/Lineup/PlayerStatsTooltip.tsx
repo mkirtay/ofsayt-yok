@@ -38,6 +38,7 @@ export function buildStatRows(
   stats: PlayerMatchStats | undefined,
   ev: PlayerMatchEvents | undefined,
   formatPct: (value: number) => string = (v) => `${v}%`,
+  isGoalkeeper = false,
 ): StatRow[] {
   const s = stats ?? {};
   const rows: StatRow[] = [];
@@ -45,6 +46,15 @@ export function buildStatRows(
     if (value !== undefined && value !== false && value !== 0 && value !== '') rows.push({ key, value: String(value) });
   };
   const pct = (part: number | undefined, total: number) => formatPct(Math.round(((part ?? 0) / total) * 100));
+  // Kalecide "Kalecilik" katkısının kaynağı önce: kurtarış, ceza sahası içi kurtarış, havadan top, yumruk, yenilen gol.
+  const keeperRows = () => {
+    push('saves', s.saves);
+    push('savesInsideBox', s.savesInsideBox);
+    push('highClaims', s.highClaims);
+    push('punches', s.punches);
+    push('goalsConceded', s.goalsConceded);
+  };
+  if (isGoalkeeper) keeperRows();
   push('goals', ev?.goals);
   push('assists', ev?.assists);
   push('shots', s.shots ? `${s.shots} (${s.shotsOnTarget ?? 0})` : undefined);
@@ -62,7 +72,7 @@ export function buildStatRows(
   push('interceptions', s.interceptions);
   push('clearances', s.clearances);
   push('recoveries', s.recoveries);
-  push('saves', s.saves);
+  if (!isGoalkeeper) keeperRows();
   push('possessionLost', s.possessionLost);
   push('fouls', s.fouls);
   push('foulsDrawn', s.foulsDrawn);
@@ -113,7 +123,8 @@ export function PlayerStatsCard({
   touchHint?: boolean;
 }) {
   const { t } = useTranslation('matchState');
-  const rows = buildStatRows(player.match_stats, ev, (value) => t('lineup.stats.pct', { value }));
+  const isGoalkeeper = player.pos_code === 'GK' || player.position === 'GK';
+  const rows = buildStatRows(player.match_stats, ev, (value) => t('lineup.stats.pct', { value }), isGoalkeeper);
   const minutes = player.match_stats?.minutes;
   const meta = [player.pos_code, minutes ? t('lineup.stats.minutes', { value: minutes }) : null].filter(Boolean).join(' · ');
   return (

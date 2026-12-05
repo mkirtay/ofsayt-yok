@@ -91,6 +91,14 @@ export interface PlayerMatchStats {
   fouls?: number;
   foulsDrawn?: number;
   saves?: number;
+  /** Ceza sahası içinden gelen şutta kurtarış (saves'in alt kümesi). */
+  savesInsideBox?: number;
+  /** Kaleci: yuvadan çıkıp havadan gelen topu kontrol etme (good-high-claim). */
+  highClaims?: number;
+  /** Kaleci: yumrukla uzaklaştırma. */
+  punches?: number;
+  /** Kaleci: yenilen gol (kaleci sahadayken). */
+  goalsConceded?: number;
   crosses?: number;
   crossesAccurate?: number;
   longBalls?: number;
