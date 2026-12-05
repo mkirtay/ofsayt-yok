@@ -892,19 +892,25 @@ a.compactRow:focus-visible {
   .formationHalf {
     flex-direction: row;
     justify-content: space-evenly;
+    min-width: 0; // içerik genişliğine kilitlenmesin: iki yarı sahayı tam ikiye böler
   }
 
   // Hat = dikey sütun. Dikey sahayı 90° sola çevirmekle aynı yön: satırda soldaki oyuncu sütunda en altta.
+  // Her hat yarı sahanın eşit payını alır (min-width: 0 → dar sahada küçülür, taşmaz). Sabit genişlikte (88 px)
+  // 10 hat dar sahaya sığmayıp deplasman tarafı sağdan taşıyordu (2026-12-05).
   .formationRow {
+    flex: 1 1 0;
+    min-width: 0;
     flex-direction: column-reverse;
     justify-content: space-evenly;
     align-items: center;
     gap: 4px;
   }
 
-  // Yatay sahada hatlar arası ~100 px: isim solundaki forma numarası kutusu (≈18 px) adı fazla kısaltmasın.
+  // Geniş sahada 88 px'e kadar (isim solundaki forma numarası adı fazla kısaltmasın), darda hattın genişliği kadar.
   .formationPlayer {
-    width: 88px;
+    width: 100%;
+    max-width: 88px;
   }
 
   .halfLine {
