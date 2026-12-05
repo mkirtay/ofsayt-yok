@@ -75,6 +75,8 @@ describe('ipucu satırları', () => {
     expect(stats).toMatchObject({ saves: 4, savesInsideBox: 3, highClaims: 1, goalsConceded: 1 });
     const keys = buildStatRows(stats, undefined, undefined, true).map((r) => r.key);
     expect(keys.slice(0, 4)).toEqual(['saves', 'savesInsideBox', 'highClaims', 'goalsConceded']);
+    expect(keys).not.toContain('duels'); // kalecide ikili mücadele satırı yok
+    expect(buildStatRows(stats, undefined, undefined, false).map((r) => r.key)).toContain('duels');
     // Saha oyuncusunda aynı satırlar sonda kalır.
     expect(buildStatRows(stats, undefined, undefined, false)[0].key).toBe('passes');
   });

@@ -66,7 +66,8 @@ export function buildStatRows(
   push('longBalls', s.longBalls ? ratio(s.longBallsWon, s.longBalls) : undefined);
   push('crosses', s.crosses ? ratio(s.crossesAccurate, s.crosses) : undefined);
   push('touches', s.touches);
-  push('duels', s.duels ? ratio(s.duelsWon, s.duels) : undefined);
+  // Kalecide gösterilmez: tek tük gelen değer çoğunlukla kazandığı faul (o zaten ayrı satır) — "1/1" kafa karıştırıyordu.
+  if (!isGoalkeeper) push('duels', s.duels ? ratio(s.duelsWon, s.duels) : undefined);
   push('aerialsWon', s.aerialsWon);
   push('tackles', s.tackles);
   push('interceptions', s.interceptions);
