@@ -113,6 +113,25 @@ describe('ipucu satırları', () => {
   });
 });
 
+describe('kaleci kartında ikili mücadele yok', () => {
+  it('reyting katkısında ve istatistikte "İkili mücadele" görünmez; saha oyuncusunda görünür', () => {
+    const base = {
+      id: '1',
+      team_id: '1',
+      substitution: '0',
+      shirt_number: '1',
+      rating: 7.2,
+      rating_breakdown: { passing: 0.1, duels: 0.09, goalkeeping: 0.52 },
+      match_stats: { saves: 4, duels: 1, duelsWon: 1 },
+    };
+    const gk = renderToStaticMarkup(<PlayerStatsCard player={{ ...base, name: 'Kaleci', pos_code: 'GK' }} />);
+    expect(gk).not.toContain('İkili mücadele');
+    expect(gk).toContain('Kalecilik');
+    const cb = renderToStaticMarkup(<PlayerStatsCard player={{ ...base, name: 'Stoper', pos_code: 'CB' }} />);
+    expect(cb.match(/İkili mücadele/g)?.length).toBe(2);
+  });
+});
+
 describe('<Lineup /> — forma numarası kutusu', () => {
   it('fotoğraflı oyuncuda ismin solunda numara; fotoğrafsızda (numara dairede) yok', () => {
     const mk = (id: number, photo: boolean, field: string): SportmonksLineupRow =>

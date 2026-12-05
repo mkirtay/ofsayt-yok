@@ -88,8 +88,12 @@ export function hasTooltipContent(player: LineupPlayer, ev?: PlayerMatchEvents):
 
 const formatDelta = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toFixed(2)}`;
 
-function Breakdown({ breakdown, t }: { breakdown: PlayerRatingBreakdown; t: Translate }) {
-  const entries = BREAKDOWN_ORDER.filter((k) => breakdown[k] != null).map((k) => [k, breakdown[k] as number] as const);
+function Breakdown({ breakdown, t, isGoalkeeper }: { breakdown: PlayerRatingBreakdown; t: Translate; isGoalkeeper: boolean }) {
+  // Kalecide "İkili mücadele" kategorisi gösterilmez: kaleci için anlamı belirsiz (ikili mücadelesi olmayan kalecide de
+  // pozitif geliyor), kullanıcıyı yanıltıyordu. Diğer kategoriler olduğu gibi.
+  const entries = BREAKDOWN_ORDER.filter((k) => breakdown[k] != null && !(isGoalkeeper && k === 'duels')).map(
+    (k) => [k, breakdown[k] as number] as const,
+  );
   if (entries.length === 0) return null;
   // Ölçek: oyuncunun en büyük katkısı yarım çubuğu doldurur; en az 1 puan (küçük katkılar dev çubuk olmasın).
   const scale = Math.max(1, ...entries.map(([, v]) => Math.abs(v)));
@@ -138,7 +142,7 @@ export function PlayerStatsCard({
         </span>
         <RatingBadge rating={player.rating} size="md" />
       </header>
-      {player.rating_breakdown ? <Breakdown breakdown={player.rating_breakdown} t={t} /> : null}
+      {player.rating_breakdown ? <Breakdown breakdown={player.rating_breakdown} t={t} isGoalkeeper={isGoalkeeper} /> : null}
       {rows.length > 0 ? (
         <section className={styles.section}>
           <h4 className={styles.sectionTitle}>{t('lineup.stats.title')}</h4>
