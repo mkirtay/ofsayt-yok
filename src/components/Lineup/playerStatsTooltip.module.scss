@@ -4,7 +4,7 @@
 // Fareyi engellemez (pointer-events: none) — ipucu üstünden geçmek komşu oyuncunun hover'ını bozmasın.
 .tip {
   position: fixed;
-  z-index: 1050;
+  z-index: 1040; // header (100) üstü, mobil menü (1050) ve diyalog bandı (≥ 1100) altı — mobileMenuLayer.test
   width: min(320px, calc(100vw - 16px));
   max-height: calc(100dvh - 16px);
   overflow: hidden;
