@@ -840,6 +840,34 @@ $match-card-header-blue: var(--text-secondary); // tema-uyumlu (eskiden sabit la
 }
 
 // Kazanan takım kalın ve vurgulu (beraberlikte iki taraf da nötr).
+// Karşılaşma geçmişi: takım adı + yanında küçük G/B/M rozeti. Ad kısalır (…), rozet hiç kesilmez.
+.h2hSide {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.h2hSideHome {
+  justify-content: flex-end;
+}
+
+.h2hSideName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.h2hSideBadge {
+  @include form-badge;
+  flex: 0 0 auto;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  border-radius: 4px;
+  font-size: var(--fs-label);
+}
+
 .h2hWinner {
   font-weight: 800;
   color: $color-primary-text;

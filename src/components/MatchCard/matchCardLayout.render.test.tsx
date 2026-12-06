@@ -79,13 +79,19 @@ describe('maç kartı üst bölümü (sadeleştirme)', () => {
     expect(html).not.toMatch(/>Saat<|>Durum</);
     const rows = [...html.matchAll(/<tr class="[^"]*h2hTr[^"]*">([^]*?)<\/tr>/g)].map((m) => m[1]!);
     expect(rows).toHaveLength(4);
-    const winnerCell = (row: string) => row.match(/<td class="[^"]*h2hWinner[^"]*">([^<]*)</)?.[1] ?? null;
+    const winnerCell = (row: string) =>
+      row.match(/<td class="[^"]*h2hWinner[^"]*">[\s\S]*?h2hSideName[^"]*">([^<]*)</)?.[1] ?? null;
+    const badges = (row: string) => [...row.matchAll(/h2hSideBadge[^>]*><span aria-hidden="true">([GBM])</g)].map((m) => m[1]);
     expect(winnerCell(rows[0]!)).toBe('Galatasaray'); // 1-3 deplasman
     expect(winnerCell(rows[1]!)).toBeNull(); // 2-2 beraberlik
     expect(winnerCell(rows[2]!)).toBe('Kasımpaşa'); // 1-1, penaltılar 3-4
     expect(rows[2]).toMatch(/h2hFinishTag[^>]*>PEN</);
     expect(rows[3]).toMatch(/h2hFinishTag[^>]*>UZS</);
     expect(rows[1]).not.toContain('h2hFinishTag');
-    for (const row of rows) expect(row).not.toContain('formPill'); // tabloda G/B/M rozeti yok
+    // Taraf rozetleri: deplasman galibiyeti M|G, beraberlik B|B, penaltıyla biten beraberlik de B|B (form harfiyle aynı)
+    expect(badges(rows[0]!)).toEqual(['M', 'G']);
+    expect(badges(rows[1]!)).toEqual(['B', 'B']);
+    expect(badges(rows[2]!)).toEqual(['B', 'B']);
+    for (const row of rows) expect(row).not.toContain('formPill');
   });
 });

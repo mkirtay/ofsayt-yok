@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import MatchCard, { h2hBoxMode, h2hOutcome } from '@/components/MatchCard';
+import MatchCard, { h2hBoxMode } from '@/components/MatchCard';
 import type { Head2HeadData, Head2HeadRecentMatch } from '@/services/liveScoreService';
 import type { Match } from '@/models/liveScore';
 
@@ -66,7 +66,7 @@ describe('karşılaşma geçmişi sekmeleri', () => {
   });
 
   it('paneller hep çizilir (aynı ızgara hücresi → sekme değişince yükseklik sabit); seçili olmayanlar gizli ve inert', () => {
-    expect(panel(html, 'h2h')).not.toContain('aria-hidden');
+    expect(panel(html, 'h2h').slice(0, panel(html, 'h2h').indexOf('>'))).not.toContain('aria-hidden');
     expect(panel(html, 'home')).toContain('aria-hidden="true"');
     expect(panel(html, 'home')).toContain('inert');
     expect(panel(html, 'away')).toContain('aria-hidden="true"');
@@ -82,12 +82,12 @@ describe('karşılaşma geçmişi sekmeleri', () => {
     expect((home.match(/h2hTdHome[^"]*h2hWinner/g) ?? []).length).toBe(2);
   });
 
-  it('karşılaşma geçmişi: skor bu maçın ev sahibi açısından G/B/M (id yoksa ada göre)', () => {
-    expect(panel(html, 'h2h')).toMatch(/class="[^"]*h2hResultWin[^"]*"[^>]*aria-label="Galatasaray Galibiyet: Fenerbahçe 0-3 Galatasaray"/);
-    const row = { id: '1', home_id: '88', away_id: '34', home_name: 'FB', away_name: 'GS', score: '2-0' };
-    expect(h2hOutcome(row, 34, 'Galatasaray')).toBe('L');
-    expect(h2hOutcome({ ...row, score: '1-1' }, 34, 'Galatasaray')).toBe('D');
-    expect(h2hOutcome({ ...row, home_id: '1', away_id: '2' }, 34, 'GS')).toBeNull();
+  it('karşılaşma geçmişi: her takımın yanında kendi G/B/M rozeti, skor nötr', () => {
+    const h2h = panel(html, 'h2h');
+    // Fenerbahçe 0-3 Galatasaray → ev M, deplasman G
+    expect(h2h).toMatch(/h2hSideBadge[^"]*h2hResultLoss[^"]*"[^>]*aria-label="Mağlubiyet"[\s\S]*Fenerbahçe[\s\S]*Galatasaray<\/span><span class="[^"]*h2hSideBadge[^"]*h2hResultWin/);
+    expect(h2h).not.toMatch(/class="[^"]*h2hResult [^"]*"[^>]*href/);
+    expect(h2h).toContain('h2hScoreLink');
   });
 
   it('boş liste: "Son maç verisi yok"', () => {

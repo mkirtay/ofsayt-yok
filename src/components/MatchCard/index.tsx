@@ -195,22 +195,6 @@ function H2hSkeleton({ className }: { className?: string }) {
   );
 }
 
-/** Karşılaşma geçmişi satırının, bu maçın ev sahibi açısından sonucu (id; eski önbellekte ad). Bulunamazsa null. */
-export function h2hOutcome(
-  row: Head2HHistoricalMatch,
-  homeId: string | number | undefined | null,
-  homeName: string,
-): 'W' | 'D' | 'L' | null {
-  const id = homeId != null ? String(homeId) : '';
-  const side =
-    id && row.home_id === id ? 'home'
-    : id && row.away_id === id ? 'away'
-    : !row.home_id && homeName && row.home_name === homeName ? 'home'
-    : !row.away_id && homeName && row.away_name === homeName ? 'away'
-    : null;
-  return side ? outcomeForSide(row.score, side) : null;
-}
-
 export default function MatchCard({ match, loading, initialH2h, rankBadges }: MatchCardProps) {
   const { t } = useTranslation('match');
   const { t: tl } = useTranslation('leagues');
@@ -451,6 +435,19 @@ export default function MatchCard({ match, loading, initialH2h, rankBadges }: Ma
     (e.currentTarget.parentElement?.children[next] as HTMLElement | undefined)?.focus();
   };
 
+  /** Karşılaşma geçmişinde takım adının yanındaki küçük G/B/M rozeti (Son 5 Maç kutularıyla aynı harf ve renk). */
+  const sideBadge = (o: 'W' | 'D' | 'L' | null) =>
+    o ? (
+      <span
+        className={`${styles.h2hSideBadge} ${o === 'W' ? styles.h2hResultWin : o === 'L' ? styles.h2hResultLoss : styles.h2hResultDraw}`}
+        role="img"
+        aria-label={o === 'W' ? t('formWin') : o === 'L' ? t('formLoss') : t('formDraw')}
+        title={o === 'W' ? t('formWin') : o === 'L' ? t('formLoss') : t('formDraw')}
+      >
+        <span aria-hidden="true">{o === 'W' ? 'G' : o === 'L' ? 'M' : 'B'}</span>
+      </span>
+    ) : null;
+
   const h2hTableHead = (
     <>
       <colgroup>
@@ -574,34 +571,34 @@ export default function MatchCard({ match, loading, initialH2h, rankBadges }: Ma
                             // Kazanan kalın ve vurgulu; beraberlikte ikisi nötr. Uzatma / penaltı: skorun yanında küçük etiket.
                             const winner = h2hWinner(row.score, row.ps_score);
                             const finishKey = row.finish ? finishedLabelKey(row) : null;
-                            // Skor rozeti bu maçın ev sahibi açısından (G/B/M) — takım sekmeleriyle aynı renk dili.
-                            const outcome = h2hOutcome(row, match.home?.id, homeName);
-                            const outcomeCls =
-                              outcome === 'W' ? styles.h2hResultWin : outcome === 'L' ? styles.h2hResultLoss : outcome === 'D' ? styles.h2hResultDraw : '';
-                            const outcomeText =
-                              outcome === 'W' ? t('formWin') : outcome === 'L' ? t('formLoss') : outcome === 'D' ? t('formDraw') : '';
+                            // Her takımın yanında kendi sonucu (G/B/M) — tablo iki taraftan birini tutmaz; skor nötr.
+                            const homeOutcome = outcomeForSide(row.score, 'home');
+                            const awayOutcome = outcomeForSide(row.score, 'away');
                             return (
                               <tr key={row.id} className={styles.h2hTr}>
                                 <td className={styles.h2hTdDate}>{h2hDateCell(row.date)}</td>
                                 <td className={`${styles.h2hTdHome} ${winner === 'home' ? styles.h2hWinner : ''}`.trim()}>
-                                  {row.home_name || '—'}
+                                  <span className={`${styles.h2hSide} ${styles.h2hSideHome}`}>
+                                    {sideBadge(homeOutcome)}
+                                    <span className={styles.h2hSideName}>{row.home_name || '—'}</span>
+                                  </span>
                                 </td>
                                 <td className={styles.h2hTdScore}>
                                   <Link
                                     href={buildMatchHref({ id: Number(row.id), home_name: row.home_name, away_name: row.away_name })}
-                                    className={outcome ? `${styles.h2hResult} ${outcomeCls}` : styles.h2hScoreLink}
+                                    className={styles.h2hScoreLink}
                                     prefetch={false}
                                     {...(h2hFollowed.has(row.id) ? {} : { rel: 'nofollow' })}
-                                    {...(outcome
-                                      ? { 'aria-label': `${homeName} ${outcomeText}: ${row.home_name ?? ''} ${row.score ?? ''} ${row.away_name ?? ''}` }
-                                      : {})}
                                   >
                                     {row.score?.trim() || '—'}
                                   </Link>
                                   {finishKey ? <span className={styles.h2hFinishTag}>{t(finishKey)}</span> : null}
                                 </td>
                                 <td className={`${styles.h2hTdAway} ${winner === 'away' ? styles.h2hWinner : ''}`.trim()}>
-                                  {row.away_name || '—'}
+                                  <span className={styles.h2hSide}>
+                                    <span className={styles.h2hSideName}>{row.away_name || '—'}</span>
+                                    {sideBadge(awayOutcome)}
+                                  </span>
                                 </td>
                                 <td>{compactHt(row.ht_score)}</td>
                               </tr>
