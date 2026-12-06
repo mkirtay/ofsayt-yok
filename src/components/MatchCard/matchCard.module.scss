@@ -868,6 +868,13 @@ $match-card-header-blue: var(--text-secondary); // tema-uyumlu (eskiden sabit la
   font-size: var(--fs-label);
 }
 
+// Dar telefonda (≤ 479 px) rozetler takım adını kısaltıyordu (Samsu…): gizli, kazanan yeşil adla kalır.
+@media (max-width: 479px) {
+  .h2hSideBadge {
+    display: none;
+  }
+}
+
 .h2hWinner {
   font-weight: 800;
   color: $color-primary-text;
