@@ -926,6 +926,9 @@ export interface Head2HHistoricalMatch {
   id: string;
   date?: string;
   scheduled?: string;
+  /** Takım id'leri (sonuç rozetinin tarafı için); eski önbellekte yok → ada göre eşlenir. */
+  home_id?: string;
+  away_id?: string;
   home_name?: string;
   away_name?: string;
   score?: string;
@@ -1004,6 +1007,8 @@ function matchToH2HHistorical(m: Match): Head2HHistoricalMatch {
     id: String(m.id),
     ...(m.date !== undefined ? { date: m.date } : {}),
     ...(m.scheduled !== undefined ? { scheduled: m.scheduled } : {}),
+    ...(m.home?.id != null ? { home_id: String(m.home.id) } : {}),
+    ...(m.away?.id != null ? { away_id: String(m.away.id) } : {}),
     ...(m.home?.name !== undefined ? { home_name: m.home.name } : {}),
     ...(m.away?.name !== undefined ? { away_name: m.away.name } : {}),
     ...((m.scores?.score ?? m.score) !== undefined ? { score: m.scores?.score ?? m.score } : {}),

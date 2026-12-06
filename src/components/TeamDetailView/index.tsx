@@ -694,6 +694,7 @@ function LeagueTeamDetailView({ teamId, variant = 'page', initialHeader = null, 
                   error={listError}
                   seasonOf={isCurrentCampaign ? seasonNameOf : undefined}
                   currentSeason={isCurrentCampaign ? (campaign?.name ?? null) : null}
+                  teamId={teamId}
                 />
               </>
             )}

@@ -30,3 +30,16 @@ export function h2hFollowedIds(rows: readonly { id: string; date?: string; sched
   const key = (r: { date?: string; scheduled?: string }) => `${r.date ?? ''} ${r.scheduled ?? ''}`;
   return new Set([...rows].sort((a, b) => key(b).localeCompare(key(a))).slice(0, limit).map((r) => r.id));
 }
+
+export type TeamOutcome = 'W' | 'D' | 'L';
+
+/**
+ * Bir tarafın (ev/deplasman) maç sonucu — form harfleriyle (Son 5 Maç) aynı kural: yalnız normal skor; penaltıyla
+ * biten beraberlik "B". Skor okunamıyorsa null.
+ */
+export function outcomeForSide(score: string | undefined | null, side: 'home' | 'away'): TeamOutcome | null {
+  const s = parsePair(score);
+  if (!s) return null;
+  if (s[0] === s[1]) return 'D';
+  return (s[0] > s[1]) === (side === 'home') ? 'W' : 'L';
+}

@@ -11,6 +11,7 @@ import { buildMatchHref } from '@/utils/matchUrl';
 import { fullMatchDate, recentMatchStatus } from './recentMatchLabels';
 import { buildRecentItems, initialRecentCount, visibleRecentItems } from './recentSeasonItems';
 import { formatSeasonLabel } from '@/utils/seasonLabel';
+import { outcomeForSide, type TeamOutcome } from '@/utils/h2hResult';
 import styles from './teamDetailView.module.scss';
 
 export const RECENT_PAGE_SIZE = 10;
@@ -25,13 +26,23 @@ type Props = {
   seasonOf?: (m: TeamMatch) => string | null | undefined;
   /** Seçili (güncel) sezon — ilk maç bundan farklıysa en başta da ayraç. */
   currentSeason?: string | null;
+  /** Sayfanın takımı: bitmiş maçta skor bu takımın sonucunun renginde (G/B/M rozeti). */
+  teamId?: string;
 };
+
+/** Bitmiş maçta `teamId` açısından sonuç; canlı / oynanmamış / takım bulunamazsa null. */
+export function recentOutcome(match: TeamMatch, teamId: string | undefined): TeamOutcome | null {
+  if (!teamId || match.status !== 'FINISHED') return null;
+  const side = String(match.home?.id ?? '') === teamId ? 'home' : String(match.away?.id ?? '') === teamId ? 'away' : null;
+  if (!side) return null;
+  return outcomeForSide(match.scores?.score || match.scores?.ft_score, side);
+}
 
 /**
  * Son Maçlar. İlk 10 satır; "Daha fazla" her tıklamada 10 satır daha açar (veri zaten elde, istek yok).
  * Kutu 10 satır + alt satır yüksekliğini her durumda (yükleniyor / az maç / boş) korur → CLS 0.
  */
-export default function RecentMatches({ matches, loading, error, pageSize = RECENT_PAGE_SIZE, seasonOf, currentSeason }: Props) {
+export default function RecentMatches({ matches, loading, error, pageSize = RECENT_PAGE_SIZE, seasonOf, currentSeason, teamId }: Props) {
   const { t } = useTranslation('team');
   const { t: tl } = useTranslation('leagues');
   const { t: tm } = useTranslation('match');
@@ -81,6 +92,10 @@ export default function RecentMatches({ matches, loading, error, pageSize = RECE
         const comp = match.competition;
         const compName = comp?.id ? leagueNameById(comp.id, comp.name, tl) : '';
         const compFull = comp?.id ? leagueNameById(comp.id, comp.name, tl, 'full') : '';
+        const outcome = recentOutcome(match, teamId);
+        const outcomeCls =
+          outcome === 'W' ? styles.recentScoreWin : outcome === 'L' ? styles.recentScoreLoss : outcome === 'D' ? styles.recentScoreDraw : '';
+        const outcomeText = outcome === 'W' ? tm('formWin') : outcome === 'L' ? tm('formLoss') : outcome === 'D' ? tm('formDraw') : '';
         return (
           <Link
             href={buildMatchHref(match)}
@@ -105,7 +120,16 @@ export default function RecentMatches({ matches, loading, error, pageSize = RECE
               )}
               <span className={styles.matchTeamName}>{match.home?.name || ''}</span>
             </span>
-            <span className={styles.matchScore}>{match.scores?.score || match.scores?.ft_score || '-'}</span>
+            <span className={styles.matchScore}>
+              {outcome ? (
+                <span className={`${styles.recentScore} ${outcomeCls}`} title={outcomeText}>
+                  <span className={styles.srOnly}>{outcomeText}: </span>
+                  {match.scores?.score || match.scores?.ft_score}
+                </span>
+              ) : (
+                match.scores?.score || match.scores?.ft_score || '-'
+              )}
+            </span>
             <span className={styles.matchTeam}>
               {match.away?.logo && (
                 <TeamLogo src={match.away.logo} alt="" className={styles.matchTeamLogo} width={18} height={18} />

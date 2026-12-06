@@ -26,7 +26,7 @@ import { impliedProbabilities } from '@/utils/impliedProbability';
 import { isSecondLeg } from '@/utils/aggregateScore';
 import { finishedLabelKey } from '@/utils/finishLabel';
 import { countryDisplayName } from '@/utils/countryName';
-import { h2hFollowedIds, h2hWinner } from '@/utils/h2hResult';
+import { h2hFollowedIds, h2hWinner, outcomeForSide } from '@/utils/h2hResult';
 import TiePill from './TiePill';
 import MatchInfoLine, { CoachLink } from './MatchInfoLine';
 import RefereeStatsCard from './RefereeStatsCard';
@@ -193,6 +193,22 @@ function H2hSkeleton({ className }: { className?: string }) {
       </div>
     </div>
   );
+}
+
+/** Karşılaşma geçmişi satırının, bu maçın ev sahibi açısından sonucu (id; eski önbellekte ad). Bulunamazsa null. */
+export function h2hOutcome(
+  row: Head2HHistoricalMatch,
+  homeId: string | number | undefined | null,
+  homeName: string,
+): 'W' | 'D' | 'L' | null {
+  const id = homeId != null ? String(homeId) : '';
+  const side =
+    id && row.home_id === id ? 'home'
+    : id && row.away_id === id ? 'away'
+    : !row.home_id && homeName && row.home_name === homeName ? 'home'
+    : !row.away_id && homeName && row.away_name === homeName ? 'away'
+    : null;
+  return side ? outcomeForSide(row.score, side) : null;
 }
 
 export default function MatchCard({ match, loading, initialH2h, rankBadges }: MatchCardProps) {
@@ -558,6 +574,12 @@ export default function MatchCard({ match, loading, initialH2h, rankBadges }: Ma
                             // Kazanan kalın ve vurgulu; beraberlikte ikisi nötr. Uzatma / penaltı: skorun yanında küçük etiket.
                             const winner = h2hWinner(row.score, row.ps_score);
                             const finishKey = row.finish ? finishedLabelKey(row) : null;
+                            // Skor rozeti bu maçın ev sahibi açısından (G/B/M) — takım sekmeleriyle aynı renk dili.
+                            const outcome = h2hOutcome(row, match.home?.id, homeName);
+                            const outcomeCls =
+                              outcome === 'W' ? styles.h2hResultWin : outcome === 'L' ? styles.h2hResultLoss : outcome === 'D' ? styles.h2hResultDraw : '';
+                            const outcomeText =
+                              outcome === 'W' ? t('formWin') : outcome === 'L' ? t('formLoss') : outcome === 'D' ? t('formDraw') : '';
                             return (
                               <tr key={row.id} className={styles.h2hTr}>
                                 <td className={styles.h2hTdDate}>{h2hDateCell(row.date)}</td>
@@ -567,9 +589,12 @@ export default function MatchCard({ match, loading, initialH2h, rankBadges }: Ma
                                 <td className={styles.h2hTdScore}>
                                   <Link
                                     href={buildMatchHref({ id: Number(row.id), home_name: row.home_name, away_name: row.away_name })}
-                                    className={styles.h2hScoreLink}
+                                    className={outcome ? `${styles.h2hResult} ${outcomeCls}` : styles.h2hScoreLink}
                                     prefetch={false}
                                     {...(h2hFollowed.has(row.id) ? {} : { rel: 'nofollow' })}
+                                    {...(outcome
+                                      ? { 'aria-label': `${homeName} ${outcomeText}: ${row.home_name ?? ''} ${row.score ?? ''} ${row.away_name ?? ''}` }
+                                      : {})}
                                   >
                                     {row.score?.trim() || '—'}
                                   </Link>

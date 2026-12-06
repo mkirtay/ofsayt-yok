@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import MatchCard, { h2hBoxMode } from '@/components/MatchCard';
+import MatchCard, { h2hBoxMode, h2hOutcome } from '@/components/MatchCard';
 import type { Head2HeadData, Head2HeadRecentMatch } from '@/services/liveScoreService';
 import type { Match } from '@/models/liveScore';
 
@@ -80,6 +80,14 @@ describe('karşılaşma geçmişi sekmeleri', () => {
     expect(home).toMatch(/h2hResultLoss/);
     // Kazanan: 1. satırda ev (Galatasaray), 2. satırda ev (Konyaspor) — H2H ile aynı mantık
     expect((home.match(/h2hTdHome[^"]*h2hWinner/g) ?? []).length).toBe(2);
+  });
+
+  it('karşılaşma geçmişi: skor bu maçın ev sahibi açısından G/B/M (id yoksa ada göre)', () => {
+    expect(panel(html, 'h2h')).toMatch(/class="[^"]*h2hResultWin[^"]*"[^>]*aria-label="Galatasaray Galibiyet: Fenerbahçe 0-3 Galatasaray"/);
+    const row = { id: '1', home_id: '88', away_id: '34', home_name: 'FB', away_name: 'GS', score: '2-0' };
+    expect(h2hOutcome(row, 34, 'Galatasaray')).toBe('L');
+    expect(h2hOutcome({ ...row, score: '1-1' }, 34, 'Galatasaray')).toBe('D');
+    expect(h2hOutcome({ ...row, home_id: '1', away_id: '2' }, 34, 'GS')).toBeNull();
   });
 
   it('boş liste: "Son maç verisi yok"', () => {

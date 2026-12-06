@@ -232,6 +232,33 @@ $recent-comp-w: 160px;
   }
 }
 
+// Bitmiş maç skoru takımın sonucunun renginde (G/B/M) — maç kartı "son maçlar" sekmesiyle aynı rozet.
+.recentScore {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--color-on-status);
+}
+
+.recentScoreWin {
+  @include form-badge-win;
+}
+
+.recentScoreDraw {
+  @include form-badge-draw;
+}
+
+.recentScoreLoss {
+  @include form-badge-loss;
+}
+
 .matchTimeLive {
   color: var(--color-live, #{$color-primary});
   font-weight: 700;
@@ -310,8 +337,15 @@ $recent-comp-w: 160px;
   }
 
   .recentRow {
-    grid-template-columns: 36px minmax(0, 1fr) 34px minmax(0, 1fr) 14px;
+    grid-template-columns: 36px minmax(0, 1fr) 38px minmax(0, 1fr) 14px;
     column-gap: 6px;
+
+    .recentScore {
+      min-width: 0;
+      width: 100%;
+      padding: 0 4px;
+      font-size: 12px;
+    }
 
     .matchTeam {
       gap: 4px;

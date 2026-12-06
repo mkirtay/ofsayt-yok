@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { TeamMatch } from '@/services/sportmonks/teamOverview';
-import RecentMatches from './RecentMatches';
+import RecentMatches, { recentOutcome } from './RecentMatches';
 import TeamHeaderCard, { type TeamHeaderCardProps } from './TeamHeaderCard';
 
 function match(i: number, over: Partial<TeamMatch> = {}): TeamMatch {
@@ -20,6 +20,21 @@ function match(i: number, over: Partial<TeamMatch> = {}): TeamMatch {
 }
 
 const count = (html: string, re: RegExp) => (html.match(re) ?? []).length;
+
+describe('<RecentMatches /> sonuç rozeti', () => {
+  it('bitmiş maçta skor sayfa takımının G/B/M renginde; canlı maç ve teamId yoksa rozet yok', () => {
+    expect(recentOutcome(match(0), '34')).toBe('W');
+    expect(recentOutcome(match(0, { home: { id: 7, name: 'X' }, away: { id: 34, name: 'Galatasaray' } } as Partial<TeamMatch>), '34')).toBe('L');
+    expect(recentOutcome(match(0, { scores: { score: '1-1', ft_score: '1-1' } } as Partial<TeamMatch>), '34')).toBe('D');
+    expect(recentOutcome(match(0, { status: 'IN PLAY' }), '34')).toBeNull();
+    expect(recentOutcome(match(0), undefined)).toBeNull();
+    const html = renderToStaticMarkup(
+      <RecentMatches matches={[match(0), match(1, { status: 'IN PLAY', time: '53' })]} loading={false} teamId="34" />,
+    );
+    expect(count(html, /recentScoreWin/g)).toBe(1);
+    expect(count(html, /class="[^"]*recentScore[ _]/g)).toBe(1);
+  });
+});
 
 describe('<RecentMatches />', () => {
   it('ilk 10 satır + "Daha fazla"; bitmiş maçta tarih, satırda turnuva etiketi (aria-label + title)', () => {
