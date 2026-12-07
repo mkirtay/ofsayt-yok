@@ -23,9 +23,10 @@ $on-gold: var(--color-on-premium);
   bottom: $spacing-3;
   isolation: isolate;
   overflow: hidden;
-  width: 400px;
+  // Küçük tutulur (2026-12-07: 400 → 320 px); içerik akışını kapatmasın.
+  width: 320px;
   max-width: calc(100vw - 88px);
-  padding: $spacing-4 $spacing-4 $spacing-4;
+  padding: $spacing-3;
   box-sizing: border-box;
   border-radius: $radius-lg;
   color: #fff;
@@ -110,15 +111,15 @@ $on-gold: var(--color-on-premium);
 
 .close {
   position: absolute;
-  top: $spacing-2;
-  right: $spacing-2;
-  width: 32px;
-  height: 32px;
+  top: 6px;
+  right: 6px;
+  width: 28px;
+  height: 28px;
   border: 0;
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.25);
   color: #fff;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 1;
   cursor: pointer;
 
@@ -133,8 +134,8 @@ $on-gold: var(--color-on-premium);
 }
 
 .kicker {
-  margin: 0 40px 4px 0;
-  font-size: 11px;
+  margin: 0 36px 2px 0;
+  font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -142,8 +143,8 @@ $on-gold: var(--color-on-premium);
 }
 
 .title {
-  margin: 0 40px 6px 0;
-  font-size: 22px;
+  margin: 0 36px 4px 0;
+  font-size: 17px;
   line-height: 1.15;
   font-weight: 900;
   font-style: italic;
@@ -152,9 +153,9 @@ $on-gold: var(--color-on-premium);
 }
 
 .meta {
-  margin: 0 0 $spacing-3;
-  max-width: 34ch;
-  font-size: 13px;
+  margin: 0 0 $spacing-2;
+  max-width: 32ch;
+  font-size: 12px;
   line-height: 1.45;
   color: $text-soft;
 }
@@ -163,15 +164,15 @@ $on-gold: var(--color-on-premium);
 .dots {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin: 0 0 $spacing-3;
+  gap: 5px;
+  margin: 0 0 $spacing-2;
   padding: 0;
   list-style: none;
 }
 
 .dot {
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   border: 2px solid rgba(255, 255, 255, 0.35);
   box-sizing: border-box;
@@ -189,8 +190,8 @@ $on-gold: var(--color-on-premium);
 
   // Hedef günü: ödülü taşır (altın kesik çizgi + "+2"); oynanınca dolar.
   &:last-child {
-    width: 28px;
-    height: 28px;
+    width: 24px;
+    height: 24px;
     margin-top: -3px;
     border-style: dashed;
     border-color: $gold;
@@ -207,8 +208,8 @@ $on-gold: var(--color-on-premium);
 // Tahmin: haftanın maç ilerlemesi.
 .bar {
   position: relative;
-  height: 10px;
-  margin: 0 0 6px;
+  height: 8px;
+  margin: 0 0 4px;
   border-radius: $radius-full;
   background: rgba(255, 255, 255, 0.16);
   overflow: hidden;
@@ -222,8 +223,8 @@ $on-gold: var(--color-on-premium);
 }
 
 .barLabel {
-  margin: 0 0 $spacing-3;
-  font-size: 12px;
+  margin: 0 0 $spacing-2;
+  font-size: 11px;
   font-weight: 700;
   color: $text-soft;
   font-variant-numeric: tabular-nums;
@@ -233,12 +234,12 @@ $on-gold: var(--color-on-premium);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 40px;
-  padding: 0 $spacing-5;
+  min-height: 34px;
+  padding: 0 $spacing-4;
   border-radius: $radius-full;
   background: linear-gradient(180deg, $gold, $gold-strong);
   color: $on-gold;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 900;
   text-decoration: none;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
@@ -252,25 +253,15 @@ $on-gold: var(--color-on-premium);
 @include below-desktop {
   .card {
     bottom: calc(var(--bottom-nav-height) + var(--safe-bottom) + #{$spacing-3});
-    width: 340px;
-    padding: $spacing-3 $spacing-3 $spacing-3;
+    width: 288px;
+    padding: $spacing-2 $spacing-3;
   }
 
   .title {
-    font-size: 19px;
-  }
-
-  .meta {
-    margin-bottom: $spacing-2;
-  }
-
-  .dots,
-  .barLabel {
-    margin-bottom: $spacing-2;
+    font-size: 16px;
   }
 
   .cta {
-    min-height: 36px;
-    font-size: 14px;
+    min-height: 32px;
   }
 }

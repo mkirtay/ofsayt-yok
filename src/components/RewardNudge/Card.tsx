@@ -112,7 +112,7 @@ function Progress({ m, t }: { m: NudgeMessage; t: T }) {
   return null;
 }
 
-/** Ödül kartı: veri gelince çizilir; ekranda göründüğü an o gün için işaretlenir (kapatılsa da kapatılmasa da günde bir kez). */
+/** Ödül kartı: veri gelince çizilir; ekranda göründüğü an o gün işaretlenir (kapatılsa da kapatılmasa da haftada bir kez). */
 export default function RewardNudgeCard({ onDone }: { onDone: () => void }) {
   const { t } = useTranslation('credits');
   const { pathname } = useRouter();

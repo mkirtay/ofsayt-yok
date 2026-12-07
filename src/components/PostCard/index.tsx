@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import PinPostForm from '@/components/GundemPin/PinPostForm';
+import { GUNDEM_PIN_VISIBLE } from '@/components/GundemPin/visibility';
 import Avatar from '@/components/Avatar';
 import LikeButton from '@/components/LikeButton';
 import MoreButton from '@/components/Moderation/MoreButton';
@@ -81,7 +82,7 @@ export default function PostCard({
   // Şikâyet / engelleme: oturum açık ve başkasının gönderisi. Silinmiş kullanıcı ve resmi hesap engellenmez (yalnız şikâyet).
   const canModerate = !!currentUserId && post.author.id !== currentUserId;
   // Kendi gönderisini krediyle 1. sıraya sabitleme (2026-11-23): yalnız kendi, yayında, kullanıcı gönderisi.
-  const canPin = !!currentUserId && post.author.id === currentUserId && !post.underReview && post.authorType !== 'OFFICIAL_BOT';
+  const canPin = GUNDEM_PIN_VISIBLE && !!currentUserId && post.author.id === currentUserId && !post.underReview && post.authorType !== 'OFFICIAL_BOT';
   const [pinOpen, setPinOpen] = useState(false);
   const href = `/gundem/${post.id}`;
   const profileHref = `/gundem/kullanici/${post.author.id}`;

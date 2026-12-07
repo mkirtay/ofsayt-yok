@@ -1,5 +1,5 @@
 /**
- * Girişli kullanıcıya günde bir kez çıkan "ücretsiz kredi kazan" kartı — saf mantık (gün anahtarı, gizli sayfalar, mesaj seçimi).
+ * Girişli kullanıcıya haftada bir kez çıkan "ücretsiz kredi kazan" kartı — saf mantık (gün anahtarı, gizli sayfalar, mesaj seçimi).
  * Öncelik: e-posta doğrulanmamış → bulunulan oyunun ilerlemesi (Frikik / tahmin oyunu) → alınmayı bekleyen görev ödülü →
  * yapılmamış görev → genel oyun ödülleri.
  */
@@ -9,13 +9,21 @@ import type { OnboardingStatus } from '@/server/rewards';
 export const REWARD_NUDGE_STORAGE_KEY = 'rewardNudgeDay';
 export const REWARD_NUDGE_DELAY_MS = 8_000;
 
-/** İstanbul günü ("2026-11-13"): kart bu gün kapatıldıysa / gösterildiyse bir daha çıkmaz. */
+/** Kart gösterildikten sonra bu kadar gün çıkmaz (sık çıkması rahatsız ediyordu; 2026-12-07 günlükten haftalığa). */
+export const REWARD_NUDGE_INTERVAL_DAYS = 7;
+
+/** İstanbul günü ("2026-11-13"): kartın gösterildiği / kapatıldığı gün olarak saklanır. */
 export function istanbulDay(now: number): string {
   return new Date(now + 3 * 3_600_000).toISOString().slice(0, 10);
 }
 
-export function shownToday(stored: string | null, now: number): boolean {
-  return stored === istanbulDay(now);
+/** Son gösterimden bu yana {@link REWARD_NUDGE_INTERVAL_DAYS} gün geçmediyse true (bozuk / gelecek tarih de "yakın" sayılır). */
+export function shownRecently(stored: string | null, now: number): boolean {
+  if (!stored) return false;
+  const last = Date.parse(`${stored}T00:00:00Z`);
+  if (Number.isNaN(last)) return false;
+  const today = Date.parse(`${istanbulDay(now)}T00:00:00Z`);
+  return (today - last) / 86_400_000 < REWARD_NUDGE_INTERVAL_DAYS;
 }
 
 /** Profil (kart zaten orada), giriş, yönetici, yasal ve ödeme sayfalarında çıkmaz. */

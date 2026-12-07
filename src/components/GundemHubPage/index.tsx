@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import EmptyState from '@/components/EmptyState';
 import GundemPanel from '@/components/GundemPanel';
 import GundemPin from '@/components/GundemPin';
+import { GUNDEM_PIN_VISIBLE } from '@/components/GundemPin/visibility';
 import GundemScopeTabs, { readGundemScope } from '@/components/GundemScopeTabs';
 import PostDetailPanel from '@/components/PostDetailPanel';
 import { useSplitView } from '@/hooks/useSplitView';
@@ -91,7 +92,7 @@ export default function GundemHubPage() {
         <div className={styles.top}>
           <h1 className={styles.title}>{t('title')}</h1>
           <GundemScopeTabs value={scope} onChange={selectScope} hideFollowing={unauthenticated} />
-          <GundemPin />
+          {GUNDEM_PIN_VISIBLE ? <GundemPin /> : null}
         </div>
 
         <div className={`${styles.grid} ${isSplit ? styles.gridSplit : ''}`.trim()}>

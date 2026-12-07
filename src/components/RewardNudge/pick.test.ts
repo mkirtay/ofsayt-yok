@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GAME_BRAND } from '@/config/brand';
 import type { OnboardingStatus } from '@/server/rewards';
-import { istanbulDay, isRewardNudgeHiddenPath, pickNudgeMessage, shownToday } from './pick';
+import { istanbulDay, isRewardNudgeHiddenPath, pickNudgeMessage, shownRecently } from './pick';
 
 const status = (over: Partial<OnboardingStatus> = {}, progress: Partial<OnboardingStatus['progress']> = {}): OnboardingStatus => ({
   verified: true,
@@ -16,12 +16,14 @@ const status = (over: Partial<OnboardingStatus> = {}, progress: Partial<Onboardi
 });
 
 describe('günlük ödül kartı', () => {
-  it('İstanbul günü ile günde bir kez (UTC 21:30 ertesi gündür)', () => {
+  it('İstanbul günü ile haftada bir kez (UTC 21:30 ertesi gündür)', () => {
     const late = Date.parse('2026-11-13T21:30:00Z');
     expect(istanbulDay(late)).toBe('2026-11-14');
-    expect(shownToday('2026-11-14', late)).toBe(true);
-    expect(shownToday('2026-11-13', late)).toBe(false);
-    expect(shownToday(null, late)).toBe(false);
+    expect(shownRecently('2026-11-14', late)).toBe(true);
+    expect(shownRecently('2026-11-08', late)).toBe(true);
+    expect(shownRecently('2026-11-07', late)).toBe(false);
+    expect(shownRecently(null, late)).toBe(false);
+    expect(shownRecently('bozuk', late)).toBe(false);
   });
 
   it('profil / giriş / yönetici sayfalarında çıkmaz', () => {

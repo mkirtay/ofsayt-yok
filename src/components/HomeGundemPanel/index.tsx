@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useSession } from 'next-auth/react';
 import GundemPanel from '@/components/GundemPanel';
 import GundemPin from '@/components/GundemPin';
+import { GUNDEM_PIN_VISIBLE } from '@/components/GundemPin/visibility';
 import GundemScopeTabs from '@/components/GundemScopeTabs';
 import type { GundemScope } from '@/types/gundem';
 
@@ -23,7 +24,7 @@ export default function HomeGundemPanel({
   const scope: GundemScope = requested === 'following' && unauthenticated ? 'all' : requested;
   return (
     <>
-      <GundemPin compact />
+      {GUNDEM_PIN_VISIBLE ? <GundemPin compact /> : null}
       <GundemScopeTabs value={scope} onChange={setScope} hideFollowing={unauthenticated} compact />
       <GundemPanel scope={scope} composer="post-inline" staleTime={staleTime} onOpenPost={onOpenPost} />
     </>
