@@ -8,7 +8,8 @@ import { prisma } from '@/lib/prisma';
 import type { MatchAnalysisContext } from '@/server/buildMatchAnalysisContext';
 import type { AiAnalysisResult } from '@/services/aiAnalysisService';
 import calibrationMapJson from '@/config/aiCalibrationMap.json';
-import { calibrateProbabilities, calibrateScenarios, pickByLift, type CalibrationMap } from '@/utils/probabilityCalibration';
+import { calibrateProbabilities, calibrateScenarios, pickByLift, type CalibrationMap, type ScenarioTeams } from '@/utils/probabilityCalibration';
+import { buildTeamFacts } from '@/utils/analysisTeamFacts';
 
 const calibrationMap = calibrationMapJson as CalibrationMap;
 
@@ -23,7 +24,10 @@ type Analysis = AiAnalysisResult['analysis'];
  * Kayıt öncesi: olasılıklar kalibre edilir (ham hali `rawProbabilities`), öne çıkan 3 tahmin "temel orandan sapan"
  * kuralıyla seçilip kayda yazılır (`topPickKeys`). Kapalıysa analiz aynen, ek alan yok.
  */
-export function prepareProbabilities(a: Analysis): { analysis: Analysis; extra: Record<string, unknown> } {
+export function prepareProbabilities(
+  a: Analysis,
+  teams: ScenarioTeams = {},
+): { analysis: Analysis; extra: Record<string, unknown> } {
   if (!calibrationEnabled()) return { analysis: a, extra: {} };
   const probs = calibrateProbabilities(
     { matchPrediction: a.matchPrediction as unknown as Record<string, unknown>, goalExpectation: a.goalExpectation as unknown as Record<string, unknown> },
@@ -33,7 +37,8 @@ export function prepareProbabilities(a: Analysis): { analysis: Analysis; extra: 
     ...a,
     matchPrediction: probs.matchPrediction as unknown as Analysis['matchPrediction'],
     goalExpectation: probs.goalExpectation as unknown as Analysis['goalExpectation'],
-    scenarios: calibrateScenarios(a.scenarios ?? [], calibrationMap) as Analysis['scenarios'],
+    // Aynı olay aynı sayı: pazarı tanınan senaryo kalibre + normalize edilmiş kart değerini alır.
+    scenarios: calibrateScenarios(a.scenarios ?? [], calibrationMap, { teams, final: probs }) as Analysis['scenarios'],
   };
   return {
     analysis,
@@ -46,7 +51,8 @@ export function prepareProbabilities(a: Analysis): { analysis: Analysis; extra: 
 }
 
 export async function saveGeneratedAnalysis(ctx: MatchAnalysisContext, generated: AiAnalysisResult): Promise<MatchAnalysis> {
-  const { analysis, extra } = prepareProbabilities(generated.analysis);
+  const { analysis, extra } = prepareProbabilities(generated.analysis, { home: ctx.homeTeam.teamName, away: ctx.awayTeam.teamName });
+  const teamFacts = buildTeamFacts(ctx.homeTeam, ctx.awayTeam);
   const ai = { ...generated, analysis };
   return prisma.matchAnalysis.create({
     data: {
@@ -73,6 +79,8 @@ export async function saveGeneratedAnalysis(ctx: MatchAnalysisContext, generated
         riskFactors: ai.analysis.riskFactors,
         analystComment: ai.analysis.analystComment,
         ...(ai.analysis.why?.length ? { why: ai.analysis.why } : {}),
+        // Takım karşılaştırması: analiz anındaki gerçek veri özeti (AI metni değil; bkz. utils/analysisTeamFacts.ts).
+        ...(teamFacts ? { teamFacts } : {}),
         ...extra,
       } as unknown as Prisma.InputJsonValue,
       riskLevel: ai.analysis.riskLevel,

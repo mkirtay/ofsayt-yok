@@ -1,0 +1,167 @@
+{
+  "id": "cmxcy8sd70000jv08eqhcmcc4",
+  "matchId": "19746536",
+  "matchStatus": "PRE",
+  "modelVersion": "v8-2026-11-openai:gpt-6-luna",
+  "homeTeamId": "1071",
+  "awayTeamId": "3897",
+  "homeTeamName": "Kasımpaşa",
+  "awayTeamName": "Göztepe",
+  "competitionId": "600",
+  "competitionName": "Super Lig",
+  "matchPrediction": {
+    "away": 34,
+    "draw": 21,
+    "home": 45,
+    "reasoning": "Kasımpaşa’nın iç saha yenilmezliği ve formu hafif avantaj sağlıyor; Göztepe’nin deplasman üretimi ile H2H dengeliyor."
+  },
+  "scorePrediction": {
+    "mostLikely": "2-1"
+  },
+  "goalExpectation": {
+    "btts": 58,
+    "over15": 81,
+    "over25": 59,
+    "over35": 36,
+    "htOver05": 72,
+    "htOver15": 39,
+    "reasoning": "İki takımın hücum üretimi gol ihtimalini yükseltiyor; kar ve rüzgârın tempoyu düşürmesi yüksek skoru sınırlayabilir.",
+    "awayToScore": 70,
+    "homeToScore": 81,
+    "bttsFirstHalf": 24
+  },
+  "bettingTips": [],
+  "teamAnalyses": {
+    "away": {
+      "narrative": "Göztepe son dokuz maçta altı galibiyet aldı ve deplasmanda 16 gol üretti; Juan 7 gollü en önemli bitirici. Efkan, Miroshi ve Matos’un yokluğu orta saha üretimini ve savunma önünü zayıflatabilir.",
+      "keyFactors": [
+        "Deplasmanda yedi lig maçında dört galibiyet aldı.",
+        "Juan 13 maçta 7 gol ve 2 asist üretti.",
+        "Efkan, Miroshi ve Matos orta saha seçeneklerini azaltıyor.",
+        "Son lig maçında Trabzonspor’a gol atamadı."
+      ],
+      "formSummary": "Son 9 maçta 6G-1B-2M, maç başına 1,89 gol",
+      "firstHalfNote": "31-45 aralığında altı gol yiyerek kırılganlık gösterdi.",
+      "secondHalfNote": "Son 15 dakikada altı golle hücum tehdidi sürüyor."
+    },
+    "home": {
+      "narrative": "Kasımpaşa son dokuz maçta altı galibiyet aldı; Benedyczak’ın 9 golü hücumun temel gücü. Ali Yavuz Kol’un cezası sol kanat seçeneğini azaltıyor; ligdeki konumu nedeniyle acil puan baskısı sınırlı.",
+      "keyFactors": [
+        "Benedyczak 13 maçta 9 gol kaydetti.",
+        "Evinde altı lig maçında yenilmedi.",
+        "Ali Yavuz Kol cezalı; sol kanat derinliği azalıyor.",
+        "Son dokuz maçta maç başına 2,22 gol attı."
+      ],
+      "formSummary": "Son 9 maçta 6G-1B-2M, maç başına 2,22 gol",
+      "firstHalfNote": "İlk yarı golleri sınırlı; 0-15 aralığında yalnız iki gol attı.",
+      "secondHalfNote": "76. dakikadan sonra altı golle geç bölümde etkili."
+    }
+  },
+  "fullReport": {
+    "riskFactors": [
+      "Karlı ve rüzgârlı hava koşulları",
+      "Göztepe’nin beş maçlık H2H üstünlüğü",
+      "Göztepe orta sahasında üç önemli eksik"
+    ],
+    "topPickKeys": [
+      "btts",
+      "homeToScore",
+      "over25"
+    ],
+    "matchSummary": {
+      "tempo": "Karlı zemin ve rüzgâr pas temposunu düşürürken duran topların önemini artırabilir.",
+      "balanceType": "dengeli, gollü ve sonuç tahmini zor",
+      "dominantSide": "Kasımpaşa iç saha direnciyle öne çıksa da Göztepe’nin deplasman hücumu güçlü.",
+      "homeAwayImpact": "Kasımpaşa evinde yenilmedi; Göztepe deplasmanda yedi maçın dördünü kazandı."
+    },
+    "analystComment": "Kasımpaşa’nın evindeki yenilmezliği ile Göztepe’nin deplasman hücumu karşı karşıya. En olası senaryo, iki tarafın da gol bulduğu dar farkla bir ev sahibi galibiyeti.",
+    "heatmapAnalysis": {
+      "zoneGrid": {
+        "away": [
+          15,
+          22,
+          28,
+          30,
+          18,
+          25,
+          42,
+          50,
+          48,
+          40,
+          35,
+          58,
+          82,
+          65,
+          55
+        ],
+        "home": [
+          12,
+          25,
+          30,
+          35,
+          18,
+          20,
+          38,
+          48,
+          55,
+          32,
+          28,
+          55,
+          88,
+          72,
+          45
+        ]
+      },
+      "awayZones": "Göztepe kanat bekleriyle genişleyip merkezde Juan’ı besler.",
+      "homeZones": "Kasımpaşa merkez ve sağ iç koridordan rakip ceza alanına yönelir.",
+      "narrative": "Kasımpaşa’nın hücum yükü merkez ve sağ içte yoğunlaşabilir; Göztepe genişlikten yararlanıp iki forvetini ceza alanında buluşturabilir."
+    },
+    "tacticalAnalysis": {
+      "away": {
+        "formation": "3-4-1-2",
+        "wingUsage": "Kanat bekleriyle geniş alanları kullanır",
+        "pressLevel": "Orta-yüksek, merkezde baskı eğilimi",
+        "setPieceThreat": "Üç stoperle hava toplarında tehdit oluşturabilir",
+        "defensiveWeakness": "Orta saha eksikleri üçlü savunma önündeki korumayı azaltabilir.",
+        "transitionStrength": "Juan ve Janderson üzerinden hızlı hücum"
+      },
+      "home": {
+        "formation": "4-2-3-1",
+        "wingUsage": "Winck ve kanat oyuncularıyla genişlik arar",
+        "pressLevel": "Orta seviyede, fırsatçı ön alan baskısı",
+        "setPieceThreat": "Hajradinovic servisleriyle orta düzey tehdit",
+        "defensiveWeakness": "Son bölümde beş gol yemesi geç savunma zaafına işaret ediyor.",
+        "transitionStrength": "Benedyczak’a hızlı ve dikine geçişler"
+      },
+      "keyBattleZones": "Kasımpaşa’nın çift pivotu, Göztepe’nin eksik orta sahasına karşı Juan’a giden geçişleri kesmeye çalışacak."
+    }
+  },
+  "riskLevel": "high",
+  "riskReasoning": "Karlı hava, eksik orta sahalar ve Göztepe’nin H2H üstünlüğü sonucu öngörmeyi zorlaştırıyor.",
+  "confidenceScore": 52,
+  "createdAt": "2026-12-07T07:28:58.266Z",
+  "updatedAt": "2026-12-07T07:28:58.266Z",
+  "scenarios": [
+    {
+      "metric": "2+ gol",
+      "reasoning": "İki ekibin son dokuz maçtaki gol ortalamaları bu eşiği destekliyor.",
+      "confidence": "medium",
+      "probability": 81,
+      "market": "over15"
+    },
+    {
+      "metric": "İki takım da gol atar",
+      "reasoning": "Kasımpaşa’nın son maçlarında karşılıklı gol sık; Göztepe deplasmanda üretken.",
+      "confidence": "medium",
+      "probability": 58,
+      "market": "btts"
+    },
+    {
+      "metric": "Kasımpaşa kazanır",
+      "reasoning": "Ev sahibi yenilmezlik serisiyle avantajlı, ancak Göztepe’nin H2H üstünlüğü belirgin.",
+      "confidence": "low",
+      "probability": 45,
+      "market": "home"
+    }
+  ]
+}

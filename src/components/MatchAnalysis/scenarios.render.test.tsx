@@ -56,23 +56,38 @@ const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, 
 const scenario = { metric: '3+ gol', probability: 55, confidence: 'medium' as const, reasoning: 'İki takım da son 5 maçta ortalama 3 gol.' };
 
 describe('AI analizi — olasılık senaryoları ve istatistik etiketleri', () => {
-  it('yeni kayıt: "Olasılık Senaryoları" bölümü — olay, yüzde, güven düzeyi; Value Bet / Kaçın yok', () => {
-    const t = text(render(analysis({ scenarios: [scenario] })));
-    expect(t).toContain('Olasılık Senaryoları');
-    expect(t).toMatch(/3\+ gol %55 Orta İki takım da son 5 maçta/);
+  it('karttaki metrikle aynı olaydaki senaryo: yüzde bir kez, gerekçe metriğin altında açılır', () => {
+    const html = render(analysis({ scenarios: [scenario] }));
+    const t = text(html);
+    expect(t).toMatch(/3\+ gol %55 ✓ Doğru Gerekçe İki takım da son 5 maçta/);
+    expect(t.match(/%55/g)).toHaveLength(1);
+    expect(t).not.toContain('Diğer senaryolar');
+    expect(html).toMatch(/<details[^>]*><summary[^>]*>Gerekçe<\/summary>/);
     expect(t).not.toMatch(/Value Bet|Kaçın|Bahis|İddia/);
   });
 
-  it('eski kayıt (senaryo yok): bölüm hiç çizilmez, analizin geri kalanı bozulmaz', () => {
+  it('kartta karşılığı olmayan senaryo "Diğer senaryolar"da yüzdesiyle', () => {
+    const t = text(render(analysis({ scenarios: [{ ...scenario, metric: '9+ korner', probability: 48 }] })));
+    expect(t).toMatch(/Diğer senaryolar 9\+ korner %48 Gerekçe/);
+  });
+
+  it('takım adıyla yazılmış sonuç senaryosu: yüzdesi tekrarlanmaz, gerekçe çubuğun altında', () => {
+    const t = text(render(analysis({ scenarios: [{ ...scenario, metric: 'Galatasaray kazanır', probability: 49 }] })));
+    expect(t).not.toContain('%49');
+    expect(t).toContain('Senaryo gerekçesi: Galatasaray kazanır');
+  });
+
+  it('eski kayıt (senaryo yok): özet, 1–X–2 ve gol olasılıkları çizilir; güven puanı gösterilmez', () => {
     const t = text(render(analysis({ scenarios: [] })));
-    expect(t).not.toContain('Olasılık Senaryoları');
-    expect(t).toContain('Maç Sonucu Tahmini');
-    expect(t).toContain('Gol Beklentisi');
+    expect(t).not.toContain('Diğer senaryolar');
+    expect(t).toMatch(/%30 Trabzonspor %25 Beraberlik %45 Galatasaray/);
+    expect(t).toContain('Gol olasılıkları');
+    expect(t).not.toMatch(/Güven|%75 güven/);
   });
 
   it('çipler, sonuç kartları, isabet satırları ve uyarı istatistik dilinde; bahis terimi yok', () => {
     const t = text(render(analysis({ scenarios: [scenario] })));
-    for (const label of ['Ev sahibi kazanır', 'Beraberlik', 'Deplasman kazanır', '2+ gol', 'İki takım da gol atar', 'İlk yarıda gol', 'Ev sahibi gol bulur', 'Maç sonucu', 'Doğru', 'Yanlış', 'Bilgi amaçlı istatistiksel tahmindir; kesin sonuç vaat etmez. 18+']) {
+    for (const label of ['Beraberlik', '2+ gol', 'İki takım da gol atar', 'İlk yarıda gol', 'Trabzonspor gol bulur', 'Maç sonucu', 'Doğru', 'Yanlış', 'Bilgi amaçlı istatistiksel tahmindir; kesin sonuç vaat etmez. 18+']) {
       expect(t).toContain(label);
     }
     expect(t).not.toMatch(/MS [12X]|1X2|Üst [0-9]|[0-9] Üst|KG Var|Tuttu|Tutmadı|Ev Gol Atar/);

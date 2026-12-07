@@ -62,6 +62,8 @@ export const ANALYSIS_JSON_SCHEMA: JsonSchema = obj({
   riskReasoning: str,
   riskFactors: { type: 'array', items: str },
   analystComment: str,
+  // v8 "Neden?" (prompt'ta vardı, katı şemada yoktu → strict mod alanı hiç üretmiyordu; 2026-12-07).
+  why: { type: 'array', items: str },
   overallConfidence: pct,
 });
 

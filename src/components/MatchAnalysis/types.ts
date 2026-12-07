@@ -27,6 +27,8 @@ export type FullReport = {
   topPickKeys?: string[];
   /** "Neden?" — 3 kısa cümle: form, eksikler, hakem (prompt v8, büyüme raporu 2.5); eski kayıtlarda yok. */
   why?: string[];
+  /** Analiz anındaki gerçek takım verisi özeti (bkz. utils/analysisTeamFacts.ts); 2026-12-07 öncesi kayıtlarda yok. */
+  teamFacts?: unknown;
 };
 
 export type ApiAnalysis = {

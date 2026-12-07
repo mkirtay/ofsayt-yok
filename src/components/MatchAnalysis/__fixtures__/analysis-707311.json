@@ -1,0 +1,65 @@
+{
+  "id": "cmolo63oh0006i4pgy8orfngn",
+  "matchId": "707311",
+  "matchStatus": "POST",
+  "modelVersion": "v1-claude-sonnet-4-5-2026-04-openai:gpt-4.1",
+  "homeTeamId": "8110",
+  "awayTeamId": "1170",
+  "homeTeamName": "Adana 01",
+  "awayTeamName": "Elazigspor",
+  "competitionId": "345",
+  "competitionName": "2nd Lig",
+  "matchPrediction": {
+    "away": 85,
+    "draw": 5,
+    "home": 10,
+    "reasoning": "Elazigspor deplasmanda net bir galibiyet aldı, formu ve skor üstünlüğüyle öne çıktı."
+  },
+  "scorePrediction": {
+    "reasoning": "Elazigspor'un hücum gücü ve Adana 01'in savunma zaafları sonucu yüksek skorlu bir deplasman galibiyeti ortaya çıktı.",
+    "mostLikely": "2-4",
+    "alternatives": [
+      "1-3",
+      "2-3"
+    ]
+  },
+  "goalExpectation": {
+    "btts": 90,
+    "over15": 100,
+    "over25": 100,
+    "over35": 80,
+    "reasoning": "İki takım da son dönemde yüksek gol ortalamasına sahip ve maçta toplam 6 gol atıldı."
+  },
+  "bettingTips": [],
+  "teamAnalyses": {
+    "away": {
+      "narrative": "Elazigspor, deplasmanda güçlü bir rakibe karşı net bir galibiyet alarak ligdeki iddiasını sürdürdü. Takımın hücum gücü ve yüksek gol ortalaması bu maçta da kendini gösterdi. Özellikle ikinci yarıda buldukları gollerle maçı kopardılar ve savunmada da disiplinli kalarak avantajı korudular.",
+      "keyFactors": [
+        "Yüksek hücum etkinliği ve gol ortalaması",
+        "Deplasmanda özgüvenli oyun",
+        "İkinci yarıda maçı koparan goller",
+        "Savunmada disiplinli görüntü"
+      ],
+      "formSummary": "Son 5 maçta 4 galibiyet, 1 beraberlik, 15 gol attı.",
+      "vsOpponentHistory": "Adana 01'e karşı ilk kez galip geldi."
+    },
+    "home": {
+      "narrative": "Adana 01, son dönemde yükselen bir form grafiği sergilemesine rağmen bu maçta savunmada ciddi zaaflar yaşadı ve evinde beklenmedik bir yenilgi aldı. İlk yarıyı geride kapatmaları ve ikinci yarıda yedikleri goller, takımın motivasyonunu kırdı. Özellikle kırmızı kart sonrası oyun disiplininden uzaklaşmaları mağlubiyeti kaçınılmaz hale getirdi.",
+      "keyFactors": [
+        "Ev sahibi avantajını kullanamadı",
+        "Savunmada ciddi açıklar verdi",
+        "Kırmızı kart sonrası oyun dengesi bozuldu",
+        "Son haftalardaki yükselen formu bu maçta sürdüremedi"
+      ],
+      "formSummary": "Son 5 maçta 4 galibiyet, 1 mağlubiyet, 10 gol attı.",
+      "vsOpponentHistory": "Rakibine karşı önceki tek maçta 4-0 galip gelmişti."
+    }
+  },
+  "fullReport": null,
+  "riskLevel": "low",
+  "riskReasoning": "Maçın gidişatı ve skor dağılımı net şekilde deplasman üstünlüğü gösterdi.",
+  "confidenceScore": 90,
+  "createdAt": "2026-04-30T15:59:31.361Z",
+  "updatedAt": "2026-04-30T15:59:31.361Z",
+  "scenarios": []
+}

@@ -194,6 +194,66 @@
         "absences": "How missing players affect the match",
         "analyst": "The analyst's short match take"
       }
+    },
+    "report": {
+      "outcomeAria": "Match result probabilities: {{home}} win {{h}}%, draw {{d}}%, {{away}} win {{a}}%",
+      "drawShort": "Draw",
+      "finalScore": "Final score",
+      "likelyScore": "Most likely score",
+      "scenarioReason": "Scenario reasoning: {{metric}}",
+      "factors": "Key factors",
+      "goals": "Goal probabilities",
+      "group": {
+        "total": "Total goals",
+        "firstHalf": "First half",
+        "teams": "Team goals"
+      },
+      "teamScores": "{{team}} scores",
+      "topPick": "Highlight",
+      "reason": "Reasoning",
+      "otherScenarios": "Other scenarios",
+      "teams": "Team comparison",
+      "row": {
+        "form": "Form",
+        "goals": "Goals scored",
+        "conceded": "Goals conceded",
+        "absences": "Injured / suspended"
+      },
+      "formValue": "{{w}}W {{d}}D {{l}}L",
+      "inMatches_one": "last {{count}} match",
+      "inMatches": "last {{count}} matches",
+      "perMatch": "{{avg}} / match",
+      "goalsTotal": "{{count}} total",
+      "players_one": "{{count}} player",
+      "players": "{{count}} players",
+      "noAbsences": "None",
+      "noData": "No data",
+      "coverageFacts": "Source: recent matches (all competitions) and the match-day injury/suspension list, at the time the analysis was generated.",
+      "coverageAi": "Form summary written by the AI from pre-match data.",
+      "teamDetails": "Team details",
+      "firstHalf": "1st half",
+      "secondHalf": "2nd half",
+      "keyBattle": "Key matchup:",
+      "likelyFormation": "Probable",
+      "press": "Pressing",
+      "attack": "Attack",
+      "tacticDetails": "Tempo, set pieces and weaknesses",
+      "tempo": "Tempo:",
+      "setPiece": "{{team}} · set pieces",
+      "weakness": "{{team}} · weakness",
+      "corridors": "Attacking corridors",
+      "aiForecast": "AI tactical forecast",
+      "preMatchForecast": "Pre-match forecast",
+      "corridorsNote": "Not real positional data: the attacking directions the AI forecast before the match. Arrows show each team's direction of attack.",
+      "corridorsAria": "AI tactical forecast — {{home}} attacking corridors: {{homeLanes}}; {{away}}: {{awayLanes}}",
+      "lane": {
+        "0": "left wing",
+        "1": "left half-space",
+        "2": "centre",
+        "3": "right half-space",
+        "4": "right wing"
+      },
+      "risks": "Risks"
     }
   },
   "trivia": {

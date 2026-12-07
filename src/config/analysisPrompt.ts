@@ -102,7 +102,7 @@ export type AnalysisJsonSchema = {
      * Kolon (0-4): 0 = sol kanat, 1 = sol iç (half-space), 2 = merkez, 3 = sağ iç (half-space), 4 = sağ kanat.
      * Değerler 0-100 arası, o takımın topla oynama/aktivite yoğunluğunu temsil eder (v6'dan itibaren
      * en yoğun bölge 80-100, en zayıfı 0-20 istenir; eski kayıtlar pay dağılımı gibi düşük olabilir —
-     * arayüz maç içi göreli ölçekle çizer, bkz. heatmapScale.ts).
+     * 2026-12-07'den beri arayüzde ÇİZİLMİYOR: AI üretimi, gerçek konum verisi değil; bkz. docs/AI_ANALIZ_ISI_HARITASI.md).
      */
     zoneGrid?: {
       home: number[];

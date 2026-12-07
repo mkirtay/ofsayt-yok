@@ -1,0 +1,752 @@
+@use '@/styles/variables' as *;
+
+// AI analiz okuma görünümü — hiyerarşi tipografi + boşlukla; tek çerçeve (kart), iç bölümler ince ayraçla.
+
+.report {
+  background: $color-surface;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-surface;
+  padding: var(--space-4);
+  min-width: 0;
+
+  @media (min-width: $bp-md) {
+    padding: var(--space-6);
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 700;
+  color: $color-text;
+}
+
+.aiMark {
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: var(--ls-micro);
+  color: $color-primary-text;
+  border: 1px solid currentColor;
+  border-radius: $radius-full;
+  padding: 1px var(--space-2);
+}
+
+.stamp {
+  flex: 0 0 auto;
+  font-size: var(--fs-caption);
+  color: $color-text-secondary;
+  background: $color-muted;
+  border-radius: $radius-full;
+  padding: 2px var(--space-2);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+// ── Özet ───────────────────────────────────────────────
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.lede {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.45;
+  font-weight: 600;
+  color: $color-text;
+  max-width: 68ch;
+  text-wrap: pretty;
+}
+
+.outcome {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.outcomeBar {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  border-radius: $radius-full;
+  overflow: hidden;
+}
+
+.seg {
+  flex-basis: 0;
+  min-width: 6px;
+}
+
+.seg_home {
+  background: var(--color-action);
+}
+
+.seg_draw {
+  background: var(--text-tertiary);
+}
+
+.seg_away {
+  background: var(--zone-europe);
+}
+
+// Etiketler çubuğun DIŞINDA: küçük segmentte de okunur; renk olmadan sıra + adla anlaşılır.
+.outcomeLegend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: var(--space-3);
+}
+
+.legendCell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  &:nth-child(2) {
+    align-items: center;
+    text-align: center;
+  }
+
+  &:nth-child(3) {
+    align-items: flex-end;
+    text-align: right;
+  }
+}
+
+.legendPct {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: $color-text-secondary;
+  font-variant-numeric: tabular-nums;
+}
+
+.legendName {
+  font-size: var(--fs-meta);
+  color: $color-text-secondary;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.legendLead {
+  .legendPct {
+    color: $color-text;
+    font-size: 24px;
+  }
+
+  .legendName {
+    color: $color-text;
+    font-weight: 600;
+  }
+}
+
+.heroMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  font-size: var(--fs-meta);
+  color: $color-text-secondary;
+
+  strong {
+    color: $color-text;
+  }
+}
+
+.heroHit {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.factors {
+  margin-top: var(--space-1);
+}
+
+.kicker {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-micro);
+  font-weight: var(--fw-micro);
+  letter-spacing: var(--ls-micro);
+  text-transform: uppercase;
+  color: $color-text-secondary;
+}
+
+.kickerInline {
+  font-weight: 600;
+  color: $color-text;
+}
+
+.factorList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+
+  li {
+    position: relative;
+    padding-left: var(--space-4);
+    font-size: var(--fs-body);
+    line-height: 1.5;
+    color: $color-text;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 2px;
+      top: 0.6em;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--color-action);
+    }
+  }
+}
+
+// ── Bölümler ───────────────────────────────────────────
+.section {
+  margin-top: var(--space-6);
+  padding-top: var(--space-6);
+  border-top: 1px solid $color-border;
+  min-width: 0;
+}
+
+.sectionHeadRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+
+  .sectionTitle {
+    margin: 0;
+  }
+}
+
+.sectionTitle {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-section);
+  font-weight: var(--fw-section);
+  color: $color-text;
+}
+
+.sectionLede {
+  margin: calc(-1 * var(--space-2)) 0 var(--space-4);
+  font-size: var(--fs-meta);
+  line-height: 1.5;
+  color: $color-text-secondary;
+  max-width: 68ch;
+}
+
+.body {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  color: $color-text;
+  max-width: 68ch;
+}
+
+.bullets {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  color: $color-text;
+  max-width: 68ch;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.coverage {
+  margin: var(--space-3) 0 0;
+  font-size: var(--fs-caption);
+  color: $color-text-secondary;
+}
+
+// ── Gol olasılıkları ───────────────────────────────────
+.goalGroups {
+  display: grid;
+  gap: var(--space-4) var(--space-6);
+
+  @media (min-width: $bp-md) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.goalGroup {
+  min-width: 0;
+
+}
+
+.goalGroups + .goalGroup {
+  margin-top: var(--space-4);
+}
+
+.groupTitle {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-micro);
+  font-weight: var(--fw-micro);
+  letter-spacing: var(--ls-micro);
+  text-transform: uppercase;
+  color: $color-text-secondary;
+}
+
+.metricList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.metric {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid $color-border;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.metricRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 64px 40px;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.metricLabel {
+  font-size: var(--fs-body);
+  color: $color-text;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.topMark {
+  display: inline-block;
+  margin-left: var(--space-2);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: var(--ls-micro);
+  text-transform: uppercase;
+  color: $color-primary-text;
+  vertical-align: 1px;
+}
+
+.meter {
+  display: block;
+  height: 4px;
+  border-radius: $radius-full;
+  background: $color-muted;
+  overflow: hidden;
+}
+
+.meterFill {
+  display: block;
+  height: 100%;
+  background: var(--text-secondary);
+  border-radius: inherit;
+}
+
+.metricPct {
+  text-align: right;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: $color-text;
+  font-variant-numeric: tabular-nums;
+}
+
+.metricHit {
+  margin-top: var(--space-1);
+}
+
+// ── Açılır gerekçe ─────────────────────────────────────
+.reason {
+  margin-top: var(--space-1);
+}
+
+.reasonToggle,
+.disclosureToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 32px;
+  cursor: pointer;
+  list-style: none;
+  font-size: var(--fs-meta);
+  color: $color-text-secondary;
+  border-radius: $radius-sm;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+    margin-left: var(--space-1);
+    transition: transform 0.15s ease;
+  }
+
+  &:hover {
+    color: $color-text;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-action);
+    outline-offset: 2px;
+  }
+}
+
+details[open] > .reasonToggle::after,
+details[open] > .disclosureToggle::after {
+  transform: translateY(1px) rotate(-135deg);
+}
+
+.reasonBody {
+  padding: var(--space-1) 0 var(--space-2);
+  font-size: var(--fs-meta);
+  line-height: 1.5;
+  color: $color-text-secondary;
+  max-width: 68ch;
+}
+
+.disclosure {
+  margin-top: var(--space-3);
+}
+
+.disclosureToggle {
+  min-height: var(--touch-target);
+  font-weight: 600;
+  color: $color-text;
+}
+
+.disclosureBody {
+  display: grid;
+  gap: var(--space-4) var(--space-6);
+  padding-top: var(--space-2);
+
+  @media (min-width: $bp-md) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.teamDetail {
+  min-width: 0;
+}
+
+.halfNotes {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-3) 0 0;
+  font-size: var(--fs-meta);
+
+  dt {
+    color: $color-text-secondary;
+  }
+
+  dd {
+    margin: 0;
+    color: $color-text;
+  }
+}
+
+// ── Takım karşılaştırması ──────────────────────────────
+// Etiket satırın üstünde tam genişlik, iki takım değeri altında yan yana → 360 px'te de taşmaz.
+.compare {
+  min-width: 0;
+}
+
+.compareHead,
+.compareRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--space-4);
+}
+
+.compareHead {
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid $color-border;
+}
+
+.compareTeam {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: $color-text;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compareRow {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid $color-border;
+}
+
+.compareLabel {
+  grid-column: 1 / -1;
+  font-size: var(--fs-caption);
+  color: $color-text-secondary;
+  margin-bottom: 2px;
+}
+
+.compareCell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--fs-body);
+  color: $color-text;
+  overflow-wrap: anywhere;
+}
+
+.cellMain {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.cellMeta {
+  font-size: var(--fs-caption);
+  color: $color-text-secondary;
+}
+
+// ── Taktik ─────────────────────────────────────────────
+.battle {
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  color: $color-text-secondary;
+  max-width: 68ch;
+}
+
+.tacticGrid {
+  display: grid;
+  gap: var(--space-4) var(--space-6);
+
+  @media (min-width: $bp-md) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.tacticTeam {
+  min-width: 0;
+}
+
+.tacticHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.tacticName {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: $color-text;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.formation {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--fs-body);
+  color: $color-text;
+}
+
+.formationTag {
+  font-size: var(--fs-caption);
+  color: $color-text-secondary;
+}
+
+.tacticList {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--fs-meta);
+  line-height: 1.45;
+
+  dt {
+    color: $color-text-secondary;
+  }
+
+  dd {
+    margin: 0;
+    color: $color-text;
+    min-width: 0;
+  }
+}
+
+.tacticDetailGroup {
+  display: contents;
+}
+
+// Açılır taktik ayrıntısı: etiket üstte, metin altında (dar ekranda etiket sütunu sıkışmasın).
+.stackList {
+  margin: var(--space-3) 0 0;
+  display: grid;
+  gap: 2px;
+  font-size: var(--fs-meta);
+  line-height: 1.45;
+
+  dt {
+    color: $color-text-secondary;
+    margin-top: var(--space-2);
+  }
+
+  dd {
+    margin: 0;
+    color: $color-text;
+  }
+}
+
+// ── Koridor sahası ─────────────────────────────────────
+.pitchFigure {
+  margin: 0;
+}
+
+.pitch {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.pitchField {
+  fill: var(--ms-pitch);
+}
+
+.pitchLines {
+  fill: none;
+  stroke: var(--ms-white-22);
+  stroke-width: 2;
+}
+
+.arrowHome,
+.arrowAway {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.arrowHome {
+  stroke: var(--ms-team-a);
+}
+
+.arrowAway {
+  stroke: var(--ms-team-b);
+  stroke-dasharray: 12 8;
+}
+
+.headHome {
+  fill: var(--ms-team-a);
+}
+
+.headAway {
+  fill: var(--ms-team-b);
+}
+
+.pitchLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-2);
+  font-size: var(--fs-meta);
+  color: $color-text-secondary;
+
+  strong {
+    color: $color-text;
+    font-weight: 600;
+  }
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.legendSwatch {
+  flex: 0 0 auto;
+
+  line {
+    stroke-width: 4;
+  }
+
+  .arrowAway {
+    stroke-dasharray: 6 4;
+  }
+}
+
+// ── Risk / isabet ──────────────────────────────────────
+.riskLevel {
+  flex: 0 0 auto;
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: $color-text-secondary;
+}
+
+.risk_high {
+  color: var(--color-warning-text);
+}
+
+.hit {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+}
+
+.hitYes {
+  color: $color-primary-text;
+}
+
+.hitNo {
+  color: var(--color-live);
+}
+
+.hitPending {
+  color: $color-text-secondary;
+}
+
+.disclaimer {
+  margin: var(--space-6) 0 0;
+  font-size: var(--fs-caption);
+  color: $color-text-secondary;
+}

@@ -131,9 +131,23 @@ export function pickByLift(probs: Probs, baseRates: CalibrationMap['baseRates'],
   return out;
 }
 
-/** Senaryo metninden pazar (kartın gol beklentisiyle aynı eğri → aynı olay aynı yüzde). Tanınmazsa null (global eğri). */
-export function scenarioMarket(metric: string): TopPickKey | null {
-  const m = metric.toLocaleLowerCase('tr-TR');
+export type ScenarioTeams = { home?: string | null; away?: string | null };
+
+const lower = (v: string) => v.toLocaleLowerCase('tr-TR').trim();
+
+/** Metinde takım adı geçiyor mu (büyük/küçük harf ve Türkçe İ/ı farkı yok sayılır). */
+function mentions(m: string, team: string | null | undefined): boolean {
+  const name = team ? lower(team) : '';
+  return name.length >= 2 && m.includes(name);
+}
+
+/**
+ * Senaryo metninden pazar (kartın gol olasılıklarıyla aynı eğri → aynı olay aynı yüzde). Tanınmazsa null (global eğri).
+ * Model ev sahibini çoğu zaman adıyla yazar ("Kasımpaşa kazanır"); `teams` verilirse takım adı da tanınır — verilmezse
+ * bu senaryo global eğriden geçip maç sonucu üçlüsünden farklı bir yüzdeye düşüyordu (%45 / %49, 2026-12-07).
+ */
+export function scenarioMarket(metric: string, teams: ScenarioTeams = {}): TopPickKey | null {
+  const m = lower(metric);
   if (/ilk yar[ıi].*(iki takım|her iki)/.test(m)) return 'bttsFirstHalf';
   if (/ilk yar[ıi].*2\+/.test(m)) return 'htOver15';
   if (/ilk yar[ıi].*gol/.test(m)) return 'htOver05';
@@ -146,14 +160,39 @@ export function scenarioMarket(metric: string): TopPickKey | null {
   if (/ev sahibi.*kazan/.test(m)) return 'home';
   if (/deplasman.*kazan/.test(m)) return 'away';
   if (/beraber/.test(m)) return 'draw';
+  // Takım adıyla yazılmış olaylar: koşul/ek ifade varsa (ör. "Kasımpaşa ilk yarıyı önde kapatır") eşleşmez.
+  const home = mentions(m, teams.home);
+  const away = mentions(m, teams.away);
+  if (home === away) return null;
+  const rest = m.replace(lower((home ? teams.home : teams.away) ?? ''), '').trim();
+  if (/^(kazanır|maçı kazanır|galip gelir)$/.test(rest)) return home ? 'home' : 'away';
+  if (/^(gol atar|gol bulur|en az 1 gol atar|1\+ gol atar)$/.test(rest)) return home ? 'homeToScore' : 'awayToScore';
   return null;
 }
 
-export function calibrateScenarios<T extends { metric: string; probability: number }>(scenarios: readonly T[], map: CalibrationMap): T[] {
+type FinalProbs = { matchPrediction?: Record<string, unknown> | null; goalExpectation?: Record<string, unknown> | null };
+
+/** Pazarın kayıttaki (kalibre + normalize edilmiş) yüzdesi — senaryo ile kart aynı olayı aynı sayıyla gösterir. */
+export function marketValue(final: FinalProbs, key: TopPickKey): number | null {
+  const v = Number((RESULT_KEYS as readonly string[]).includes(key) ? final.matchPrediction?.[key] : final.goalExpectation?.[key]);
+  return Number.isFinite(v) && v >= 0 && v <= 100 ? Math.round(v) : null;
+}
+
+/**
+ * Senaryo yüzdeleri: pazarı tanınan senaryo, kayıttaki pazar değerini alır (`final`; maç sonucu üçlüsü normalize
+ * edildiği için yalnız eğriden geçirmek farklı sayı verir). `final` yoksa pazarın eğrisi; tanınmayan senaryo global eğri.
+ */
+export function calibrateScenarios<T extends { metric: string; probability: number }>(
+  scenarios: readonly T[],
+  map: CalibrationMap,
+  opts: { teams?: ScenarioTeams; final?: FinalProbs } = {},
+): T[] {
   return scenarios.map((s) => {
-    const key = scenarioMarket(s.metric);
+    const key = scenarioMarket(s.metric, opts.teams);
     const p = Number(s.probability);
     if (!Number.isFinite(p)) return s;
+    const authoritative = key && opts.final ? marketValue(opts.final, key) : null;
+    if (authoritative != null) return { ...s, probability: authoritative };
     return { ...s, probability: key ? calibratePct(map, key, p) : applyCurve(map.global, p) };
   });
 }

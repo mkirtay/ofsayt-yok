@@ -1,0 +1,18 @@
+{
+  "id": "cmxaeo6yl0002l807k63xodan",
+  "actualResult": "DRAW",
+  "actualScore": "2-2",
+  "result1x2Hit": false,
+  "scoreExactHit": false,
+  "evaluatedAt": "2026-12-05T18:00:43.123Z",
+  "extendedHits": {
+    "bttsHit": true,
+    "over25Hit": true,
+    "over35Hit": false,
+    "htOver05Hit": true,
+    "htOver15Hit": true,
+    "awayToScoreHit": true,
+    "homeToScoreHit": true,
+    "bttsFirstHalfHit": true
+  }
+}

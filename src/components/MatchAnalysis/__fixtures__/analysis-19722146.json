@@ -1,0 +1,162 @@
+{
+  "id": "cmv3wqb7b0000lc06h4qj6o7h",
+  "matchId": "19722146",
+  "matchStatus": "PRE",
+  "modelVersion": "v5-2026-10-openai:gpt-6-luna",
+  "homeTeamId": "8",
+  "awayTeamId": "9",
+  "homeTeamName": "Liverpool",
+  "awayTeamName": "Manchester City",
+  "competitionId": "8",
+  "competitionName": "Premier League",
+  "matchPrediction": {
+    "away": 45,
+    "draw": 25,
+    "home": 30,
+    "reasoning": "City’nin kusursuz formu ve gol üretimi avantaj sağlıyor; Liverpool’un Anfield etkisi ve H2H geçmişi ev sahibi ihtimalini canlı tutuyor."
+  },
+  "scorePrediction": {
+    "mostLikely": "1-2"
+  },
+  "goalExpectation": {
+    "btts": 61,
+    "over15": 82,
+    "over25": 59,
+    "over35": 34,
+    "htOver05": 68,
+    "htOver15": 29,
+    "reasoning": "City’nin yüksek skor üretimi toplam gol ihtimalini artırıyor; Liverpool’un önemli hücum eksikleri ev sahibi gol olasılığını sınırlıyor.",
+    "awayToScore": 79,
+    "homeToScore": 68,
+    "bttsFirstHalf": 18
+  },
+  "bettingTips": [],
+  "teamAnalyses": {
+    "away": {
+      "narrative": "City altı maçlık galibiyet serisi ve lig liderliğiyle güçlü geliyor; Haaland, Cherki ve Semenyo düzenli skor katkısı sağlıyor. Foden’ın cezası yaratıcı seçenekleri azaltabilir, fakat takımın deplasmandaki beş golü hücum gücünü destekliyor.",
+      "keyFactors": [
+        "Son altı maçın tamamını kazandı.",
+        "Haaland ligde beş gol attı.",
+        "Foden’ın cezası hücum bağlantılarını etkileyebilir.",
+        "Ligde deplasmanda iki maçta beş gol buldu."
+      ],
+      "formSummary": "Son 6 maçta 6G-0B-0M, maç başı 2,5 gol.",
+      "firstHalfNote": "Erken baskı ve Haaland’a servislerle gol arayabilir.",
+      "secondHalfNote": "Son bölümde yüksek gol üretimiyle baskıyı sürdürebilir."
+    },
+    "home": {
+      "narrative": "Liverpool son altı maçta yenilmedi ve savunmada istikrarlı kaldı; ancak Isak’ın dört gollük katkısı ile Gakpo’nun gol ve asist üretimi eksik. Muhtemel hücum hattının bu kaybı telafi etmesi, lider City karşısında belirleyici olabilir.",
+      "keyFactors": [
+        "Son altı maçta yenilgi almadı.",
+        "Isak ve Gakpo’nun yokluğu hücum üretimini azaltabilir.",
+        "Ligde evinde henüz galibiyet alamadı.",
+        "Son altı H2H maçında dört kez kazandı."
+      ],
+      "formSummary": "Son 6 maçta 3G-3B-0M, maç başı 1,5 gol.",
+      "firstHalfNote": "İlk yarıda kontrollü başlayıp kanatlardan fırsat arayabilir.",
+      "secondHalfNote": "İkinci yarıda hücum değişikliklerine daha fazla ihtiyaç duyabilir."
+    }
+  },
+  "fullReport": {
+    "riskFactors": [
+      "Liverpool’un Anfield etkisi ve H2H üstünlüğü.",
+      "Isak ile Gakpo’nun hücum katkısının eksilmesi.",
+      "City’nin galibiyet serisi ve yüksek gol üretimi."
+    ],
+    "matchSummary": {
+      "tempo": "İki takımın hücum üretimi nedeniyle tempolu ve geçişlere açık bir maç bekleniyor.",
+      "balanceType": "Dengeli, yüksek tempolu ve küçük farklara açık.",
+      "dominantSide": "City form ve sezon performansıyla önde, ancak Anfield ve Liverpool’un H2H üstünlüğü denge sağlıyor.",
+      "homeAwayImpact": "Anfield Liverpool’a destek verirken City’nin deplasman performansı güçlü görünüyor."
+    },
+    "analystComment": "En güçlü sinyal City’nin formu ve hücum üretimi; Liverpool’un yenilmez serisi ile Anfield avantajı karşı denge oluşturuyor. En olası senaryo, iki takımın da fırsat bulduğu ve City’nin dar farkla kazandığı bir maç.",
+    "heatmapAnalysis": {
+      "zoneGrid": {
+        "away": [
+          7,
+          9,
+          10,
+          11,
+          13,
+          10,
+          14,
+          17,
+          16,
+          18,
+          12,
+          16,
+          19,
+          18,
+          17
+        ],
+        "home": [
+          8,
+          10,
+          8,
+          7,
+          8,
+          12,
+          16,
+          14,
+          11,
+          13,
+          14,
+          18,
+          16,
+          13,
+          15
+        ]
+      },
+      "awayZones": "City merkez ve sağ kanattan ceza alanına yönelmeye çalışabilir.",
+      "homeZones": "Liverpool’un sol iç koridoru ve rakip ceza alanı çevresi öne çıkabilir.",
+      "narrative": "Liverpool kanat geçişleriyle alan ararken City topa sahip olup merkezden hücum kurabilir; iki takımın da savunma arkası boşlukları önem taşıyabilir."
+    },
+    "tacticalAnalysis": {
+      "away": {
+        "formation": "4-2-3-1",
+        "wingUsage": "İki kanattan Haaland’a servis arar.",
+        "pressLevel": "Önde ve yoğun baskı beklenebilir.",
+        "setPieceThreat": "Gvardiol’un servisleri tehlike yaratabilir.",
+        "defensiveWeakness": "Öne çıkan beklerin arkasında boşluk bırakabilir.",
+        "transitionStrength": "Cherki ve Semenyo hızlı hücumları besleyebilir."
+      },
+      "home": {
+        "formation": "4-2-3-1",
+        "wingUsage": "Kanatları geniş kullanıp iç koridorlara yönelir.",
+        "pressLevel": "Orta-yüksek, top kaybı sonrası baskı.",
+        "setPieceThreat": "Van Dijk hava toplarında tehdit oluşturabilir.",
+        "defensiveWeakness": "Eksik hücumcular nedeniyle topu tutmakta zorlanabilir.",
+        "transitionStrength": "Hızlı kanat çıkışlarıyla etkili olabilir."
+      },
+      "keyBattleZones": "Orta sahadaki baskı mücadelesi ve City kanatlarının Liverpool savunma arkası koşuları belirleyici olabilir."
+    }
+  },
+  "riskLevel": "high",
+  "riskReasoning": "Güçlü formdaki iki takımın farklı avantajları ve Liverpool’un önemli hücum eksikleri sonucu belirsizleştiriyor.",
+  "confidenceScore": 61,
+  "createdAt": "2026-10-11T14:17:16.343Z",
+  "updatedAt": "2026-10-11T14:17:16.343Z",
+  "scenarios": [
+    {
+      "metric": "2+ gol",
+      "reasoning": "City’nin son altı maçtaki gol ortalaması yüksek tempolu skor ihtimalini destekliyor.",
+      "confidence": "medium",
+      "probability": 82,
+      "market": "over15"
+    },
+    {
+      "metric": "İki takım da gol atar",
+      "reasoning": "Liverpool’un ev sahibi hücum gücü sürse de Isak ve Gakpo’nun yokluğu riski artırıyor.",
+      "confidence": "medium",
+      "probability": 61,
+      "market": "btts"
+    },
+    {
+      "metric": "Manchester City kazanır",
+      "reasoning": "Altı maçlık galibiyet serisi ve lig liderliği City’yi öne çıkarıyor.",
+      "confidence": "medium",
+      "probability": 45,
+      "market": "away"
+    }
+  ]
+}

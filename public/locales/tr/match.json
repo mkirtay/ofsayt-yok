@@ -191,6 +191,64 @@
         "absences": "Eksik oyuncuların maça etkisi",
         "analyst": "Analistin kısa maç yorumu"
       }
+    },
+    "report": {
+      "outcomeAria": "Maç sonucu olasılıkları: {{home}} kazanır %{{h}}, beraberlik %{{d}}, {{away}} kazanır %{{a}}",
+      "drawShort": "Beraberlik",
+      "finalScore": "Skor",
+      "likelyScore": "En olası skor",
+      "scenarioReason": "Senaryo gerekçesi: {{metric}}",
+      "factors": "Belirleyici faktörler",
+      "goals": "Gol olasılıkları",
+      "group": {
+        "total": "Toplam gol",
+        "firstHalf": "İlk yarı",
+        "teams": "Takım golleri"
+      },
+      "teamScores": "{{team}} gol bulur",
+      "topPick": "Öne çıkan",
+      "reason": "Gerekçe",
+      "otherScenarios": "Diğer senaryolar",
+      "teams": "Takım karşılaştırması",
+      "row": {
+        "form": "Form",
+        "goals": "Attığı gol",
+        "conceded": "Yediği gol",
+        "absences": "Sakat / cezalı"
+      },
+      "formValue": "{{w}}G {{d}}B {{l}}M",
+      "inMatches": "son {{count}} maç",
+      "perMatch": "{{avg}} / maç",
+      "goalsTotal": "toplam {{count}}",
+      "players": "{{count}} oyuncu",
+      "noAbsences": "Yok",
+      "noData": "Veri alınamadı",
+      "coverageFacts": "Kaynak: son maçlar (tüm turnuvalar) ve maç günü sakat/cezalı listesi, analiz üretildiği an.",
+      "coverageAi": "AI'nın maç öncesi veriden yazdığı form özeti.",
+      "teamDetails": "Takım detayları",
+      "firstHalf": "1. yarı",
+      "secondHalf": "2. yarı",
+      "keyBattle": "Ana eşleşme:",
+      "likelyFormation": "Muhtemel",
+      "press": "Baskı",
+      "attack": "Hücum",
+      "tacticDetails": "Tempo, duran top ve zaaflar",
+      "tempo": "Tempo:",
+      "setPiece": "{{team}} · duran top",
+      "weakness": "{{team}} · zaaf",
+      "corridors": "Hücum koridorları",
+      "aiForecast": "AI taktik öngörüsü",
+      "preMatchForecast": "Maç öncesi öngörü",
+      "corridorsNote": "Gerçek konum verisi değil: AI'nın maç öncesi analizde öngördüğü hücum yönleri. Oklar takımın hücum ettiği yönü gösterir.",
+      "corridorsAria": "AI taktik öngörüsü — {{home}} hücum koridorları: {{homeLanes}}; {{away}}: {{awayLanes}}",
+      "lane": {
+        "0": "sol kanat",
+        "1": "sol iç",
+        "2": "merkez",
+        "3": "sağ iç",
+        "4": "sağ kanat"
+      },
+      "risks": "Riskler"
     }
   },
   "trivia": {

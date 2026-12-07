@@ -31,4 +31,9 @@ describe('analiz katı JSON şeması', () => {
     });
     for (const k of new Set(keys)) expect(msg, k).toContain(`"${k}"`);
   });
+
+  it('prompt\'un istediği "why" katı şemada da var (yoksa strict mod alanı üretmez)', () => {
+    const props = (ANALYSIS_JSON_SCHEMA as Node).properties ?? {};
+    expect(props.why?.type).toBe('array');
+  });
 });

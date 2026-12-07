@@ -1,0 +1,167 @@
+{
+  "id": "cmxaeo6xi0000l807rdezrc4k",
+  "matchId": "19746535",
+  "matchStatus": "PRE",
+  "modelVersion": "v8-2026-11-openai:gpt-6-luna",
+  "homeTeamId": "3702",
+  "awayTeamId": "88",
+  "homeTeamName": "İstanbul Başakşehir",
+  "awayTeamName": "Fenerbahçe",
+  "competitionId": "600",
+  "competitionName": "Super Lig",
+  "matchPrediction": {
+    "away": 42,
+    "draw": 23,
+    "home": 35,
+    "reasoning": "Başakşehir’in iç saha hücumu ve formu güçlü; Fenerbahçe’nin savunma verileri, H2H üstünlüğü ve yaklaşan Avrupa maçı dengeyi belirliyor."
+  },
+  "scorePrediction": {
+    "mostLikely": "1-2"
+  },
+  "goalExpectation": {
+    "btts": 64,
+    "over15": 87,
+    "over25": 65,
+    "over35": 40,
+    "htOver05": 80,
+    "htOver15": 44,
+    "reasoning": "İki takımın gol üretimi yüksek; yağış tempoyu bir miktar sınırlayabilir, ancak savunma eksikleri karşılıklı gol ihtimalini destekliyor.",
+    "awayToScore": 84,
+    "homeToScore": 83,
+    "bttsFirstHalf": 25
+  },
+  "bettingTips": [],
+  "teamAnalyses": {
+    "away": {
+      "narrative": "Fenerbahçe dokuz maçta beş galibiyet aldı; ligde deplasmanda yalnız altı gol yedi. Greenwood ve Muriqi’nin üretimi güçlü, Asensio’nun yokluğu hücum seçeneklerini azaltabilir; dört gün sonraki Avrupa maçı rotasyon ihtimalini artırıyor.",
+      "keyFactors": [
+        "Son beş maçtır yenilmiyor.",
+        "Deplasmanda 13 maçta altı gol yedi.",
+        "Greenwood 8 gol ve 5 asist üretti.",
+        "Asensio sakat; sıradaki maç dört gün sonra."
+      ],
+      "formSummary": "Son 9 maçta 5G-2B-2M, maç başı 1,11 gol yedi",
+      "firstHalfNote": "Erken gol bulma eğilimiyle önde baskı kurabilir.",
+      "secondHalfNote": "Avrupa maçı yaklaşırken tempoyu düşürüp skoru koruyabilir."
+    },
+    "home": {
+      "narrative": "Başakşehir son dokuz maçta altı galibiyet aldı ve evinde 20 gol üretti; Shomurodov’un dokuz gollük katkısı belirleyici. Savunmadaki çoklu stoper eksikleri, Fenerbahçe’nin hücum gücü karşısında risk yaratabilir; dört maçlık galibiyet serisi motivasyonu yükseltiyor.",
+      "keyFactors": [
+        "Son dört maçını kazandı.",
+        "Evinde 13 maçta 20 gol attı.",
+        "Emin Bayram ve Ousseynou Ba yok.",
+        "Shomurodov ligde dokuz gol kaydetti."
+      ],
+      "formSummary": "Son 9 maçta 6G-1B-2M, maç başı 2,44 gol",
+      "firstHalfNote": "İlk yarıda kontrollü başlayıp kanatlardan fırsat arayabilir.",
+      "secondHalfNote": "Son 15 dakikada attığı 10 golle baskıyı artırabilir."
+    }
+  },
+  "fullReport": {
+    "riskFactors": [
+      "Başakşehir dört maçtır kazanıyor.",
+      "Fenerbahçe dört gün sonra Avrupa’da oynayacak.",
+      "Yağış pas temposunu ve zemini etkileyebilir."
+    ],
+    "topPickKeys": [
+      "awayToScore",
+      "btts",
+      "over25"
+    ],
+    "matchSummary": {
+      "tempo": "Yağış zemini ağırlaştırabilir; iki takımın hücum üretimi tempoyu yine de canlı tutabilir.",
+      "balanceType": "dengeli, gollü ve geçişlere açık bir karşılaşma bekleniyor.",
+      "dominantSide": "Fenerbahçe savunma istikrarı ve H2H üstünlüğüyle hafifçe öne çıkıyor.",
+      "homeAwayImpact": "Başakşehir’in güçlü iç saha hücumu, Fenerbahçe’nin deplasman savunmasıyla sınanacak."
+    },
+    "analystComment": "En güçlü sinyal, iki takımın da üretken hücumu; Başakşehir’in stoper eksikleri Fenerbahçe’ye alan açabilir. Fenerbahçe galibiyeti hafifçe önde, ancak karşılıklı gollü senaryo da güçlü.",
+    "heatmapAnalysis": {
+      "zoneGrid": {
+        "away": [
+          15,
+          20,
+          18,
+          22,
+          25,
+          25,
+          35,
+          45,
+          40,
+          35,
+          45,
+          60,
+          85,
+          75,
+          65
+        ],
+        "home": [
+          12,
+          18,
+          15,
+          18,
+          12,
+          25,
+          35,
+          40,
+          35,
+          25,
+          55,
+          70,
+          90,
+          70,
+          55
+        ]
+      },
+      "awayZones": "Fenerbahçe merkez koridoru ve sağ kanattan ceza alanına yönelmeye çalışabilir.",
+      "homeZones": "Başakşehir’in yoğunluğu rakip ceza alanı önü ve iki kanatta artabilir.",
+      "narrative": "Ev sahibi kanatları ve ileri merkezi kullanırken Fenerbahçe geçişlerle savunma arkasını hedefleyebilir."
+    },
+    "tacticalAnalysis": {
+      "away": {
+        "formation": "4-2-3-1",
+        "wingUsage": "Greenwood ve Oğuz’la kanatları zorluyor",
+        "pressLevel": "Orta-yüksek, önde baskı eğilimli",
+        "setPieceThreat": "Orta-yüksek, hava tehdidi mevcut",
+        "defensiveWeakness": "İleri çıkışlarda kanat arkası boşluk bırakabilir",
+        "transitionStrength": "Hızlı ve etkili hücum geçişleri"
+      },
+      "home": {
+        "formation": "4-2-3-1",
+        "wingUsage": "Kanatları geniş kullanıp orta arıyor",
+        "pressLevel": "Orta-yüksek, özellikle iç sahada",
+        "setPieceThreat": "Orta; ikinci toplar önemli",
+        "defensiveWeakness": "Stoper eksikleri merkez savunmasını kırılganlaştırıyor",
+        "transitionStrength": "Hızlı hücum geçişleri etkili"
+      },
+      "keyBattleZones": "Başakşehir’in kanat hücumları, Fenerbahçe beklerinin arkası ve eksik stoperlerin koruduğu merkezde karşılık bulabilir."
+    }
+  },
+  "riskLevel": "high",
+  "riskReasoning": "Gollü Başakşehir formu, Fenerbahçe’nin savunma istikrarı ve yağış tahmini sonucu öngörmeyi zorlaştırıyor.",
+  "confidenceScore": 57,
+  "createdAt": "2026-12-05T12:45:32.285Z",
+  "updatedAt": "2026-12-05T12:45:32.285Z",
+  "scenarios": [
+    {
+      "metric": "2+ gol",
+      "reasoning": "İki takımın son dokuz maçtaki gol üretimi yüksek.",
+      "confidence": "medium",
+      "probability": 87,
+      "market": "over15"
+    },
+    {
+      "metric": "İki takım da gol atar",
+      "reasoning": "Başakşehir’in hücumu güçlü, savunma hattında önemli eksikler bulunuyor.",
+      "confidence": "medium",
+      "probability": 64,
+      "market": "btts"
+    },
+    {
+      "metric": "Fenerbahçe kazanır",
+      "reasoning": "Deplasman savunması ve H2H üstünlüğü avantaj sağlasa da Başakşehir formda.",
+      "confidence": "low",
+      "probability": 42,
+      "market": "away"
+    }
+  ]
+}
