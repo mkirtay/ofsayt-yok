@@ -17,6 +17,8 @@ describe('takım veri özeti (fullReport.teamFacts)', () => {
   it('sonuçlu maç yoksa karşılaştırma yok; bozuk/eski kayıt → null', () => {
     expect(buildTeamFacts({ metrics: metrics(0) }, { metrics: metrics(5) })).toBeNull();
     expect(readTeamFacts(undefined)).toBeNull();
+    // metrik taşımayan bağlam (ör. eksik bağlam) kaydı düşürmez
+    expect(buildTeamFacts({} as never, undefined)).toBeNull();
     expect(readTeamFacts({ home: { matches: '9' }, away: {} })).toBeNull();
   });
 });

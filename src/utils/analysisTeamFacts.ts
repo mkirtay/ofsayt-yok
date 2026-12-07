@@ -21,7 +21,7 @@ export type TeamFactsSide = {
 export type TeamFacts = { home: TeamFactsSide; away: TeamFactsSide };
 
 type TeamSource = {
-  metrics: { matchesAnalyzed: number; wins: number; draws: number; losses: number; goalsFor: number; goalsAgainst: number };
+  metrics?: { matchesAnalyzed: number; wins: number; draws: number; losses: number; goalsFor: number; goalsAgainst: number };
   absences?: ReadonlyArray<{ name: string; apps?: number; goals?: number; assists?: number }> | null;
 };
 
@@ -36,7 +36,7 @@ function side(t: TeamSource): TeamFactsSide {
           .sort((a, b) => (b.apps ?? 0) - (a.apps ?? 0) || (b.goals ?? 0) + (b.assists ?? 0) - ((a.goals ?? 0) + (a.assists ?? 0)))
           .slice(0, MAX_NAMES)
           .map((p) => p.name);
-  const m = t.metrics;
+  const m = t.metrics!;
   return {
     matches: m.matchesAnalyzed,
     wins: m.wins,
@@ -49,10 +49,17 @@ function side(t: TeamSource): TeamFactsSide {
   };
 }
 
-/** Kayıt için özet; iki takımdan biri hiç sonuçlu maç içermiyorsa karşılaştırma anlamsız → null. */
-export function buildTeamFacts(home: TeamSource, away: TeamSource): TeamFacts | null {
-  if (home.metrics.matchesAnalyzed < 1 || away.metrics.matchesAnalyzed < 1) return null;
-  return { home: side(home), away: side(away) };
+/**
+ * Kayıt için özet; metrik yoksa ya da iki takımdan biri hiç sonuçlu maç içermiyorsa → null. Analiz kaydını asla
+ * düşürmez (kayıt yolunda çağrılır).
+ */
+export function buildTeamFacts(home: TeamSource | null | undefined, away: TeamSource | null | undefined): TeamFacts | null {
+  const ok = (t: TeamSource | null | undefined) => {
+    const n = t?.metrics?.matchesAnalyzed;
+    return typeof n === 'number' && Number.isInteger(n) && n >= 1;
+  };
+  if (!ok(home) || !ok(away)) return null;
+  return { home: side(home!), away: side(away!) };
 }
 
 const isCount = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0;
