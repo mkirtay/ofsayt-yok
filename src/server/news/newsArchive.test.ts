@@ -8,7 +8,7 @@ const db = vi.hoisted(() => ({
 vi.mock('@/lib/prisma', () => ({ prisma: { newsArticle: db } }));
 vi.mock('@/lib/logger', () => ({ captureError: vi.fn() }));
 
-import { getArchivedNews, isMissingNewsTable, rowToNewsItem, saveNewsArticles } from './newsArchive';
+import { getArchivedNews, isMissingNewsTable, listArchivedNewsForSitemap, rowToNewsItem, saveNewsArticles } from './newsArchive';
 import { newsSection } from '@/server/sitemap/sections';
 import type { NewsItem } from '@/models/domain';
 
@@ -60,5 +60,13 @@ describe('newsArchive', () => {
     const urls = await newsSection();
     expect(urls[0].loc).toMatch(/\/news$/);
     expect(urls[1]).toMatchObject({ loc: expect.stringMatching(/\/news\/habc$/), lastmod: '2026-11-23T09:00:00.000Z' });
+  });
+
+  it('sitemap yalnız son 30 günün haberlerini ister', async () => {
+    db.findMany.mockResolvedValueOnce([]);
+    const now = Date.parse('2026-12-31T00:00:00Z');
+    await listArchivedNewsForSitemap(5_000, now);
+    const arg = db.findMany.mock.calls.at(-1)![0];
+    expect(arg.where.publishedAt.gte.toISOString()).toBe('2026-12-01T00:00:00.000Z');
   });
 });

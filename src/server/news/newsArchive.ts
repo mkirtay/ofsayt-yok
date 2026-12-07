@@ -87,10 +87,17 @@ export async function getArchivedNews(id: string): Promise<NewsItem | null> {
   }
 }
 
-/** Sitemap: en yeni haberler (id + yayın zamanı). */
-export async function listArchivedNewsForSitemap(limit = 5_000): Promise<{ id: string; publishedAt: Date }[]> {
+/**
+ * Sitemap'te tutulan haber penceresi. Eski haberler sayfada kalır ama sitemap'ten çıkar: yeni domainin sınırlı tarama
+ * bütçesi lig/takım/hakem sayfalarına kalsın (GSC 2026-12-07: "keşfedildi, dizine eklenmedi" 1.620).
+ */
+export const NEWS_SITEMAP_DAYS = 30;
+
+/** Sitemap: son `NEWS_SITEMAP_DAYS` gündeki haberler (id + yayın zamanı), en yeni önce. */
+export async function listArchivedNewsForSitemap(limit = 5_000, now: number = Date.now()): Promise<{ id: string; publishedAt: Date }[]> {
   try {
     return await prisma.newsArticle.findMany({
+      where: { publishedAt: { gte: new Date(now - NEWS_SITEMAP_DAYS * 86_400_000) } },
       select: { id: true, publishedAt: true },
       orderBy: { publishedAt: 'desc' },
       take: limit,
