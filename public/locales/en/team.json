@@ -90,7 +90,12 @@
     "scored": "Scored",
     "conceded": "Conceded",
     "note": "Stoppage time in the last periods",
-    "empty": "No goals in this scope yet."
+    "empty": "No goals in this scope yet.",
+    "firstHalf": "1st half",
+    "secondHalf": "2nd half",
+    "peakScored": "Most scored",
+    "peakConceded": "Most conceded",
+    "halfTime": "half-time"
   },
   "sidelined": {
     "title": "Injuries & Suspensions",
@@ -178,7 +183,8 @@
     "penaltiesSub": "scored / taken",
     "yellow": "Yellow cards / match",
     "red": "Red cards: {{count}}",
-    "bestPlayer": "Top average rating"
+    "bestPlayer": "Top average rating",
+    "other": "Other stats"
   },
   "transfers": {
     "incoming": "Arrivals",

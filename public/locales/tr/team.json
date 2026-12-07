@@ -90,7 +90,12 @@
     "scored": "Attığı",
     "conceded": "Yediği",
     "note": "Uzatma dakikaları son dilimlerde",
-    "empty": "Bu kapsamda henüz gol yok."
+    "empty": "Bu kapsamda henüz gol yok.",
+    "firstHalf": "1. yarı",
+    "secondHalf": "2. yarı",
+    "peakScored": "En golcü",
+    "peakConceded": "En çok yediği",
+    "halfTime": "devre arası"
   },
   "sidelined": {
     "title": "Sakat ve Cezalılar",
@@ -177,7 +182,8 @@
     "penaltiesSub": "gole çevrilen / kullanılan",
     "yellow": "Sarı kart / maç",
     "red": "Kırmızı kart: {{count}}",
-    "bestPlayer": "En yüksek puan ort."
+    "bestPlayer": "En yüksek puan ort.",
+    "other": "Diğer göstergeler"
   },
   "transfers": {
     "incoming": "Gelenler",

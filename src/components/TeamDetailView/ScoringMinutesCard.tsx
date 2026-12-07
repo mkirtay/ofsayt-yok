@@ -1,6 +1,7 @@
 import { useTranslation } from '@/lib/i18n';
 import '@/lib/i18nNamespaces/team';
 import { MINUTE_BUCKETS } from '@/services/sportmonks/teamSeasonStats';
+import { minutesSummary } from './minutesSummary';
 import styles from './teamDetailView.module.scss';
 
 type Props = {
@@ -13,14 +14,18 @@ type Props = {
 };
 
 /**
- * Gollerin 15 dakikalık dağılımı (atılan / yenilen) — yalnız CSS çubuklar (grafik kütüphanesi yok). Çubuk alanı sabit
- * yükseklikte; yüklenirken çubuklar sıfır yükseklikte durur → veri gelince kart boyu değişmez.
+ * Gollerin 15 dakikalık dağılımı — ayna grafik: atılan goller eksenin üstünde, yenenler altında; 45'te devre arası
+ * çizgisi, her dilimde net fark; üstte yarı skorları ve en yoğun dilimler. Yalnız CSS (grafik kütüphanesi yok). Alan
+ * sabit yükseklikte; yüklenirken çubuklar sıfır → veri gelince kart boyu değişmez.
  */
 export default function ScoringMinutesCard({ loading, error, scored, conceded, scope }: Props) {
   const { t } = useTranslation('team');
+  const empty = loading || error;
   const max = Math.max(1, ...scored, ...conceded);
   const total = scored.reduce((a, b) => a + b, 0) + conceded.reduce((a, b) => a + b, 0);
   const pct = (v: number) => `${Math.round((v / max) * 100)}%`;
+  const sum = minutesSummary(scored, conceded);
+  const showSummary = !empty && total > 0;
 
   return (
     <section className={styles.statsCard} aria-busy={loading || undefined}>
@@ -29,23 +34,50 @@ export default function ScoringMinutesCard({ loading, error, scored, conceded, s
         <span className={styles.cardScope}>{scope}</span>
       </div>
 
+      <ul className={styles.minutesChips} aria-hidden={showSummary ? undefined : true}>
+        {showSummary ? (
+          <>
+            <li className={styles.minutesChip}>
+              {t('minutes.firstHalf')} <b>{`${sum.firstHalf.scored}–${sum.firstHalf.conceded}`}</b>
+            </li>
+            <li className={styles.minutesChip}>
+              {t('minutes.secondHalf')} <b>{`${sum.secondHalf.scored}–${sum.secondHalf.conceded}`}</b>
+            </li>
+            {sum.peakScored.length > 0 ? (
+              <li className={`${styles.minutesChip} ${styles.minutesChipWin}`}>
+                {t('minutes.peakScored')} <b>{sum.peakScored.join(' · ')}</b>
+              </li>
+            ) : null}
+            {sum.peakConceded.length > 0 ? (
+              <li className={`${styles.minutesChip} ${styles.minutesChipLoss}`}>
+                {t('minutes.peakConceded')} <b>{sum.peakConceded.join(' · ')}</b>
+              </li>
+            ) : null}
+          </>
+        ) : null}
+      </ul>
+
       <div className={styles.minutesChart} role="img" aria-label={t('minutes.aria', { scope })}>
         {MINUTE_BUCKETS.map((bucket, i) => {
-          const s = loading || error ? 0 : (scored[i] ?? 0);
-          const c = loading || error ? 0 : (conceded[i] ?? 0);
+          const s = empty ? 0 : (scored[i] ?? 0);
+          const c = empty ? 0 : (conceded[i] ?? 0);
+          const net = s - c;
+          const half = i === MINUTE_BUCKETS.length / 2;
           return (
-            <div key={bucket} className={styles.minutesGroup}>
-              <div className={styles.minutesBars}>
-                <div className={styles.minutesBarCol}>
-                  <span className={styles.minutesValue}>{loading || error ? '' : s}</span>
-                  <span className={`${styles.minutesBar} ${styles.minutesBarScored}`} style={{ height: pct(s) }} />
-                </div>
-                <div className={styles.minutesBarCol}>
-                  <span className={styles.minutesValue}>{loading || error ? '' : c}</span>
-                  <span className={`${styles.minutesBar} ${styles.minutesBarConceded}`} style={{ height: pct(c) }} />
-                </div>
+            <div key={bucket} className={`${styles.minutesGroup} ${half ? styles.minutesGroupHalf : ''}`.trim()}>
+              {half ? <span className={styles.minutesHalfLabel}>{t('minutes.halfTime')}</span> : null}
+              <div className={styles.minutesUp}>
+                <span className={styles.minutesValue}>{empty ? '' : s}</span>
+                <span className={`${styles.minutesBar} ${styles.minutesBarScored}`} style={{ height: pct(s) }} />
+              </div>
+              <div className={styles.minutesDown}>
+                <span className={`${styles.minutesBar} ${styles.minutesBarConceded}`} style={{ height: pct(c) }} />
+                <span className={styles.minutesValue}>{empty ? '' : c}</span>
               </div>
               <span className={styles.minutesLabel}>{bucket}</span>
+              <span className={styles.minutesNet} data-sign={net > 0 ? 'pos' : net < 0 ? 'neg' : 'zero'}>
+                {empty || total === 0 ? '' : net > 0 ? `+${net}` : net}
+              </span>
             </div>
           );
         })}

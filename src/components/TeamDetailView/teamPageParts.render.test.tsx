@@ -244,15 +244,21 @@ describe('<ScoringMinutesCard /> ve <SidelinedCard />', async () => {
   const { default: ScoringMinutesCard } = await import('./ScoringMinutesCard');
   const { default: SidelinedCard } = await import('./SidelinedCard');
 
-  it('dakika grafiği: 6 dilim, yalnız CSS çubuklar; iskelette aynı 6 dilim', () => {
+  it('dakika grafiği: 6 dilim ayna çubuk + net fark + yarı özeti, yalnız CSS; iskelette aynı 6 dilim, özet yok', () => {
     const html = renderToStaticMarkup(
       <ScoringMinutesCard loading={false} error={false} scored={[1, 2, 2, 2, 3, 3]} conceded={[1, 1, 2, 1, 3, 2]} scope="Süper Lig" />,
     );
     expect((html.match(/_minutesGroup_/g) ?? []).length).toBe(6);
     expect(html).toContain('height:100%'); // en yüksek dilim
     expect(html).not.toMatch(/<svg|<canvas/);
+    expect(html).toContain('1. yarı <b>5–4</b>');
+    expect(html).toContain('2. yarı <b>8–6</b>');
+    expect(html).toContain('En golcü <b>60-75 · 75-90</b>');
+    expect(html).toContain('devre arası');
+    expect(html).toContain('data-sign="pos">+1<');
     const loading = renderToStaticMarkup(<ScoringMinutesCard loading error={false} scored={[]} conceded={[]} scope="" />);
     expect((loading.match(/_minutesGroup_/g) ?? []).length).toBe(6);
+    expect(loading).not.toContain('1. yarı');
   });
 
   it('sakat/cezalı: 5 sabit satır, UEFA notu ayrı; 5\'ten fazlasında "Tümü"', () => {
@@ -319,11 +325,13 @@ describe('<SeasonProfileCard />', async () => {
   const sl = mapTeamSeasonProfiles(fixture).find((p) => p.seasonId === 28203)!;
   const cells = (html: string) => (html.match(/_profileCell_/g) ?? []).length;
 
-  it('dolu kart: 10 hücre, TR biçimi (ondalık virgül, %60), oyuncu bağlantısı', () => {
+  it('dolu kart: 5 grafikli hücre + liste hücresi + oyuncu satırı, TR biçimi (ondalık virgül, %60), oyuncu bağlantısı', () => {
     const html = renderToStaticMarkup(
       <SeasonProfileCard loading={false} error={false} metrics={seasonProfileMetrics(sl)} scope="2026/27 · Süper Lig" />,
     );
-    expect(cells(html)).toBe(10);
+    expect(cells(html)).toBe(6);
+    expect((html.match(/_profileRing_/g) ?? []).length).toBe(2);
+    expect(html).toContain('Diğer göstergeler');
     expect(html).toContain('Sezon Profili');
     expect(html).toContain('>%60<');
     expect(html).toContain('>22,4<');
@@ -337,8 +345,8 @@ describe('<SeasonProfileCard />', async () => {
     expect(html).not.toMatch(/<svg|<canvas/);
   });
 
-  it('iskelet 10 hücre; veri yok/az → kart yok; hata "veri yok" sayılmaz', () => {
-    expect(cells(renderToStaticMarkup(<SeasonProfileCard loading error={false} metrics={[]} scope="" />))).toBe(10);
+  it('iskelet 6 hücre; veri yok/az → kart yok; hata "veri yok" sayılmaz', () => {
+    expect(cells(renderToStaticMarkup(<SeasonProfileCard loading error={false} metrics={[]} scope="" />))).toBe(6);
     expect(renderToStaticMarkup(<SeasonProfileCard loading={false} error={false} metrics={[]} scope="" />)).toBe('');
     const two = seasonProfileMetrics(sl).slice(0, 2);
     expect(renderToStaticMarkup(<SeasonProfileCard loading={false} error={false} metrics={two} scope="" />)).toBe('');
