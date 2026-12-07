@@ -244,7 +244,7 @@ describe('<ScoringMinutesCard /> ve <SidelinedCard />', async () => {
   const { default: ScoringMinutesCard } = await import('./ScoringMinutesCard');
   const { default: SidelinedCard } = await import('./SidelinedCard');
 
-  it('dakika grafiği: 6 dilim ayna çubuk + net fark + yarı özeti, yalnız CSS; iskelette aynı 6 dilim, özet yok', () => {
+  it('dakika grafiği: 6 dilim kümelenmiş sütun + net fark + yarı özeti, yalnız CSS; iskelette aynı 6 dilim, özet yok', () => {
     const html = renderToStaticMarkup(
       <ScoringMinutesCard loading={false} error={false} scored={[1, 2, 2, 2, 3, 3]} conceded={[1, 1, 2, 1, 3, 2]} scope="Süper Lig" />,
     );

@@ -14,8 +14,8 @@ type Props = {
 };
 
 /**
- * Gollerin 15 dakikalık dağılımı — ayna grafik: atılan goller eksenin üstünde, yenenler altında; 45'te devre arası
- * çizgisi, her dilimde net fark; üstte yarı skorları ve en yoğun dilimler. Yalnız CSS (grafik kütüphanesi yok). Alan
+ * Gollerin 15 dakikalık dağılımı — kümelenmiş sütun grafik (dilim başına yan yana atılan / yenilen, yuvarlak köşeli
+ * çubuklar); 45'te devre arası çizgisi, her dilimde net fark; üstte yarı skorları ve en yoğun dilimler. Yalnız CSS (grafik kütüphanesi yok). Alan
  * sabit yükseklikte; yüklenirken çubuklar sıfır → veri gelince kart boyu değişmez.
  */
 export default function ScoringMinutesCard({ loading, error, scored, conceded, scope }: Props) {
@@ -66,13 +66,15 @@ export default function ScoringMinutesCard({ loading, error, scored, conceded, s
           return (
             <div key={bucket} className={`${styles.minutesGroup} ${half ? styles.minutesGroupHalf : ''}`.trim()}>
               {half ? <span className={styles.minutesHalfLabel}>{t('minutes.halfTime')}</span> : null}
-              <div className={styles.minutesUp}>
-                <span className={styles.minutesValue}>{empty ? '' : s}</span>
-                <span className={`${styles.minutesBar} ${styles.minutesBarScored}`} style={{ height: pct(s) }} />
-              </div>
-              <div className={styles.minutesDown}>
-                <span className={`${styles.minutesBar} ${styles.minutesBarConceded}`} style={{ height: pct(c) }} />
-                <span className={styles.minutesValue}>{empty ? '' : c}</span>
+              <div className={styles.minutesBars}>
+                <div className={styles.minutesBarCol}>
+                  <span className={styles.minutesValue}>{empty ? '' : s}</span>
+                  <span className={`${styles.minutesBar} ${styles.minutesBarScored}`} style={{ height: pct(s) }} />
+                </div>
+                <div className={styles.minutesBarCol}>
+                  <span className={styles.minutesValue}>{empty ? '' : c}</span>
+                  <span className={`${styles.minutesBar} ${styles.minutesBarConceded}`} style={{ height: pct(c) }} />
+                </div>
               </div>
               <span className={styles.minutesLabel}>{bucket}</span>
               <span className={styles.minutesNet} data-sign={net > 0 ? 'pos' : net < 0 ? 'neg' : 'zero'}>

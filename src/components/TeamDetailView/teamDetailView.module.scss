@@ -960,9 +960,8 @@ $recent-comp-w: 160px;
   cursor: pointer;
 }
 
-/* ═══ Gol Dakikaları (ayna grafik, yalnız CSS) ═══ */
-// Atılan goller eksenin üstünde, yenenler altında (aynı ölçek). Alan sabit yükseklikte: üst 96 + alt 96 + etiket 20 +
-// net 16. Üstte özet pill'leri (sabit 24 px satır → yüklenirken de aynı yükseklik).
+/* ═══ Gol Dakikaları (kümelenmiş sütun, yalnız CSS) ═══ */
+// Dilim başına yan yana atılan / yenilen, üst köşeleri yuvarlak. Alan sabit yükseklikte: çubuk 180 + etiket 20 + net 16. Üstte özet pill'leri (sabit 24 px satır → yüklenirken de aynı yükseklik).
 
 .minutesChips {
   display: flex;
@@ -1029,6 +1028,7 @@ $recent-comp-w: 160px;
   position: absolute;
   top: 0;
   bottom: 36px;
+  z-index: 1;
   left: calc(#{$spacing-2} / -2);
   border-left: 1px dashed $color-border;
 }
@@ -1043,23 +1043,36 @@ $recent-comp-w: 160px;
   white-space: nowrap;
 }
 
-.minutesUp,
-.minutesDown {
+.minutesBars {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 4px;
+  height: 180px;
+  padding-top: 16px;
+  box-sizing: border-box;
+  border-bottom: 1px solid $color-border;
+  // Hafif yatay kılavuz çizgileri (çeyrekler).
+  background: repeating-linear-gradient(
+    to top,
+    transparent 0,
+    transparent calc(25% - 1px),
+    color-mix(in srgb, var(--text-secondary) 12%, transparent) calc(25% - 1px),
+    color-mix(in srgb, var(--text-secondary) 12%, transparent) 25%
+  );
+  background-clip: content-box;
+}
+
+.minutesBarCol {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  height: 96px;
-}
-
-.minutesUp {
   justify-content: flex-end;
+  align-items: center;
+  width: 36%;
+  max-width: 32px;
+  height: 100%;
   padding-top: 14px;
-  border-bottom: 1px solid $color-border;
-}
-
-.minutesDown {
-  justify-content: flex-start;
-  padding-bottom: 14px;
+  box-sizing: border-box;
 }
 
 .minutesValue {
@@ -1073,22 +1086,14 @@ $recent-comp-w: 160px;
 
 .minutesBar {
   display: block;
-  width: 44%;
-  max-width: 36px;
-  min-height: 2px;
+  width: 100%;
+  min-height: 3px;
+  border-radius: 6px 6px 0 0;
   transition: height 0.3s ease;
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
   }
-}
-
-.minutesUp .minutesBar {
-  border-radius: 3px 3px 0 0;
-}
-
-.minutesDown .minutesBar {
-  border-radius: 0 0 3px 3px;
 }
 
 .minutesBarScored {
