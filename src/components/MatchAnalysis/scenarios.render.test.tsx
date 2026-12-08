@@ -59,7 +59,7 @@ describe('AI analizi — olasılık senaryoları ve istatistik etiketleri', () =
   it('karttaki metrikle aynı olaydaki senaryo: yüzde bir kez, gerekçe metriğin altında açılır', () => {
     const html = render(analysis({ scenarios: [scenario] }));
     const t = text(html);
-    expect(t).toMatch(/3\+ gol %55 ✓ Doğru Gerekçe İki takım da son 5 maçta/);
+    expect(t).toMatch(/2\.5\+ gol %55 ✓ Doğru Gerekçe İki takım da son 5 maçta/);
     expect(t.match(/%55/g)).toHaveLength(1);
     expect(t).not.toContain('Diğer senaryolar');
     expect(html).toMatch(/<details[^>]*><summary[^>]*>Gerekçe<\/summary>/);
@@ -87,7 +87,7 @@ describe('AI analizi — olasılık senaryoları ve istatistik etiketleri', () =
 
   it('çipler, sonuç kartları, isabet satırları ve uyarı istatistik dilinde; bahis terimi yok', () => {
     const t = text(render(analysis({ scenarios: [scenario] })));
-    for (const label of ['Beraberlik', '2+ gol', 'İki takım da gol atar', 'İlk yarıda gol', 'Trabzonspor gol bulur', 'Maç sonucu', 'Doğru', 'Yanlış', 'Bilgi amaçlı istatistiksel tahmindir; kesin sonuç vaat etmez. 18+']) {
+    for (const label of ['Beraberlik', '1.5+ gol', 'İki takım da gol atar', 'İlk yarıda gol', 'Trabzonspor gol bulur', 'Maç sonucu', 'Doğru', 'Yanlış', 'Bilgi amaçlı istatistiksel tahmindir; kesin sonuç vaat etmez. 18+']) {
       expect(t).toContain(label);
     }
     expect(t).not.toMatch(/MS [12X]|1X2|Üst [0-9]|[0-9] Üst|KG Var|Tuttu|Tutmadı|Ev Gol Atar/);

@@ -74,7 +74,7 @@
   "methodLink": "Nasıl ölçüyoruz?",
   "topPicksBaseSub": "Temel oran %{{base}} · fark {{diff}} puan",
   "baseTitle": "Temel orana karşı",
-  "baseIntro": "Kartın öne çıkardığı tahminler çoğunlukla zaten sık görülen olaylar (2+ gol, ev sahibi gol bulur). Aynı tahmin türleri her maçta söylenseydi isabet %{{base}} olurdu; model %{{rate}} tuttu — fark {{diff}} puan.",
+  "baseIntro": "Kartın öne çıkardığı tahminler çoğunlukla zaten sık görülen olaylar (1.5+ gol, ev sahibi gol bulur). Aynı tahmin türleri her maçta söylenseydi isabet %{{base}} olurdu; model %{{rate}} tuttu — fark {{diff}} puan.",
   "baseColPick": "Tahmin",
   "baseColHit": "İsabet",
   "baseColBase": "Temel oran",

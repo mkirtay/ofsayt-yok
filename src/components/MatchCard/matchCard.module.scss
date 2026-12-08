@@ -562,6 +562,31 @@ $match-card-header-blue: var(--text-secondary); // tema-uyumlu (eskiden sabit la
   color: $color-text-secondary;
 }
 
+// Karşılaşma geçmişi yok: saha sahnesi (FirstMeetingScene) + not. Sahne gelene kadar aynı boyutta düz yeşil.
+.h2hEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $spacing-3;
+  border-top: 1px solid $color-border;
+  padding: $spacing-4;
+}
+
+.h2hEmptyPitch {
+  width: min(360px, 100%);
+  height: 96px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--color-action-strong) 0%, var(--color-action) 60%, var(--color-action-strong) 100%);
+}
+
+.h2hEmptyText {
+  margin: 0;
+  text-align: center;
+  font-size: var(--fs-meta);
+  color: $color-text-secondary;
+}
+
 .h2hShowAll {
   position: absolute;
   left: 50%;

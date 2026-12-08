@@ -1,9 +1,9 @@
 /**
  * Açılmış AI analizinin okuma görünümü (2026-12-07 yeniden tasarım).
  *
- * Sıra: tek cümle özet → 1–X–2 çubuğu → en çok 2 belirleyici faktör → gol olasılıkları (grup; senaryo gerekçesi ilgili
- * metriğin altında) → takım karşılaştırması (gerçek veri özeti, ayrıntılar açılır) → taktik → AI koridor öngörüsü →
- * riskler → analist yorumu. Her yüzde bir kez görünür: karttaki metrikle aynı olayı anlatan senaryo (API `market`)
+ * Sıra (2026-12-08): başlık + en olası skor → tek cümle özet → 1–X–2 çubuğu → en çok 2 belirleyici faktör → takım
+ * karşılaştırması (gerçek veri özeti, renkli G/B/M; takım detayları açık) → riskler → gol olasılıkları (grup; senaryo
+ * gerekçesi ilgili metriğin altında) → taktik → AI koridor öngörüsü → analist yorumu. Her yüzde bir kez görünür: karttaki metrikle aynı olayı anlatan senaryo (API `market`)
  * yüzdesini tekrar etmez. Model serbest "güven" puanı (`confidenceScore`, tanımsız) gösterilmez.
  */
 import type { ReactNode } from 'react';
@@ -72,6 +72,48 @@ function pct(v: unknown): number | null {
   return Number.isFinite(n) && n >= 0 && n <= 100 ? n : null;
 }
 
+/** Karşılaştırma satırı ikonları (14 px, satır içi SVG; renk SCSS'te satır türüne göre). */
+const ROW_ICON: Record<'form' | 'goals' | 'conceded' | 'absences', ReactNode> = {
+  form: <polyline points="3 17 9 11 13 15 21 7" />,
+  goals: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7.5l4 2.9-1.5 4.7h-5L8 10.4z" />
+    </>
+  ),
+  conceded: (
+    <>
+      <path d="M3 20V6h18v14" />
+      <path d="M7 6v14M12 6v14M17 6v14M3 11h18M3 16h18" strokeWidth="1" />
+    </>
+  ),
+  absences: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="4" />
+      <path d="M12 8v8M8 12h8" />
+    </>
+  ),
+};
+
+function RowIcon({ row }: { row: keyof typeof ROW_ICON }) {
+  return (
+    <svg
+      className={`${styles.rowIcon} ${styles[`rowIcon_${row}`] ?? ''}`}
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {ROW_ICON[row]}
+    </svg>
+  );
+}
+
 function fmtAvg(total: number, matches: number, locale: string): string {
   return (total / matches).toLocaleString(locale === 'en' ? 'en-GB' : 'tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
@@ -123,7 +165,24 @@ export default function AnalysisReport({ analysis, predictionRecord, isPostMatch
       case 'form':
         return (
           <>
-            <span className={styles.cellMain}>{t('analysis.report.formValue', { w: f.wins, d: f.draws, l: f.losses })}</span>
+            <span
+              className={styles.formBadges}
+              role="img"
+              aria-label={t('analysis.report.formAria', { w: f.wins, d: f.draws, l: f.losses })}
+            >
+              {(
+                [
+                  ['w', f.wins, styles.formWin],
+                  ['d', f.draws, styles.formDraw],
+                  ['l', f.losses, styles.formLoss],
+                ] as const
+              ).map(([k, n, cls]) => (
+                <span key={k} className={`${styles.formItem} ${n === 0 ? styles.formItemZero : ''}`.trim()} aria-hidden="true">
+                  <span className={`${styles.formBadge} ${cls}`}>{t(`analysis.report.formLetter.${k}`)}</span>
+                  <span className={styles.formCount}>{n}</span>
+                </span>
+              ))}
+            </span>
             <span className={styles.cellMeta}>{t('analysis.report.inMatches', { count: f.matches })}</span>
           </>
         );
@@ -171,11 +230,21 @@ export default function AnalysisReport({ analysis, predictionRecord, isPostMatch
   return (
     <div className={styles.report}>
       <header className={styles.head}>
-        <h3 className={styles.title}>
-          <span className={styles.aiMark}>AI</span>
-          {t('analysis.titleShort')}
-        </h3>
-        {isPostMatch && <span className={styles.stamp}>{t('analysis.preGeneratedTag')}</span>}
+        <div className={styles.headMain}>
+          <h3 className={styles.title}>
+            <span className={styles.aiMark}>AI</span>
+            {t('analysis.titleShort')}
+          </h3>
+          {isPostMatch && <span className={styles.stamp}>{t('analysis.preGeneratedTag')}</span>}
+        </div>
+        {hasText(analysis.scorePrediction?.mostLikely) && (
+          <div className={styles.likely}>
+            <span className={styles.likelyLabel}>{t('analysis.report.likelyScore')}</span>
+            <strong className={styles.likelyScore} data-testid="likely-score">
+              {analysis.scorePrediction.mostLikely}
+            </strong>
+          </div>
+        )}
       </header>
 
       {/* ── 1. Özet + 1–X–2 ── */}
@@ -204,23 +273,18 @@ export default function AnalysisReport({ analysis, predictionRecord, isPostMatch
           </div>
         )}
 
-        <div className={styles.heroMeta}>
-          {hasText(analysis.scorePrediction?.mostLikely) && (
-            <span>
-              {t('analysis.report.likelyScore')} <strong className={styles.num}>{analysis.scorePrediction.mostLikely}</strong>
-            </span>
-          )}
-          {isEvaluated && hasText(predictionRecord?.actualScore) && (
-            <span>
-              {t('analysis.report.finalScore')} <strong className={styles.num}>{predictionRecord!.actualScore}</strong>
-            </span>
-          )}
-          {isEvaluated && (
+        {isEvaluated && (
+          <div className={styles.heroMeta}>
+            {hasText(predictionRecord?.actualScore) && (
+              <span>
+                {t('analysis.report.finalScore')} <strong className={styles.num}>{predictionRecord!.actualScore}</strong>
+              </span>
+            )}
             <span className={styles.heroHit}>
               {t('analysis.market.result1x2')} <HitBadge hit={predictionRecord?.result1x2Hit} />
             </span>
-          )}
-        </div>
+          </div>
+        )}
 
         {resultScenarios.map((s, i) => (
           <Reason key={i} label={t('analysis.report.scenarioReason', { metric: s.metric })}>
@@ -240,7 +304,95 @@ export default function AnalysisReport({ analysis, predictionRecord, isPostMatch
         )}
       </section>
 
-      {/* ── 2. Gol olasılıkları ── */}
+      {/* ── 2. Takım karşılaştırması ── */}
+      <section className={styles.section}>
+        <h4 className={styles.sectionTitle}>{t('analysis.report.teams')}</h4>
+        {(facts || formFallback) && (
+          <div className={styles.compare}>
+            <div className={styles.compareHead}>
+              <span className={styles.compareTeam}>{home}</span>
+              <span className={styles.compareTeam}>{away}</span>
+            </div>
+            {facts
+              ? (['form', 'goals', 'conceded', 'absences'] as const).map((row) => (
+                  <div key={row} className={styles.compareRow}>
+                    <span className={styles.compareLabel}>
+                      <RowIcon row={row} />
+                      {t(`analysis.report.row.${row}`)}
+                    </span>
+                    <span className={styles.compareCell}>{factCell(facts.home, row)}</span>
+                    <span className={styles.compareCell}>{factCell(facts.away, row)}</span>
+                  </div>
+                ))
+              : (
+                  <div className={styles.compareRow}>
+                    <span className={styles.compareLabel}>{t('analysis.report.row.form')}</span>
+                    <span className={styles.compareCell}>{hasText(teamAnalyses.home.formSummary) ? teamAnalyses.home.formSummary : '—'}</span>
+                    <span className={styles.compareCell}>{hasText(teamAnalyses.away.formSummary) ? teamAnalyses.away.formSummary : '—'}</span>
+                  </div>
+                )}
+            <p className={styles.coverage}>{t(facts ? 'analysis.report.coverageFacts' : 'analysis.report.coverageAi')}</p>
+          </div>
+        )}
+        <div className={styles.teamDetails}>
+          <h5 className={styles.kicker}>{t('analysis.report.teamDetails')}</h5>
+          <div className={styles.teamDetailGrid}>
+            {(['home', 'away'] as const).map((side) => {
+              const team = teamAnalyses[side];
+              const keyFactors = (team.keyFactors ?? []).filter(hasText);
+              return (
+                <div key={side} className={styles.teamDetail}>
+                  <h5 className={styles.groupTitle}>{side === 'home' ? home : away}</h5>
+                  {hasText(team.narrative) && <p className={styles.body}>{team.narrative}</p>}
+                  {keyFactors.length > 0 && (
+                    <ul className={styles.bullets}>
+                      {keyFactors.map((f, i) => (
+                        <li key={i}>{f}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {(hasText(team.firstHalfNote) || hasText(team.secondHalfNote)) && (
+                    <dl className={styles.halfNotes}>
+                      {hasText(team.firstHalfNote) && (
+                        <>
+                          <dt>{t('analysis.report.firstHalf')}</dt>
+                          <dd>{team.firstHalfNote}</dd>
+                        </>
+                      )}
+                      {hasText(team.secondHalfNote) && (
+                        <>
+                          <dt>{t('analysis.report.secondHalf')}</dt>
+                          <dd>{team.secondHalfNote}</dd>
+                        </>
+                      )}
+                    </dl>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ── 3. Riskler (takımların hemen altında) ── */}
+      {(hasText(analysis.riskReasoning) || riskFactors.length > 0) && (
+        <section className={styles.section}>
+          <div className={styles.sectionHeadRow}>
+            <h4 className={styles.sectionTitle}>{t('analysis.report.risks')}</h4>
+            <span className={`${styles.riskLevel} ${styles[`risk_${analysis.riskLevel}`] ?? ''}`}>{t(`analysis.risk.${analysis.riskLevel}`)}</span>
+          </div>
+          {hasText(analysis.riskReasoning) && <p className={styles.body}>{analysis.riskReasoning}</p>}
+          {riskFactors.length > 0 && (
+            <ul className={styles.bullets}>
+              {riskFactors.map((f, i) => (
+                <li key={i}>{f}</li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {/* ── 4. Gol olasılıkları ── */}
       <section className={styles.section}>
         <h4 className={styles.sectionTitle}>{t('analysis.report.goals')}</h4>
         {hasText(ge.reasoning) && <p className={styles.sectionLede}>{ge.reasoning}</p>}
@@ -302,74 +454,7 @@ export default function AnalysisReport({ analysis, predictionRecord, isPostMatch
         )}
       </section>
 
-      {/* ── 3. Takım karşılaştırması ── */}
-      <section className={styles.section}>
-        <h4 className={styles.sectionTitle}>{t('analysis.report.teams')}</h4>
-        {(facts || formFallback) && (
-          <div className={styles.compare}>
-            <div className={styles.compareHead}>
-              <span className={styles.compareTeam}>{home}</span>
-              <span className={styles.compareTeam}>{away}</span>
-            </div>
-            {facts
-              ? (['form', 'goals', 'conceded', 'absences'] as const).map((row) => (
-                  <div key={row} className={styles.compareRow}>
-                    <span className={styles.compareLabel}>{t(`analysis.report.row.${row}`)}</span>
-                    <span className={styles.compareCell}>{factCell(facts.home, row)}</span>
-                    <span className={styles.compareCell}>{factCell(facts.away, row)}</span>
-                  </div>
-                ))
-              : (
-                  <div className={styles.compareRow}>
-                    <span className={styles.compareLabel}>{t('analysis.report.row.form')}</span>
-                    <span className={styles.compareCell}>{hasText(teamAnalyses.home.formSummary) ? teamAnalyses.home.formSummary : '—'}</span>
-                    <span className={styles.compareCell}>{hasText(teamAnalyses.away.formSummary) ? teamAnalyses.away.formSummary : '—'}</span>
-                  </div>
-                )}
-            <p className={styles.coverage}>{t(facts ? 'analysis.report.coverageFacts' : 'analysis.report.coverageAi')}</p>
-          </div>
-        )}
-        <details className={styles.disclosure}>
-          <summary className={styles.disclosureToggle}>{t('analysis.report.teamDetails')}</summary>
-          <div className={styles.disclosureBody}>
-            {(['home', 'away'] as const).map((side) => {
-              const team = teamAnalyses[side];
-              const keyFactors = (team.keyFactors ?? []).filter(hasText);
-              return (
-                <div key={side} className={styles.teamDetail}>
-                  <h5 className={styles.groupTitle}>{side === 'home' ? home : away}</h5>
-                  {hasText(team.narrative) && <p className={styles.body}>{team.narrative}</p>}
-                  {keyFactors.length > 0 && (
-                    <ul className={styles.bullets}>
-                      {keyFactors.map((f, i) => (
-                        <li key={i}>{f}</li>
-                      ))}
-                    </ul>
-                  )}
-                  {(hasText(team.firstHalfNote) || hasText(team.secondHalfNote)) && (
-                    <dl className={styles.halfNotes}>
-                      {hasText(team.firstHalfNote) && (
-                        <>
-                          <dt>{t('analysis.report.firstHalf')}</dt>
-                          <dd>{team.firstHalfNote}</dd>
-                        </>
-                      )}
-                      {hasText(team.secondHalfNote) && (
-                        <>
-                          <dt>{t('analysis.report.secondHalf')}</dt>
-                          <dd>{team.secondHalfNote}</dd>
-                        </>
-                      )}
-                    </dl>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </details>
-      </section>
-
-      {/* ── 4. Taktik ── */}
+      {/* ── 5. Taktik ── */}
       {hasTactics && tac && (
         <section className={styles.section}>
           <h4 className={styles.sectionTitle}>{t('analysis.tacticalAnalysis')}</h4>
@@ -446,7 +531,7 @@ export default function AnalysisReport({ analysis, predictionRecord, isPostMatch
         </section>
       )}
 
-      {/* ── 5. AI koridor öngörüsü (eski "Isı Haritası & Saha Hakimiyeti") ── */}
+      {/* ── 6. AI koridor öngörüsü (eski "Isı Haritası & Saha Hakimiyeti") ── */}
       {hasCorridors && (
         <section className={styles.section}>
           <div className={styles.sectionHeadRow}>
@@ -459,24 +544,6 @@ export default function AnalysisReport({ analysis, predictionRecord, isPostMatch
             {awayLanes.length > 0 && awayZones && <li>{awayZones}</li>}
           </ul>
           <p className={styles.coverage}>{t('analysis.report.corridorsNote')}</p>
-        </section>
-      )}
-
-      {/* ── 6. Riskler ── */}
-      {(hasText(analysis.riskReasoning) || riskFactors.length > 0) && (
-        <section className={styles.section}>
-          <div className={styles.sectionHeadRow}>
-            <h4 className={styles.sectionTitle}>{t('analysis.report.risks')}</h4>
-            <span className={`${styles.riskLevel} ${styles[`risk_${analysis.riskLevel}`] ?? ''}`}>{t(`analysis.risk.${analysis.riskLevel}`)}</span>
-          </div>
-          {hasText(analysis.riskReasoning) && <p className={styles.body}>{analysis.riskReasoning}</p>}
-          {riskFactors.length > 0 && (
-            <ul className={styles.bullets}>
-              {riskFactors.map((f, i) => (
-                <li key={i}>{f}</li>
-              ))}
-            </ul>
-          )}
         </section>
       )}
 

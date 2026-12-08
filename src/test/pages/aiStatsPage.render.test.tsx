@@ -73,7 +73,7 @@ describe('/ai-istatistikleri — dil kuralları', () => {
   it('TR: skor öngörüsü ve maç sonucu isabeti yok; en güçlü 3 tahmin; bahis terimi yok', () => {
     const t = render(trAi);
     for (const gone of ['Skor', 'Tam Skor', 'Gerçek Skor', 'Maç Sonucu İsabeti', 'En Olası Sonuç', 'Tahmin Sonucu']) expect(t).not.toContain(gone);
-    for (const label of ['AI Analiz İsabet İstatistikleri', 'Maç Sonucu', 'Ev sahibi kazandı', 'Deplasman kazanır %45', 'Analiz Geçmişi', 'En Güçlü 3 Tahmin İsabeti', '83.3%', '5 / 6 tahmin doğru · 2 analiz', '2/3 doğru', '3/3 doğru', '2+ gol %80', 'Ev sahibi gol bulur %88']) {
+    for (const label of ['AI Analiz İsabet İstatistikleri', 'Maç Sonucu', 'Ev sahibi kazandı', 'Deplasman kazanır %45', 'Analiz Geçmişi', 'En Güçlü 3 Tahmin İsabeti', '83.3%', '5 / 6 tahmin doğru · 2 analiz', '2/3 doğru', '3/3 doğru', '1.5+ gol %80', 'Ev sahibi gol bulur %88']) {
       expect(t).toContain(label);
     }
     expect(findGamblingTerms(t)).toEqual([]);
@@ -85,7 +85,7 @@ describe('/ai-istatistikleri — dil kuralları', () => {
     expect(t).toContain('Temel oran %72,4 · fark +10,9 puan');
     expect(t).toContain('Temel orana karşı');
     expect(t).toContain('Ev sahibi kazanır 5 kez %75,7 %48,6 +27,1');
-    expect(t).toContain('2+ gol 6 kez %81,1 %81,1 0,0');
+    expect(t).toContain('1.5+ gol 6 kez %81,1 %81,1 0,0');
     expect(t).toContain('Kartta gösterilen olasılıkların ortalaması %68,8, gerçekleşme %83,3');
     expect(t).toContain('Brier skoru 0,167 (temel oranla 0,176; düşük olan iyi) · temel orana göre beceri +%5,1');
     expect(t).toContain('%80–89 4 · az örnek %84,1 %91,5');

@@ -19,8 +19,39 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: var(--space-3);
   margin-bottom: var(--space-4);
+}
+
+.headMain {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  min-width: 0;
+}
+
+// En olası skor: başlık satırının sağında, kartın en büyük sayısı (kart ana bilgisi).
+.likely {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  flex: 0 0 auto;
+}
+
+.likelyLabel {
+  font-size: var(--fs-meta);
+  color: $color-text-secondary;
+}
+
+.likelyScore {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  color: $color-text;
 }
 
 .title {
@@ -390,8 +421,7 @@
   margin-top: var(--space-1);
 }
 
-.reasonToggle,
-.disclosureToggle {
+.reasonToggle {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
@@ -427,8 +457,7 @@
   }
 }
 
-details[open] > .reasonToggle::after,
-details[open] > .disclosureToggle::after {
+details[open] > .reasonToggle::after {
   transform: translateY(1px) rotate(-135deg);
 }
 
@@ -440,20 +469,13 @@ details[open] > .disclosureToggle::after {
   max-width: 68ch;
 }
 
-.disclosure {
-  margin-top: var(--space-3);
+.teamDetails {
+  margin-top: var(--space-6);
 }
 
-.disclosureToggle {
-  min-height: var(--touch-target);
-  font-weight: 600;
-  color: $color-text;
-}
-
-.disclosureBody {
+.teamDetailGrid {
   display: grid;
   gap: var(--space-4) var(--space-6);
-  padding-top: var(--space-2);
 
   @media (min-width: $bp-md) {
     grid-template-columns: 1fr 1fr;
@@ -516,9 +538,78 @@ details[open] > .disclosureToggle::after {
 
 .compareLabel {
   grid-column: 1 / -1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   font-size: var(--fs-caption);
   color: $color-text-secondary;
+  margin-bottom: var(--space-1);
+}
+
+.rowIcon {
+  flex: 0 0 auto;
+}
+
+.rowIcon_goals {
+  color: var(--color-win);
+}
+
+.rowIcon_conceded {
+  color: var(--color-loss-text);
+}
+
+.rowIcon_absences {
+  color: var(--color-draw);
+}
+
+// Form: Son 5 Maç kutularıyla aynı G/B/M rozeti (styles/_variables form-badge) + adet.
+.formBadges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
   margin-bottom: 2px;
+}
+
+.formItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+// Sıfır adet: renkli rozet yerine sönük gri (renk yalnız gerçekleşen sonuçta).
+.formItemZero {
+  .formBadge {
+    background: $color-muted;
+    color: $color-text-secondary;
+  }
+
+  .formCount {
+    color: $color-text-secondary;
+  }
+}
+
+.formBadge {
+  @include form-badge;
+}
+
+.formWin {
+  @include form-badge-win;
+}
+
+.formDraw {
+  @include form-badge-draw;
+}
+
+.formLoss {
+  @include form-badge-loss;
+}
+
+.formCount {
+  font-size: var(--fs-body);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: $color-text;
 }
 
 .compareCell {

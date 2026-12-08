@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentType } from 'react';
 import styles from './matchCard.module.scss';
 import { Match } from '@/models/liveScore';
 import Link from 'next/link';
@@ -162,9 +162,32 @@ export function h2hBoxMode(s: {
   return 'sections';
 }
 
-/** Gerçekten boş karşılaşma geçmişi. */
+// "İlk karşılaşma" sahnesi ayrı parçada; kutu (96 px, düz yeşil) baştan yer tutar, sahne gelince kayma olmaz.
+const loadFirstMeetingScene = () => import('@/components/PitchScenes/FirstMeetingScene');
+
+/** Gerçekten boş karşılaşma geçmişi: kısa saha animasyonu + not (boş kutu yerine). */
 export function H2hNone({ message }: { message: string }) {
-  return <p className={styles.h2hNone} data-testid="h2h-none">{message}</p>;
+  const [Scene, setScene] = useState<ComponentType | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    loadFirstMeetingScene().then(
+      (mod) => {
+        if (!cancelled) setScene(() => mod.default);
+      },
+      () => {},
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return (
+    <div className={styles.h2hEmpty} data-testid="h2h-none">
+      <div className={styles.h2hEmptyPitch}>{Scene ? <Scene /> : null}</div>
+      <p className={styles.h2hEmptyText} role="status">
+        {message}
+      </p>
+    </div>
+  );
 }
 
 function H2hSkeleton({ className }: { className?: string }) {

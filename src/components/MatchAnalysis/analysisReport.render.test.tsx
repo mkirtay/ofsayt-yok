@@ -37,7 +37,7 @@ describe('AI analiz okuma görünümü — referans maç 19746536 (Kasımpaşa�
   });
 
   it('gol olasılıkları grupları; her metrik yüzdesi bir kez', () => {
-    expect(t).toMatch(/Toplam gol 2\+ gol %81/);
+    expect(t).toMatch(/Toplam gol 1\.5\+ gol %81/);
     expect(t).toContain('İlk yarı');
     expect(t).toMatch(/Takım golleri Kasımpaşa gol bulur Öne çıkan %81 .*Göztepe gol bulur %70/);
     expect(t.match(/%58/g)).toHaveLength(1);
@@ -49,9 +49,17 @@ describe('AI analiz okuma görünümü — referans maç 19746536 (Kasımpaşa�
     expect(t).not.toMatch(/\b(88|82)\b/); // zoneGrid sayıları çizilmez
   });
 
-  it('diziliş "Muhtemel" etiketli; takım ayrıntıları ve taktik ayrıntısı klavyeyle açılır <details>', () => {
+  it('en olası skor başlık satırında, özetten önce', () => {
+    expect(t).toMatch(/^\s*AI Maç Analizi En olası skor 2-1 /);
+    expect(html).toContain('data-testid="likely-score"');
+  });
+
+  it('diziliş "Muhtemel" etiketli; takım detayları açık, gol olasılıklarından önce; riskler hemen altında', () => {
     expect(t).toMatch(/Muhtemel 4-2-3-1/);
-    expect(html).toMatch(/<details[^>]*><summary[^>]*>Takım detayları<\/summary>/);
+    expect(html).not.toMatch(/<summary[^>]*>Takım detayları/);
+    const order = ['Takım karşılaştırması', 'Takım detayları', 'Riskler', 'Gol olasılıkları'].map((s) => t.indexOf(s));
+    expect(order.every((i) => i >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(findGamblingTerms(t)).toEqual([]);
   });
 
@@ -98,8 +106,10 @@ describe('eski biçimler', () => {
         },
       },
     };
-    const t = text(render(a));
-    expect(t).toMatch(/Form 6G 1B 2M son 9 maç 6G 1B 2M son 9 maç/);
+    const h = render(a);
+    const t = text(h);
+    expect(t).toMatch(/Form G 6 B 1 M 2 son 9 maç G 6 B 1 M 2 son 9 maç/);
+    expect(h).toContain('aria-label="6 galibiyet, 1 beraberlik, 2 mağlubiyet"');
     expect(t).toMatch(/Attığı gol 2,22 \/ maç toplam 20 1,89 \/ maç toplam 17/);
     expect(t).toMatch(/Sakat \/ cezalı 1 oyuncu Ali Yavuz Kol Veri alınamadı/);
     expect(t).toContain('Kaynak: son maçlar (tüm turnuvalar)');

@@ -70,6 +70,10 @@ describe('analiz olasılıklarının kalibrasyonu', () => {
 
   it('senaryolar kartın pazar eğrisiyle: "2+ gol" over15 eğrisinden', () => {
     expect(scenarioMarket('2+ gol')).toBe('over15');
+    expect(scenarioMarket('1.5+ gol')).toBe('over15');
+    expect(scenarioMarket('2,5+ gol')).toBe('over25');
+    expect(scenarioMarket('3.5+ gol')).toBe('over35');
+    expect(scenarioMarket('İlk yarıda 1.5+ gol')).toBe('htOver15');
     expect(scenarioMarket('İki takım da gol atar')).toBe('btts');
     expect(scenarioMarket('İlk yarıda gol')).toBe('htOver05');
     expect(scenarioMarket('Ev sahibi kazanır')).toBe('home');

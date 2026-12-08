@@ -149,12 +149,13 @@ function mentions(m: string, team: string | null | undefined): boolean {
 export function scenarioMarket(metric: string, teams: ScenarioTeams = {}): TopPickKey | null {
   const m = lower(metric);
   if (/ilk yar[ıi].*(iki takım|her iki)/.test(m)) return 'bttsFirstHalf';
-  if (/ilk yar[ıi].*2\+/.test(m)) return 'htOver15';
+  if (/ilk yar[ıi].*(2\+|1[.,]5\+)/.test(m)) return 'htOver15';
   if (/ilk yar[ıi].*gol/.test(m)) return 'htOver05';
   if (/(iki takım da|her iki takım).*gol/.test(m)) return 'btts';
-  if (/^\s*4\+\s*gol/.test(m)) return 'over35';
-  if (/^\s*3\+\s*gol/.test(m)) return 'over25';
-  if (/^\s*2\+\s*gol/.test(m)) return 'over15';
+  // "2+ gol" (eski) ve arayüzdeki "1.5+ gol" yazımı aynı olay.
+  if (/^\s*(4|3[.,]5)\+\s*gol/.test(m)) return 'over35';
+  if (/^\s*(3|2[.,]5)\+\s*gol/.test(m)) return 'over25';
+  if (/^\s*(2|1[.,]5)\+\s*gol/.test(m)) return 'over15';
   if (/ev sahibi.*gol/.test(m)) return 'homeToScore';
   if (/deplasman.*gol/.test(m)) return 'awayToScore';
   if (/ev sahibi.*kazan/.test(m)) return 'home';
