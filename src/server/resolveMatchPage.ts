@@ -28,7 +28,7 @@ export type MatchPageResolution =
       /** Çekirdek veri hafif yedekten (birleşik istek geçici hata verdi): istatistik / kadro yok, sayfa CDN'de kısa. */
       partial?: true;
     }
-  | { kind: 'archived' }
+  | { kind: 'archived'; label?: string }
   | { kind: 'gone' }
   | { kind: 'missing' }
   | { kind: 'error' };
@@ -100,7 +100,8 @@ export async function resolveMatchPage(
       !urlSlug ||
       matchSlugMatches(urlSlug, { home_name: stored.homeTeamName ?? '', away_name: stored.awayTeamName ?? '' })
     ) {
-      return { kind: 'archived' };
+      const label = [stored.homeTeamName, stored.awayTeamName].filter(Boolean).join(' - ');
+      return { kind: 'archived', ...(label ? { label } : {}) };
     }
   }
 

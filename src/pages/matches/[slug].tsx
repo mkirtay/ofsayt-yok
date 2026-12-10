@@ -75,6 +75,7 @@ type MatchDetailProps = {
   gone?: boolean;
   /** Sağlayıcıda yok, DB'de saklı içerik var → doğrudan arşiv görünümü; istemci sağlayıcıya gitmez. */
   archived?: boolean;
+  archivedLabel?: string;
   /** AI analizi ücretsiz önizlemesi (kredi modeli v2; analiz yoksa alan yok) — SEO için HTML'de. */
   initialAnalysisPreview?: AnalysisPreview;
   /** Biten maç: maç öncesi AI analizinin herkese açık özeti (SSR HTML; "Maç bilgisi" bölümünde). */
@@ -212,7 +213,7 @@ export const getServerSideProps: GetServerSideProps<MatchDetailProps> = async (c
       }
       case 'archived':
         setCache('archived');
-        return { props: { initialMatch: null, archived: true } };
+        return { props: { initialMatch: null, archived: true, ...(page.label ? { archivedLabel: page.label } : {}) } };
       case 'gone':
         context.res.statusCode = 410;
         setCache('gone');
@@ -236,6 +237,7 @@ export default function MatchDetail({
   initialLineups,
   gone = false,
   archived = false,
+  archivedLabel,
   initialAnalysisPreview,
   postMatchAnalysis,
   standingsLine: initialStandingsLine,
@@ -335,6 +337,7 @@ export default function MatchDetail({
     events: initialEvents,
     omitReferee: Boolean(refereeLink),
     competitionName: compName,
+    fallbackLabel: archivedLabel || (routeMatchId ? `Maç #${routeMatchId}` : undefined),
     hasStandings: Boolean(standingsText),
   });
   const startDateIso = matchStartDateIso(match);

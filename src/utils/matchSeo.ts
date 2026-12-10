@@ -4,6 +4,7 @@
  * Amaç: "X - Y maçı ne zaman / saat kaçta / hangi kanalda / kaç kaç bitti" aramaları ve AI cevapları için sayfanın ilk
  * HTML'inde net, alıntılanabilir cümleler. Yalnız maç nesnesinde zaten olan alanlar kullanılır. Kumar dili yok.
  */
+import { TEAM_SHORT_NAMES } from '@/config/teamShortNames';
 import { isKnockoutMatch } from './matchStandingsLine';
 import type { Match } from '@/models/liveScore';
 import type { MatchEvent } from '@/models/domain';
@@ -21,7 +22,7 @@ const timeFmt = new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', 
 
 type SeoMatch = Pick<
   Match,
-  'status' | 'state_code' | 'date' | 'scheduled' | 'time_tbd' | 'home' | 'away' | 'scores' | 'score' | 'competition' | 'competition_name' | 'round' | 'stage' | 'tv_stations' | 'venue_info' | 'location' | 'referee' | 'coaches'
+  'home_name' | 'away_name' | 'status' | 'state_code' | 'date' | 'scheduled' | 'time_tbd' | 'home' | 'away' | 'scores' | 'score' | 'competition' | 'competition_name' | 'round' | 'stage' | 'tv_stations' | 'venue_info' | 'location' | 'referee' | 'coaches'
 >;
 
 export type MatchSeo = {
@@ -79,6 +80,7 @@ export function goalsSentence(events: SeoEvent[] | null | undefined, home: strin
 
 export type MatchSeoOptions = {
   hasStandings?: boolean;
+  fallbackLabel?: string;
   /** Biten maçta gol atanlar cümlesi için (SSR olayları). */
   events?: SeoEvent[] | null;
   /** Hakem adı sayfada ayrıca bağlantıyla yazılıyorsa özete eklenmez. */
@@ -120,13 +122,14 @@ export function fitTitle(candidates: { text: string; branded: boolean }[], brand
 const shortDateFmt = new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', year: 'numeric' });
 
 export function buildMatchSeo(m: SeoMatch | null | undefined, brand: (t: string) => string, opts: MatchSeoOptions = {}): MatchSeo {
-  const home = m?.home?.name?.trim() || '';
-  const away = m?.away?.name?.trim() || '';
+  const home = m?.home?.name?.trim() || m?.home_name?.trim() || '';
+  const away = m?.away?.name?.trim() || m?.away_name?.trim() || '';
   if (!m || !home || !away) {
+    const label = [home, away].filter(Boolean).join(' - ') || opts.fallbackLabel || 'Futbol maçı';
     return {
-      title: brand('Maç Detayı'),
+      title: brand(label),
       description: 'Maç detayı, canlı skor, istatistikler ve kadro bilgileri.',
-      h1: 'Maç Detayı',
+      h1: label,
       summary: [],
     };
   }
@@ -194,7 +197,19 @@ export function buildMatchSeo(m: SeoMatch | null | undefined, brand: (t: string)
   } else {
     const channels = m.tv_stations?.length ? m.tv_stations.slice(0, 3).join(', ') : null;
     // Arama kalıbı "ne zaman, saat kaçta, hangi kanalda": kanal bilgisi varsa başlıkta ve ilk cümlede cevaplanır.
-    title = brand(`${pair} Maçı Ne Zaman, Saat Kaçta${channels ? ', Hangi Kanalda' : ''}?`);
+    const question = 'Maçı Ne Zaman, Saat Kaçta?';
+    const shortHome = TEAM_SHORT_NAMES[m.home?.id] || home;
+    const shortAway = TEAM_SHORT_NAMES[m.away?.id] || away;
+    const nameLimit = Math.floor((MATCH_TITLE_MAX - question.length - 4) / 2);
+    const compact = (name: string) => name.length > nameLimit ? name.slice(0, nameLimit - 1).trimEnd() + '…' : name;
+    title = fitTitle([
+      ...(channels ? [{ text: `${pair} Maçı Ne Zaman, Saat Kaçta, Hangi Kanalda?`, branded: true },
+        { text: `${pair} Maçı Ne Zaman, Saat Kaçta, Hangi Kanalda?`, branded: false }] : []),
+      { text: `${pair} ${question}`, branded: true },
+      { text: `${pair} ${question}`, branded: false },
+      { text: `${shortHome} - ${shortAway} ${question}`, branded: false },
+      { text: `${compact(shortHome)} - ${compact(shortAway)} ${question}`, branded: false },
+    ], brand);
     // Açıklama kademeli (155'e sığan ilki): puan durumu vaadi kısa kuyrukta da kalsın; kanal bilgisi (başlıkta "Hangi
     // Kanalda" vaadi) puan durumundan önce gelir.
     const head = (ch: string | null) => `${pair}${comp ? ` (${comp})` : ''} maçı${when ? ` ${when}` : ''}${ch ? ` ${ch} ekranlarında` : ''} oynanacak.`;

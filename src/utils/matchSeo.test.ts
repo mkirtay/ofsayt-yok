@@ -39,7 +39,7 @@ describe('buildMatchSeo', () => {
 
   it('oynanmamış maç: ne zaman / saat kaçta başlığı, TSİ saat, yayıncı', () => {
     const s = buildMatchSeo({ ...base, status: 'NOT STARTED', tv_stations: ['beIN Sports 1'], venue_info: { name: 'RAMS Park', city: 'İstanbul' } }, brand);
-    expect(s.title).toBe('Galatasaray - Fenerbahçe Maçı Ne Zaman, Saat Kaçta, Hangi Kanalda? | Scor3');
+    expect(s.title).toBe('Galatasaray - Fenerbahçe Maçı Ne Zaman, Saat Kaçta? | Scor3');
     expect(buildMatchSeo({ ...base, status: 'NOT STARTED' }, brand).title).toBe('Galatasaray - Fenerbahçe Maçı Ne Zaman, Saat Kaçta? | Scor3');
     expect(s.h1).toBe('Galatasaray - Fenerbahçe · Süper Lig');
     const text = s.summary.join(' ');
@@ -100,8 +100,16 @@ describe('buildMatchSeo', () => {
 
   it('takım adı yoksa genel metin, özet yok', () => {
     const s = buildMatchSeo(null, brand);
-    expect(s.title).toBe('Maç Detayı | Scor3');
+    expect(s.title).toBe('Futbol maçı | Scor3');
     expect(s.summary).toEqual([]);
+  });
+
+  it('uzun adlarda soru korunur ve 60 karakter aşılmaz', () => {
+    const m = { ...base, status: 'NOT STARTED', home: { id: 1, name: 'A'.repeat(50) }, away: { id: 2, name: 'B'.repeat(50) } };
+    const seo = buildMatchSeo(m, brand);
+    expect(seo.title.length).toBeLessThanOrEqual(60);
+    expect(seo.title).toContain('Ne Zaman, Saat Kaçta?');
+    expect(buildMatchSeo(null, brand, { fallbackLabel: 'Mexico - South Africa' }).title).toBe('Mexico - South Africa | Scor3');
   });
 
   it('normalizeScore', () => {

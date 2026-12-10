@@ -98,7 +98,7 @@ export default function TeamDetail({ teamName, ogImagePath, facts, initialOvervi
   );
 
   const seoLeague = facts?.league ? { id: facts.league.id, name: facts.league.name } : null;
-  const title = teamName ? teamPageTitle(teamName, seoLeague, brandTitle) : brandTitle('Takım Detayı');
+  const title = teamName ? teamPageTitle(teamName, seoLeague, brandTitle) : brandTitle(teamId ? `Takım #${teamId}` : 'Futbol takımı');
   const description = teamName
     ? teamPageDescription(teamName, seoLeague, facts?.coach, facts?.standing)
     : 'Takımın son maçları, kadro bilgileri ve lig istatistikleri.';

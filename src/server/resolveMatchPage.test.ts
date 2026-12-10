@@ -84,8 +84,8 @@ describe('resolveMatchPage — belirsiz bölge (eski id aralığı)', () => {
 
   it('DB içeriği olan eski id (slug takımlarla uyuşuyor) → arşiv, Sportmonks\'a gitmez', async () => {
     h.stored.set('1825339', { homeTeamName: 'Mexico', awayTeamName: 'South Africa' });
-    expect(await resolveMatchPage('1825339', 'mexico-south-africa')).toEqual({ kind: 'archived' });
-    expect(await resolveMatchPage('1825339', '')).toEqual({ kind: 'archived' });
+    expect(await resolveMatchPage('1825339', 'mexico-south-africa')).toEqual({ kind: 'archived', label: 'Mexico - South Africa' });
+    expect(await resolveMatchPage('1825339', '')).toEqual({ kind: 'archived', label: 'Mexico - South Africa' });
     expect(h.lookup).not.toHaveBeenCalled();
   });
 
@@ -99,7 +99,7 @@ describe('resolveMatchPage — belirsiz bölge (eski id aralığı)', () => {
     h.stored.set(GS_REAL_2013, { homeTeamName: 'Kasimpasa', awayTeamName: 'Rizespor' });
     h.lookup.mockResolvedValue({ kind: 'found', match: gsReal, events: [] });
     expect(await resolveMatchPage(GS_REAL_2013, 'real-madrid-galatasaray')).toEqual({ kind: 'match', match: gsReal, events: [] });
-    expect(await resolveMatchPage(GS_REAL_2013, 'kasimpasa-rizespor')).toEqual({ kind: 'archived' });
+    expect(await resolveMatchPage(GS_REAL_2013, 'kasimpasa-rizespor')).toEqual({ kind: 'archived', label: 'Kasimpasa - Rizespor' });
   });
 
   it('Sportmonks\'ta olmayan id → 410 ve 24 saatlik negatif cache (ikinci istek upstream\'e gitmez)', async () => {
