@@ -2,6 +2,7 @@ import type { GetStaticPaths, GetStaticProps } from 'next';
 import Head from 'next/head';
 import Image from 'next/image';
 import Link from 'next/link';
+import { breadcrumbJsonLd } from '@/utils/breadcrumbJsonLd';
 import JsonLd from '@/components/JsonLd';
 import Container from '@/components/Container';
 import NewsList from '@/components/NewsList';
@@ -80,6 +81,10 @@ export default function NewsDetail({ article, sidebarNews }: Props) {
           ...(article.sources?.length ? { isBasedOn: article.sources.map((src) => src.url) } : {}),
         }} />
       </Head>
+      <JsonLd schema={breadcrumbJsonLd([
+        { name: 'Haberler', url: `${siteBaseUrl()}/news` },
+        { name: article.title, url: pageUrl },
+      ])} />
       <Container>
         <div className="layout-split">
           <div className="layout-left">

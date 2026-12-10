@@ -1,4 +1,5 @@
 /** Detay sayfalarında canonical: tek, sorgusuz, siteBaseUrl() + yol, og:url ile aynı. */
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 const route = vi.hoisted(() => ({ query: {} as Record<string, string>, asPath: '/' }));
@@ -54,6 +55,16 @@ describe('detay sayfalarında canonical', () => {
       />,
       '/news/abc123?ref=home', { id: 'abc123', ref: 'home' });
     expectCanonical(tags, `${siteBaseUrl()}/news/abc123`);
+  });
+
+  it('haberin gezinme şeması ana sayfa, haberler ve kanonik haber adresini sıralar', () => {
+    const html = renderToStaticMarkup(<NewsDetail article={{ id: 'abc', title: 'Başlık', url: 'https://x.test', summary: '', content: '', source: 'x', publishedAt: '2026-10-12T10:00:00Z' }} sidebarNews={[]} />);
+    const scripts = Array.from(html.matchAll(/<script type="application\/ld\+json">(.+?)<\/script>/g), m => JSON.parse(m[1]!));
+    expect(scripts.find(s => s['@type'] === 'BreadcrumbList')?.itemListElement).toEqual([
+      { '@type': 'ListItem', position: 1, name: 'Scor3', item: siteBaseUrl() + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Haberler', item: siteBaseUrl() + '/news' },
+      { '@type': 'ListItem', position: 3, name: 'Başlık', item: siteBaseUrl() + '/news/abc' },
+    ]);
   });
 
   it('canonical kökü getscor3 (siteBaseUrl)', () => {

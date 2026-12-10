@@ -57,6 +57,9 @@ describe('futbol kuralları içeriği', () => {
 
   it('llms.txt kural sayfalarını listeler', () => {
     const txt = buildLlmsTxt('https://x.com');
+    expect(txt).toContain('https://x.com/news)');
+    expect(txt).toContain('https://x.com/ai-istatistikleri/rapor/2026-10)');
+    expect(txt).not.toContain('/compare/');
     for (const a of ALL) expect(txt).toContain(`https://x.com${ruleArticlePath(a)}`);
   });
 });
