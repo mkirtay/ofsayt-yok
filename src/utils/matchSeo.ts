@@ -4,6 +4,7 @@
  * Amaç: "X - Y maçı ne zaman / saat kaçta / hangi kanalda / kaç kaç bitti" aramaları ve AI cevapları için sayfanın ilk
  * HTML'inde net, alıntılanabilir cümleler. Yalnız maç nesnesinde zaten olan alanlar kullanılır. Kumar dili yok.
  */
+import { isKnockoutMatch } from './matchStandingsLine';
 import type { Match } from '@/models/liveScore';
 import type { MatchEvent } from '@/models/domain';
 import { matchKickoffMs, isMatchLive } from '@/utils/matchActivity';
@@ -77,6 +78,7 @@ export function goalsSentence(events: SeoEvent[] | null | undefined, home: strin
 }
 
 export type MatchSeoOptions = {
+  hasStandings?: boolean;
   /** Biten maçta gol atanlar cümlesi için (SSR olayları). */
   events?: SeoEvent[] | null;
   /** Hakem adı sayfada ayrıca bağlantıyla yazılıyorsa özete eklenmez. */
@@ -148,9 +150,13 @@ export function buildMatchSeo(m: SeoMatch | null | undefined, brand: (t: string)
   if (finished && score) {
     const [h, a] = score.split('-');
     const res = `${home} ${h}-${a} ${away}`;
+    const knockout = isKnockoutMatch(m);
+    const hasStandings = !knockout && opts.hasStandings;
+    const stage = knockout ? m.stage || (m.round ? `${m.round}. tur` : '') : '';
     title = fitTitle(
       [
-        { text: `${res}: İstatistik ve Puan Durumu`, branded: true },
+        ...(knockout ? [{ text: `${res} – ${stage || comp || 'Kupa'} Maç Sonucu`, branded: false }] : []),
+        ...(hasStandings ? [{ text: `${res} – Sonuç ve Puan Durumu`, branded: false }] : []),
         { text: `${res} Maç Sonucu ve İstatistik`, branded: false },
         { text: `${res} Maç Sonucu`, branded: false },
         { text: res, branded: false },
@@ -160,8 +166,9 @@ export function buildMatchSeo(m: SeoMatch | null | undefined, brand: (t: string)
     const k = matchKickoffMs(m as Match);
     const day = k != null ? shortDateFmt.format(new Date(k)) : null;
     const ctx = [comp, day].filter(Boolean).join(', ');
-    description = `${res}${ctx ? ` (${ctx})` : ''} maç sonucu: goller, maç istatistikleri, kadrolar ve ${comp ? `${comp} ` : ''}puan durumu.`;
-    summary.push(`${home}, ${compPart}${roundPart}maçında${when ? ` ${when}` : ''} ${away} ile karşılaştı; maç ${score} sona erdi.`);
+    description = `${res}${ctx ? ` (${ctx})` : ''} maç sonucu: goller, maç istatistikleri, kadrolar${hasStandings ? ' ve güncel puan durumu' : ''}.`;
+    if (knockout) description = `${res}${ctx ? ` (${ctx})` : ''}${stage ? `, ${stage}` : ''} maç sonucu. Goller ve maç istatistikleri.`;
+    summary.push(`${home}, ${compPart}${knockout ? (stage ? stage + ' ' : '') : roundPart}maçında${when ? ` ${when}` : ''} ${away} ile karşılaştı; maç ${score} sona erdi.`);
     const goals = goalsSentence(opts.events, home, away);
     if (goals) summary.push(goals);
   } else if (live) {

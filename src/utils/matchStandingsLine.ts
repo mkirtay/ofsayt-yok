@@ -56,12 +56,17 @@ export function standingsBadgeEligible(match: {
 }): boolean {
   const leagueId = Number(match.competition?.id);
   if (!(leagueId > 0) || leagueId >= 2e9 || Number(match.id) >= 2e9) return false; // milli maç (AF id uzayı)
-  if (NO_RANK_BADGE_LEAGUE_IDS.has(leagueId)) return false;
-  // Ulusal kupa: sub_type "domestic_cup" → is_cup; uluslararası kulüp kupaları (UEFA) aşamaya göre.
+  return !isKnockoutMatch(match);
+}
+
+export function isKnockoutMatch(match: {
+  competition?: { id?: number | string; is_cup?: boolean } | null;
+  stage?: string | null;
+}): boolean {
+  const leagueId = Number(match.competition?.id);
   const uefaClub = leagueId === 2 || leagueId === 5 || leagueId === 2286;
-  if (match.competition?.is_cup && !uefaClub) return false;
-  if (match.stage && KNOCKOUT_STAGE_RE.test(match.stage)) return false;
-  return true;
+  return NO_RANK_BADGE_LEAGUE_IDS.has(leagueId) || Boolean(match.competition?.is_cup && !uefaClub)
+    || KNOCKOUT_STAGE_RE.test(match.stage ?? '');
 }
 
 const BACK_VOWELS = 'aıou';

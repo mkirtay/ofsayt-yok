@@ -56,9 +56,9 @@ describe('buildMatchSeo', () => {
     const s = buildMatchSeo({ ...base, status: 'FINISHED', scores: { score: '2 - 1' } }, brand);
     // Kademeli: "…: İstatistik ve Puan Durumu | Scor3" 61 karakter → bir sonraki kademe.
     expect(s.title).toBe('Galatasaray 2-1 Fenerbahçe Maç Sonucu ve İstatistik');
-    expect(s.description).toBe('Galatasaray 2-1 Fenerbahçe (Süper Lig, 22 Kasım 2026) maç sonucu: goller, maç istatistikleri, kadrolar ve Süper Lig puan durumu.');
-    expect(buildMatchSeo({ ...base, home: { id: 1, name: 'Inter' }, away: { id: 2, name: 'Milan' }, status: 'FINISHED', scores: { score: '2-1' } } as never, brand).title).toBe(
-      'Inter 2-1 Milan: İstatistik ve Puan Durumu | Scor3',
+    expect(s.description).toBe('Galatasaray 2-1 Fenerbahçe (Süper Lig, 22 Kasım 2026) maç sonucu: goller, maç istatistikleri, kadrolar.');
+    expect(buildMatchSeo({ ...base, home: { id: 1, name: 'Inter' }, away: { id: 2, name: 'Milan' }, status: 'FINISHED', scores: { score: '2-1' } } as never, brand, { hasStandings: true }).title).toBe(
+      'Inter 2-1 Milan – Sonuç ve Puan Durumu',
     );
     expect(
       buildMatchSeo({ ...base, home: { id: 1, name: 'İstanbul Başakşehir FK' }, away: { id: 2, name: 'Gaziantep F.K.' }, status: 'FINISHED', scores: { score: '1-1' } } as never, brand)
@@ -66,6 +66,13 @@ describe('buildMatchSeo', () => {
     ).toBeLessThanOrEqual(60);
     expect(s.h1).toBe('Galatasaray 2-1 Fenerbahçe');
     expect(s.summary[0]).toContain('maç 2-1 sona erdi');
+  });
+
+  it('kupa maçında tur ve skor yer alır, tablo vaat edilmez', () => {
+    const seo = buildMatchSeo({ ...base, competition: { id: 606, name: 'Türkiye Kupası' }, stage: 'Yarı Final', status: 'FINISHED', score: '2-0' }, brand, { hasStandings: true });
+    expect(seo.title).toContain('Yarı Final');
+    expect(seo.description).toContain('2-0');
+    expect(seo.title + seo.description).not.toMatch(/puan durumu/i);
   });
 
   it('bitmiş maç: gol atanlar cümlesi (penaltı, kendi kalesine, iptal edilen gol yok); hakem bağlantıyla yazılıyorsa özette yok', () => {

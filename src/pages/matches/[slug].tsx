@@ -238,7 +238,7 @@ export default function MatchDetail({
   archived = false,
   initialAnalysisPreview,
   postMatchAnalysis,
-  standingsLine,
+  standingsLine: initialStandingsLine,
   gameSlot,
 }: MatchDetailProps) {
   const router = useRouter();
@@ -329,10 +329,13 @@ export default function MatchDetail({
   const compName = leagueNameById(compId, apiCompName, tl) || apiCompName;
   // SEO / GEO: durumuna göre başlık ("ne zaman, saat kaçta" / "canlı skor" / "maç sonucu"), açıklama, H1, maç bilgisi özeti.
   const refereeLink = match?.referee && match.referee_id ? refereeHref(match.referee_id, match.referee) : null;
+  const standingsLine = match && standingsBadgeEligible(match) ? initialStandingsLine : null;
+  const standingsText = standingsLine ? standingsSentence(standingsLine) : null;
   const seo = buildMatchSeo(match, brandTitle, {
     events: initialEvents,
     omitReferee: Boolean(refereeLink),
     competitionName: compName,
+    hasStandings: Boolean(standingsText),
   });
   const startDateIso = matchStartDateIso(match);
   const pageTitle = seo.title;
@@ -523,7 +526,7 @@ export default function MatchDetail({
                 initialH2h={initialH2h}
                 // Sıra rozeti yalnız maçın kendi turnuva tablosundan (kupa/eleme/milli maç: yok) — SSR önbelleği, ek istek yok.
                 rankBadges={
-                  standingsLine && initialMatch && standingsBadgeEligible(initialMatch)
+                  standingsLine && standingsText
                     ? { leagueHref: standingsLine.leagueHref, home: standingsLine.home, away: standingsLine.away }
                     : null
                 }
@@ -580,9 +583,9 @@ export default function MatchDetail({
                       </>
                     ) : null}
                   </p>
-                  {standingsLine && standingsSentence(standingsLine) ? (
+                  {standingsLine && standingsText ? (
                     <p className={styles.seoSummaryText}>
-                      {standingsSentence(standingsLine)}
+                      {standingsText}
                       {standingsLine.leagueHref ? (
                         <>
                           {' '}
