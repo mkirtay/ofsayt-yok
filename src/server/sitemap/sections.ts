@@ -10,6 +10,8 @@ import { siteBaseUrl } from '@/lib/siteUrl';
 import { listArchivedNewsForSitemap, newsPath } from '@/server/news/newsArchive';
 import { gameSitemapRoutes } from '@/config/gameFlag';
 import { hubHasWeeks, LEAGUE_HUBS } from '@/config/leagueHubs';
+import { UEFA_CLUB_IDS } from '@/config/leaguePriority';
+import { TURKEY_TIER_LEAGUE_IDS, TURKISH_CUP_LEAGUE_ID } from '@/config/turkeyTiers';
 import { RULE_ARTICLES, RULES_HUB, ruleArticlePath } from '@/content/futbolKurallari';
 import { buildMatchSlug } from '@/utils/matchUrl';
 import { teamHref } from '@/utils/teamUrl';
@@ -25,6 +27,18 @@ export type SitemapSection = (typeof SITEMAP_SECTIONS)[number];
  * yalnız tur (round) içindeki maçlar alınır = lig aşaması; eleme turlarının aşama düzeyindeki maçları girmez.
  */
 export const SEASON_SITEMAP_LEAGUE_IDS = [600, 603, 2, 5, 2286] as const;
+
+/**
+ * ±7 gün maç listesine yalnız bu turnuvaların maçları girer: Türk ligleri + kupa, lig sayfası olan ligler, UEFA kulüp
+ * turnuvaları. GSC 2026-12-10: "keşfedildi, dizine eklenmedi" örneğindeki 485 maçın ~311'i yabancı alt/uzak lig maçıydı
+ * (hiç taranmamış; tarama sırasını değerli sayfalardan alıyor). Diğer maç sayfaları yayında, yalnız haritada yok.
+ */
+export const DATE_SITEMAP_LEAGUE_IDS: ReadonlySet<number> = new Set([
+  ...TURKEY_TIER_LEAGUE_IDS,
+  TURKISH_CUP_LEAGUE_ID,
+  ...LEAGUE_HUBS.map((h) => h.leagueId),
+  ...UEFA_CLUB_IDS,
+]);
 
 const day = (t: number) => new Date(t).toISOString().slice(0, 10);
 
@@ -128,7 +142,7 @@ function matchUrl(base: string, m: MatchLike, indexNowDate: string): SitemapUrl 
   return { loc: `${base}${slug ? `/matches/${m.id}-${slug}` : `/matches/${m.id}`}`, indexNowDate, changefreq: 'daily', priority: '0.6' };
 }
 
-/** ±3 gün maç listesi + milli maçlar + Süper Lig / 1. Lig sezonunun bütün maçları. */
+/** ±7 gün maç listesi (öncelikli turnuvalar) + milli maçlar + Süper Lig / 1. Lig sezonunun bütün maçları. */
 async function collectMatches(now: number): Promise<{ matches: SitemapUrl[]; teams: Map<number, string> }> {
   const base = siteBaseUrl();
   const today = day(now);
@@ -146,6 +160,7 @@ async function collectMatches(now: number): Promise<{ matches: SitemapUrl[]; tea
     const lists = await Promise.all(dates.map((d) => sportmonksFetchFixturesByDate(d)));
     for (const list of lists) {
       for (const m of list) {
+        if (!DATE_SITEMAP_LEAGUE_IDS.has(Number(m.competition?.id ?? m.competition_id))) continue;
         matches.push(matchUrl(base, m as MatchLike, m.date && m.date < today ? m.date : today));
         addTeam(m.home?.id ?? m.home_id, m.home?.name);
         addTeam(m.away?.id ?? m.away_id, m.away?.name);
