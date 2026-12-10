@@ -105,7 +105,7 @@ async function sportmonksFetchAllLiveMatches(): Promise<Match[]> {
   return dedupeMatchesById(rows.map(mapSportmonksFixtureToMatch));
 }
 
-async function sportmonksFetchFixturesByDate(isoDate: string): Promise<Match[]> {
+export async function sportmonksFetchFixturesByDate(isoDate: string): Promise<Match[]> {
   const rows = await sportmonksCollectAllPages<SportmonksFixture>({
     basePath: 'football',
     path: `/fixtures/date/${isoDate}`,

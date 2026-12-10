@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { SEASON_SITEMAP_LEAGUE_IDS, aiReportMonths, buildIndexXml, buildUrlsetXml, SITEMAP_SECTIONS } from './sections';
 
 describe('sitemap', () => {
-  it('dizin bütün bölümleri lastmod ile listeler', () => {
-    const xml = buildIndexXml('https://x.com', Date.parse('2026-11-16T10:00:00Z'));
+  it('dizin bütün bölümleri değişim tarihi uydurmadan listeler', () => {
+    const xml = buildIndexXml('https://x.com');
     for (const s of SITEMAP_SECTIONS) expect(xml).toContain(`<loc>https://x.com/sitemaps/${s}.xml</loc>`);
-    expect(xml).toContain('<lastmod>2026-11-16</lastmod>');
+    expect(xml).not.toContain('<lastmod>');
     expect(xml).toContain('<sitemapindex');
   });
 

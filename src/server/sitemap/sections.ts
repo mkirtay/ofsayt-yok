@@ -1,9 +1,11 @@
 /**
  * Sitemap bölümleri (SEO raporu 2026-11-16: türlere böl + lastmod + sezonun bütün Süper Lig / 1. Lig maçları).
  * `/sitemap.xml` dizin; bölümler `/sitemaps/{ad}.xml`. Her bölüm CDN'de 1 gün (üretim günde ~1 kez / bölge).
- * Hata bölümü düşürmez (eksik liste). İstek kaynakları: maç listesi (±3 gün, ana sayfayla aynı önbellek), League / Round /
+ * Üretim hatasında son başarılı bölüm sunulur. İstek kaynakları: maç listesi (±3 gün, ana sayfayla aynı önbellek), League / Round /
  * Stage havuzları (sezon programı, haftalar) — sezon maçları için Fixture havuzuna sitemap'ten istek gitmez.
  */
+import { readCache, writeCache } from '@/lib/livescoreCache';
+import { cacheKeyPrefix } from '@/lib/cacheNamespace';
 import { siteBaseUrl } from '@/lib/siteUrl';
 import { listArchivedNewsForSitemap, newsPath } from '@/server/news/newsArchive';
 import { gameSitemapRoutes } from '@/config/gameFlag';
@@ -12,7 +14,7 @@ import { RULE_ARTICLES, RULES_HUB, ruleArticlePath } from '@/content/futbolKural
 import { buildMatchSlug } from '@/utils/matchUrl';
 import { teamHref } from '@/utils/teamUrl';
 
-export type SitemapUrl = { loc: string; lastmod?: string; changefreq?: string; priority?: string };
+export type SitemapUrl = { loc: string; lastmod?: string; indexNowDate?: string; changefreq?: string; priority?: string };
 export const SITEMAP_SECTIONS = ['sayfalar', 'maclar', 'takimlar', 'kisiler', 'haberler'] as const;
 export type SitemapSection = (typeof SITEMAP_SECTIONS)[number];
 
@@ -48,9 +50,8 @@ export function buildUrlsetXml(urls: SitemapUrl[]): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>`;
 }
 
-export function buildIndexXml(baseUrl: string, now: number): string {
-  const today = day(now);
-  const entries = SITEMAP_SECTIONS.map((s) => `  <sitemap>\n    <loc>${baseUrl}/sitemaps/${s}.xml</loc>\n    <lastmod>${today}</lastmod>\n  </sitemap>`).join('\n');
+export function buildIndexXml(baseUrl: string): string {
+  const entries = SITEMAP_SECTIONS.map((s) => `  <sitemap>\n    <loc>${baseUrl}/sitemaps/${s}.xml</loc>\n  </sitemap>`).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</sitemapindex>`;
 }
 
@@ -92,44 +93,43 @@ export async function pagesSection(now: number): Promise<SitemapUrl[]> {
   const base = siteBaseUrl();
   const today = day(now);
   const out: SitemapUrl[] = [
-    ...STATIC_ROUTES.map((r) => ({ loc: `${base}${r.path}`, priority: r.priority, changefreq: r.changefreq, ...(r.daily ? { lastmod: today } : {}) })),
+    ...STATIC_ROUTES.map((r) => ({ loc: `${base}${r.path}`, priority: r.priority, changefreq: r.changefreq, ...(r.daily ? { indexNowDate: today } : {}) })),
     ...gameSitemapRoutes().map((r) => ({ loc: `${base}${r.path}`, priority: r.priority, changefreq: r.changefreq })),
-    ...LEAGUE_HUBS.map((h) => ({ loc: `${base}/lig/${h.slug}`, priority: '0.8', changefreq: 'daily', lastmod: today })),
+    ...LEAGUE_HUBS.map((h) => ({ loc: `${base}/lig/${h.slug}`, priority: '0.8', changefreq: 'daily', indexNowDate: today })),
     ...[RULES_HUB, ...RULE_ARTICLES].map((a) => ({ loc: `${base}${ruleArticlePath(a)}`, priority: '0.6', changefreq: 'monthly', lastmod: a.updatedIso })),
     ...aiReportMonths(now).map((m) => ({ loc: `${base}/ai-istatistikleri/rapor/${m}`, priority: '0.5', changefreq: m === today.slice(0, 7) ? 'daily' : 'monthly' })),
   ];
-  try {
+  {
     const { loadCurrentSeason, loadSeasonRounds } = await import('@/server/leagueWeeks');
     const weekLists = await Promise.all(
       LEAGUE_HUBS.filter(hubHasWeeks).map(async (h) => {
-        const season = await loadCurrentSeason(h.leagueId).catch(() => null);
-        const rounds = season ? await loadSeasonRounds(season.id).catch(() => []) : [];
+        const season = await loadCurrentSeason(h.leagueId);
+        const rounds = season ? await loadSeasonRounds(season.id) : [];
         // Yalnız başlamış haftalar + sıradaki bir hafta (uzak gelecek hafta ince sayfa).
         const started = rounds.filter((r) => r.start != null && r.start <= isoDateOffset(now, 7));
         return started.map((r) => ({
           loc: `${base}/lig/${h.slug}/hafta/${r.week}`,
           priority: '0.6',
           changefreq: r.finished ? 'monthly' : 'daily',
-          lastmod: r.finished && r.end ? r.end.slice(0, 10) : today,
+          ...(r.finished && r.end ? { lastmod: r.end.slice(0, 10) } : { indexNowDate: today }),
         }));
       }),
     );
+    if (!weekLists.flat().length) throw new Error('Hafta listesi boş');
     out.push(...weekLists.flat());
-  } catch {
-    // hafta sayfaları olmadan da çalışır
   }
   return out;
 }
 
 type MatchLike = Parameters<typeof buildMatchSlug>[0] & { id: number | string; status?: string; date?: string };
 
-function matchUrl(base: string, m: MatchLike, lastmod: string): SitemapUrl {
+function matchUrl(base: string, m: MatchLike, indexNowDate: string): SitemapUrl {
   const slug = buildMatchSlug(m);
-  return { loc: `${base}${slug ? `/matches/${m.id}-${slug}` : `/matches/${m.id}`}`, lastmod, changefreq: 'daily', priority: '0.6' };
+  return { loc: `${base}${slug ? `/matches/${m.id}-${slug}` : `/matches/${m.id}`}`, indexNowDate, changefreq: 'daily', priority: '0.6' };
 }
 
 /** ±3 gün maç listesi + milli maçlar + Süper Lig / 1. Lig sezonunun bütün maçları. */
-export async function matchesSection(now: number): Promise<{ matches: SitemapUrl[]; teams: Map<number, string> }> {
+async function collectMatches(now: number): Promise<{ matches: SitemapUrl[]; teams: Map<number, string> }> {
   const base = siteBaseUrl();
   const today = day(now);
   // Büyüme raporu 1.7: maç sayfaları 7 gün önceden haritada ("X - Y maçı ne zaman, hangi kanalda" araması erkenden).
@@ -141,9 +141,9 @@ export async function matchesSection(now: number): Promise<{ matches: SitemapUrl
     const n = Number(id);
     if (n > 0 && !teams.has(n)) teams.set(n, typeof name === 'string' ? name : '');
   };
-  try {
-    const { getFixturesByDate } = await import('@/services/liveScoreService');
-    const lists = await Promise.all(dates.map((d) => getFixturesByDate(d).catch(() => [])));
+  {
+    const { sportmonksFetchFixturesByDate } = await import('@/services/liveScoreService');
+    const lists = await Promise.all(dates.map((d) => sportmonksFetchFixturesByDate(d)));
     for (const list of lists) {
       for (const m of list) {
         matches.push(matchUrl(base, m as MatchLike, m.date && m.date < today ? m.date : today));
@@ -151,78 +151,91 @@ export async function matchesSection(now: number): Promise<{ matches: SitemapUrl
         addTeam(m.away?.id ?? m.away_id, m.away?.name);
       }
     }
-  } catch {
-    // yok say
   }
-  try {
+  {
     const { nationalMatchesEnabled } = await import('@/config/nationalMatches');
     if (nationalMatchesEnabled()) {
       const { loadNationalDay } = await import('@/server/apiFootball/nationalDay');
       const days = await Promise.all(dates.map((d) => loadNationalDay(d)));
       for (const d of days) {
-        if (!d.ok) continue;
+        if (!d.ok) throw new Error('Milli maç listesi alınamadı');
         for (const m of d.matches) {
           matches.push(matchUrl(base, m as unknown as MatchLike, today));
           for (const t of [m.home, m.away]) if (t?.id != null) addTeam(t.id, t.name);
         }
       }
     }
-  } catch {
-    // yok say
   }
-  try {
+  {
     const { loadCurrentSeason, loadSeasonFixtureHrefs } = await import('@/server/leagueWeeks');
-    const seasons = await Promise.all(SEASON_SITEMAP_LEAGUE_IDS.map((id) => loadCurrentSeason(id).catch(() => null)));
-    const lists = await Promise.all(seasons.map((s) => (s ? loadSeasonFixtureHrefs(s.id).catch(() => []) : [])));
+    const seasons = await Promise.all(SEASON_SITEMAP_LEAGUE_IDS.map((id) => loadCurrentSeason(id)));
+    const lists = await Promise.all(seasons.map((s) => (s ? loadSeasonFixtureHrefs(s.id) : [])));
     for (const list of lists) {
       for (const f of list) {
         for (const t of f.teams) addTeam(t.id, t.name);
         // Gelecek maçlar sitemap'e ±3 gün listesiyle girer; sezon listesinden yalnız oynanmış ya da 7 gün içindekiler.
         if (f.kickoff != null && f.kickoff > now + 7 * 86_400_000) continue;
-        matches.push({ loc: `${base}${f.href}`, lastmod: f.kickoff != null && f.kickoff < now ? day(f.kickoff + 3 * 3_600_000) : today, changefreq: 'weekly', priority: '0.5' });
+        matches.push({ loc: `${base}${f.href}`, indexNowDate: f.kickoff != null && f.kickoff < now ? day(f.kickoff + 3 * 3_600_000) : today, changefreq: 'weekly', priority: '0.5' });
       }
     }
-  } catch {
-    // yok say
   }
-  // Tarih listesi ile sezon listesi aynı maçı verebilir: adres başına tek satır (ilk gelen; tarih listesinin lastmod'u).
+  // Tarih listesi ile sezon listesi aynı maçı verebilir: adres başına tek satır (ilk gelen; tarih listesinin bildirim günü).
   const seen = new Set<string>();
   const unique = matches.filter((u) => (seen.has(u.loc) ? false : (seen.add(u.loc), true)));
   return { matches: unique, teams };
 }
 
+type MatchInventory = { matches: SitemapUrl[]; teams: [number, string][] };
+const pending = new Map<string, Promise<MatchInventory>>();
+
+async function matchInventory(now: number): Promise<MatchInventory> {
+  const key = `${cacheKeyPrefix()}sitemap:inventory:${day(now)}`;
+  const cached = await readCache(key) as MatchInventory | null;
+  if (cached) return cached;
+  const running = pending.get(key);
+  if (running) return running;
+  const build = collectMatches(now).then(async ({ matches, teams }) => {
+    if (!matches.length || !teams.size) throw new Error('Maç veya takım listesi boş');
+    const inventory = { matches, teams: [...teams] };
+    await writeCache(key, inventory, 86400);
+    return inventory;
+  }).finally(() => pending.delete(key));
+  pending.set(key, build);
+  return build;
+}
+
+export async function matchesSection(now: number) {
+  const { matches, teams } = await matchInventory(now);
+  return { matches, teams: new Map(teams) };
+}
+
 export async function teamsSection(now: number): Promise<SitemapUrl[]> {
-  const base = siteBaseUrl();
-  const today = day(now);
-  const { teams } = await matchesSection(now);
-  return [...teams].map(([id, name]) => ({ loc: `${base}${teamHref(id, name)}`, lastmod: today, changefreq: 'daily', priority: '0.5' }));
+  const { teams } = await matchInventory(now);
+  return teams.map(([id, name]) => ({ loc: `${siteBaseUrl()}${teamHref(id, name)}`, changefreq: 'daily', priority: '0.5' }));
 }
 
 /** Oyuncu sayfaları: lig sayfalarındaki gol krallığı (ilk 15; lig sayfasıyla aynı önbellekli istek). */
 async function topScorerPlayerPaths(): Promise<string[]> {
-  const { getTopScorersWithAppearances } = await import('@/services/competitionTopScorers');
-  const lists = await Promise.all(LEAGUE_HUBS.map((h) => getTopScorersWithAppearances(String(h.leagueId)).catch(() => null)));
+  const { fetchTopScorersWithAppearances } = await import('@/services/competitionTopScorers');
+  const lists = await Promise.all(LEAGUE_HUBS.map((h) => fetchTopScorersWithAppearances(String(h.leagueId))));
   const ids = new Set<number>();
   for (const l of lists) for (const e of (l?.topscorers ?? []).slice(0, 15)) if (e.player?.id) ids.add(e.player.id);
+  if (!ids.size) throw new Error('Golcü listesi boş');
   return [...ids].map((id) => `/players/${id}`);
 }
 
 export async function peopleSection(): Promise<SitemapUrl[]> {
   const base = siteBaseUrl();
   const out: SitemapUrl[] = [];
-  try {
+  {
     const { loadSitemapPeoplePaths, refereeTableSitemapPaths } = await import('@/server/people/sitemapPeople');
     out.push(
       ...refereeTableSitemapPaths().map((p) => ({ loc: `${base}${p}`, priority: '0.6', changefreq: 'daily' })),
       ...(await loadSitemapPeoplePaths()).map((p) => ({ loc: `${base}${p}`, priority: '0.4', changefreq: 'weekly' })),
     );
-  } catch {
-    // yok say
   }
-  try {
+  {
     out.push(...(await topScorerPlayerPaths()).map((p) => ({ loc: `${base}${p}`, priority: '0.4', changefreq: 'weekly' })));
-  } catch {
-    // yok say
   }
   return out;
 }
@@ -251,6 +264,7 @@ export function sectionCacheSeconds(section: SitemapSection): number {
 export async function newsSection(): Promise<SitemapUrl[]> {
   const base = siteBaseUrl();
   const rows = await listArchivedNewsForSitemap();
+  if (!rows.length) throw new Error('Haber listesi boş');
   return [
     { loc: `${base}/news`, changefreq: 'hourly', priority: '0.7', ...(rows[0] ? { lastmod: rows[0].publishedAt.toISOString() } : {}) },
     ...rows.map((r) => ({ loc: `${base}${newsPath(r.id)}`, lastmod: r.publishedAt.toISOString(), priority: '0.6' })),

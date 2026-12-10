@@ -18,9 +18,9 @@ type RawTeamWithCoaches = { coaches?: { coach_id?: number; end?: string | null; 
 const personName = (p: RawPerson | null | undefined) => p?.display_name ?? p?.common_name ?? p?.name ?? '';
 
 export async function loadSitemapPeoplePaths(): Promise<string[]> {
-  const seasonLists = await Promise.all(LEAGUES.map((l) => getSeasonsList({ competitionId: l }).catch(() => [])));
+  const seasonLists = await Promise.all(LEAGUES.map((l) => getSeasonsList({ competitionId: l })));
   const seasons = seasonLists.flatMap((list) => list.slice(0, SEASONS_PER_LEAGUE));
-  if (!seasons.length) return [];
+  if (seasonLists.some((list) => !list.length)) throw new Error('Kişi listesi için sezon bulunamadı');
   // Son iki sezonun en erken başlangıcı: bundan sonra biten (ya da bitmeyen) görevler sayılır.
   const since = seasons.map((s) => s.start ?? '').filter(Boolean).sort()[0] ?? '';
 
@@ -28,14 +28,14 @@ export async function loadSitemapPeoplePaths(): Promise<string[]> {
   await Promise.all(
     seasons.map(async (season) => {
       const [referees, teams] = await Promise.all([
-        sportmonksCollectAllPages<RawPerson>({ basePath: 'football', path: `/referees/seasons/${season.id}`, perPage: 50, maxPages: 5 }).catch(() => []),
+        sportmonksCollectAllPages<RawPerson>({ basePath: 'football', path: `/referees/seasons/${season.id}`, perPage: 50, maxPages: 5 }),
         sportmonksCollectAllPages<RawTeamWithCoaches>({
           basePath: 'football',
           path: `/teams/seasons/${season.id}`,
           perPage: 50,
           maxPages: 2,
           extraParams: { include: 'coaches.coach:display_name,common_name' },
-        }).catch(() => []),
+        }),
       ]);
       for (const r of referees) if (r?.id) paths.add(refereeHref(r.id, personName(r)));
       for (const t of teams) {
@@ -46,6 +46,7 @@ export async function loadSitemapPeoplePaths(): Promise<string[]> {
       }
     }),
   );
+  if (!paths.size) throw new Error('Kişi listesi boş');
   return [...paths].sort();
 }
 

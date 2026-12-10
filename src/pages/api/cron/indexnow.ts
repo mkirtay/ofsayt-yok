@@ -12,9 +12,12 @@ import { matchesSection, pagesSection } from '@/server/sitemap/sections';
 
 const MAX_URLS = 10_000;
 
-export function pickIndexNowUrls(urls: { loc: string; lastmod?: string }[], days: string[]): string[] {
+export function pickIndexNowUrls(urls: { loc: string; lastmod?: string; indexNowDate?: string }[], days: string[]): string[] {
   const set = new Set<string>();
-  for (const u of urls) if (u.lastmod && days.includes(u.lastmod)) set.add(u.loc);
+  for (const u of urls) {
+    const date = u.indexNowDate ?? u.lastmod;
+    if (date && days.includes(date)) set.add(u.loc);
+  }
   return [...set].slice(0, MAX_URLS);
 }
 

@@ -10,7 +10,7 @@ export default function SitemapXml() {
 export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   res.setHeader('Content-Type', 'text/xml; charset=utf-8');
   res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=86400');
-  res.write(buildIndexXml(siteBaseUrl(), Date.now()));
+  res.write(buildIndexXml(siteBaseUrl()));
   res.end();
   return { props: {} };
 };
