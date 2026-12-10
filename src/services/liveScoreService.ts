@@ -243,7 +243,7 @@ export type SportmonksFixtureLookup =
   /** Geçici hata (429/5xx/ağ) — tekrar denenebilir, cache'lenmez. */
   | { kind: 'error' };
 
-const FIXTURE_REQUEST_ERRORS = new Set([400, 403, 422]);
+const SPORTMONKS_MISSING_STATUSES = new Set([400, 403, 404, 422]);
 
 /**
  * Tek maçı `fixtures/{id}` ile çeker (maç sayfasının tek isteği, bkz. `MATCH_PAGE_INCLUDE`) ve sonucu kalıcı/geçici diye
@@ -255,22 +255,21 @@ const FIXTURE_REQUEST_ERRORS = new Set([400, 403, 422]);
 export async function lookupSportmonksFixture(matchId: string): Promise<SportmonksFixtureLookup> {
   // Milli maç id'si (>= 2e9, API-Football) Sportmonks'ta yok: kota harcanmaz.
   if (!/^\d{1,12}$/.test(matchId) || isNationalMatchId(matchId)) return { kind: 'missing' };
-  const isMissing = (error: unknown) => error instanceof SportmonksHttpError && error.status === 404;
+  const isMissing = (error: unknown) => error instanceof SportmonksHttpError && SPORTMONKS_MISSING_STATUSES.has(error.status);
   const notFixture = (f: unknown) => !f || Array.isArray(f) || typeof f !== 'object';
   try {
     const fixture = await fetchMatchPageFixture(matchId);
-    if (notFixture(fixture)) return { kind: 'error' };
+    if (notFixture(fixture)) return { kind: 'missing' };
     return { kind: 'found', ...mapMatchPageFixture(fixture!) };
   } catch (error) {
     if (isMissing(error)) return { kind: 'missing' };
-    if (error instanceof SportmonksHttpError && FIXTURE_REQUEST_ERRORS.has(error.status)) return { kind: 'error' };
     console.error('Error fetching fixture (sportmonks)', error);
   }
   // Birleşik istek geçici hata verdi (429 / 5xx / zaman aşımı, önbellekte eski kopyası da yok): çekirdek veri (skor, olaylar,
   // takımlar, TD, hava) hafif yedekten → sayfa çizilir; istatistik / kadro / yayıncı yok (`partial`, istemci ayrıca ister).
   try {
     const core = await sportmonksFetchFixtureDetail(matchId, MATCH_CORE_INCLUDE, MATCH_CORE_FILTERS);
-    if (notFixture(core)) return { kind: 'error' };
+    if (notFixture(core)) return { kind: 'missing' };
     return { kind: 'found', match: withVenueInfo(mapSportmonksFixtureToMatch(core!), core!), events: mapSportmonksEvents(core!), partial: true };
   } catch (error) {
     if (isMissing(error)) return { kind: 'missing' };

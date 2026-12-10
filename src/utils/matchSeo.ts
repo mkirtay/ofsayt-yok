@@ -109,7 +109,8 @@ export function matchEventSchemaStatus(match: Pick<Match, 'state_code' | 'status
   const code = match.state_code;
   const cancelled = code === 'CANCELLED' || code === 'ABANDONED' || code === 'DELETED';
   const status = cancelled ? 'EventCancelled' : code === 'POSTPONED' ? 'EventPostponed' : 'EventScheduled';
-  return { eventStatus: `https://schema.org/${status}`, isLiveBroadcast: !code && isMatchLive(match) };
+  // isLiveBroadcast = yayın canlı bir etkinliğin yayını mı (kayıt değil) — maçın şu an oynanıp oynanmadığı değil.
+  return { eventStatus: `https://schema.org/${status}`, isLiveBroadcast: true };
 }
 
 /** Başlık sınırı (SEO 2026-11-22): Google ~60 karakterden sonrasını keser. */
@@ -160,12 +161,12 @@ export function buildMatchSeo(m: SeoMatch | null | undefined, brand: (t: string)
   if (finished && score) {
     const [h, a] = score.split('-');
     const res = `${home} ${h}-${a} ${away}`;
+    // Kupa/eleme: puan durumu yerine turnuva adı. Sportmonks aşama adı İngilizce ("Round of 16") — başlığa ham yazılmaz.
     const knockout = isKnockoutMatch(m);
     const hasStandings = !knockout && opts.hasStandings;
-    const stage = knockout ? m.stage || (m.round ? `${m.round}. tur` : '') : '';
     title = fitTitle(
       [
-        ...(knockout ? [{ text: `${res} – ${stage || comp || 'Kupa'} Maç Sonucu`, branded: false }] : []),
+        ...(knockout ? [{ text: `${res} – ${comp || 'Kupa'} Maç Sonucu`, branded: false }] : []),
         ...(hasStandings ? [{ text: `${res} – Sonuç ve Puan Durumu`, branded: false }] : []),
         { text: `${res} Maç Sonucu ve İstatistik`, branded: false },
         { text: `${res} Maç Sonucu`, branded: false },
@@ -177,8 +178,8 @@ export function buildMatchSeo(m: SeoMatch | null | undefined, brand: (t: string)
     const day = k != null ? shortDateFmt.format(new Date(k)) : null;
     const ctx = [comp, day].filter(Boolean).join(', ');
     description = `${res}${ctx ? ` (${ctx})` : ''} maç sonucu: goller, maç istatistikleri, kadrolar${hasStandings ? ' ve güncel puan durumu' : ''}.`;
-    if (knockout) description = `${res}${ctx ? ` (${ctx})` : ''}${stage ? `, ${stage}` : ''} maç sonucu. Goller ve maç istatistikleri.`;
-    summary.push(`${home}, ${compPart}${knockout ? (stage ? stage + ' ' : '') : roundPart}maçında${when ? ` ${when}` : ''} ${away} ile karşılaştı; maç ${score} sona erdi.`);
+    if (knockout) description = `${res}${ctx ? ` (${ctx})` : ''} maç sonucu. Goller ve maç istatistikleri.`;
+    summary.push(`${home}, ${compPart}${knockout ? '' : roundPart}maçında${when ? ` ${when}` : ''} ${away} ile karşılaştı; maç ${score} sona erdi.`);
     const goals = goalsSentence(opts.events, home, away);
     if (goals) summary.push(goals);
   } else if (live) {

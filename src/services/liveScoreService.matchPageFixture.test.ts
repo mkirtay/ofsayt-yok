@@ -36,6 +36,21 @@ describe('maç sayfası tek fixtures/{id} isteği', () => {
     });
   });
 
+  it('erişim yok (403) ve boş 200 kalıcı yokluk: negatif önbelleğe girer, her istekte yeniden sorulmaz', async () => {
+    for (const reply of [
+      () => new Response(JSON.stringify({ message: 'no access' }), { status: 403 }),
+      () => new Response(JSON.stringify({ data: null, message: 'No result(s) found' }), { status: 200 }),
+    ]) {
+      await withServer(async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {});
+        vi.spyOn(global, 'fetch').mockImplementation(async () => reply());
+        const { lookupSportmonksFixture } = await import('./liveScoreService');
+        expect((await lookupSportmonksFixture('19732741')).kind).toBe('missing');
+      });
+      vi.restoreAllMocks();
+    }
+  });
+
   it('lookup / getMatchWithEvents / getMatchStats / getMatchLineups aynı URL’e gider', async () => {
     await withServer(async () => {
       const spy = respond({ ...(celtaVigoFixture as object), statistics: [], lineups: [] });

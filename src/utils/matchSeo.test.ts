@@ -15,12 +15,11 @@ const base = {
 } as unknown as Match;
 
 describe('maç ve yayın şeması', () => {
-  it('silinmiş maç iptal durumunda, yalnız canlı maç canlı yayında', () => {
+  it('silinmiş maç iptal durumunda; yayın her zaman canlı etkinlik yayını (kayıt değil)', () => {
     expect(matchEventSchemaStatus({ status: 'IN PLAY', state_code: 'DELETED' })).toEqual({
-      eventStatus: 'https://schema.org/EventCancelled', isLiveBroadcast: false,
+      eventStatus: 'https://schema.org/EventCancelled', isLiveBroadcast: true,
     });
-    for (const status of ['IN PLAY', 'HALF TIME BREAK']) expect(matchEventSchemaStatus({ status }).isLiveBroadcast).toBe(true);
-    for (const status of ['FINISHED', 'NOT STARTED']) expect(matchEventSchemaStatus({ status }).isLiveBroadcast).toBe(false);
+    expect(matchEventSchemaStatus({ status: 'POSTPONED', state_code: 'POSTPONED' }).eventStatus).toBe('https://schema.org/EventPostponed');
   });
 });
 
@@ -78,9 +77,10 @@ describe('buildMatchSeo', () => {
     expect(s.summary[0]).toContain('maç 2-1 sona erdi');
   });
 
-  it('kupa maçında tur ve skor yer alır, tablo vaat edilmez', () => {
-    const seo = buildMatchSeo({ ...base, competition: { id: 606, name: 'Türkiye Kupası' }, stage: 'Yarı Final', status: 'FINISHED', score: '2-0' }, brand, { hasStandings: true });
-    expect(seo.title).toContain('Yarı Final');
+  it('kupa maçında turnuva ve skor yer alır, İngilizce aşama adı ve tablo vaadi yok', () => {
+    const seo = buildMatchSeo({ ...base, competition: { id: 606, name: 'Türkiye Kupası' }, stage: 'Semi-finals', status: 'FINISHED', score: '2-0' }, brand, { hasStandings: true });
+    expect(seo.title).toContain('Türkiye Kupası Maç Sonucu');
+    expect(seo.title + seo.description + seo.summary.join(' ')).not.toMatch(/Semi-finals/);
     expect(seo.description).toContain('2-0');
     expect(seo.title + seo.description).not.toMatch(/puan durumu/i);
   });

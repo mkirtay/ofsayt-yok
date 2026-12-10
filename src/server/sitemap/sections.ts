@@ -158,7 +158,7 @@ async function collectMatches(now: number): Promise<{ matches: SitemapUrl[]; tea
       const { loadNationalDay } = await import('@/server/apiFootball/nationalDay');
       const days = await Promise.all(dates.map((d) => loadNationalDay(d)));
       for (const d of days) {
-        if (!d.ok) throw new Error('Milli maç listesi alınamadı');
+        if (!d.ok) continue; // AF ikincil kaynak: düşerse bölüm milli maçsız üretilir (son başarılıya düşmez)
         for (const m of d.matches) {
           matches.push(matchUrl(base, m as unknown as MatchLike, today));
           for (const t of [m.home, m.away]) if (t?.id != null) addTeam(t.id, t.name);
