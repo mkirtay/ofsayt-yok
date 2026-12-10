@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Match } from '@/models/liveScore';
-import { buildMatchSeo, matchStartDateIso, normalizeScore } from './matchSeo';
+import { buildMatchSeo, matchEventSchemaStatus, matchStartDateIso, normalizeScore } from './matchSeo';
 
 const brand = (t: string) => `${t} | Scor3`;
 const base = {
@@ -13,6 +13,16 @@ const base = {
   scheduled: '16:00',
   round: '13',
 } as unknown as Match;
+
+describe('maç ve yayın şeması', () => {
+  it('silinmiş maç iptal durumunda, yalnız canlı maç canlı yayında', () => {
+    expect(matchEventSchemaStatus({ status: 'IN PLAY', state_code: 'DELETED' })).toEqual({
+      eventStatus: 'https://schema.org/EventCancelled', isLiveBroadcast: false,
+    });
+    for (const status of ['IN PLAY', 'HALF TIME BREAK']) expect(matchEventSchemaStatus({ status }).isLiveBroadcast).toBe(true);
+    for (const status of ['FINISHED', 'NOT STARTED']) expect(matchEventSchemaStatus({ status }).isLiveBroadcast).toBe(false);
+  });
+});
 
 describe('matchStartDateIso', () => {
   it('saat biliniyorsa TSİ ofsetli tam ISO, TBD ise yalnız tarih', () => {

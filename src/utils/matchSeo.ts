@@ -105,6 +105,13 @@ export function matchStartDateIso(m: Pick<Match, 'date' | 'scheduled' | 'time_tb
   return m.date && /^\d{4}-\d{2}-\d{2}/.test(m.date) ? m.date.slice(0, 10) : null;
 }
 
+export function matchEventSchemaStatus(match: Pick<Match, 'state_code' | 'status'>) {
+  const code = match.state_code;
+  const cancelled = code === 'CANCELLED' || code === 'ABANDONED' || code === 'DELETED';
+  const status = cancelled ? 'EventCancelled' : code === 'POSTPONED' ? 'EventPostponed' : 'EventScheduled';
+  return { eventStatus: `https://schema.org/${status}`, isLiveBroadcast: !code && isMatchLive(match) };
+}
+
 /** Başlık sınırı (SEO 2026-11-22): Google ~60 karakterden sonrasını keser. */
 export const MATCH_TITLE_MAX = 60;
 /** Maç sayfası açıklama sınırı. */

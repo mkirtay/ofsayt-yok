@@ -45,7 +45,7 @@ import { isLightPageBot } from '@/config/crawlers';
 import styles from './matchDetail.module.scss';
 import { siteBaseUrl } from '@/lib/siteUrl';
 import { brandTitle } from '@/config/brand';
-import { buildMatchSeo, matchStartDateIso } from '@/utils/matchSeo';
+import { buildMatchSeo, matchEventSchemaStatus, matchStartDateIso } from '@/utils/matchSeo';
 import { teamHref } from '@/utils/teamUrl';
 import { useLiveStandings } from '@/hooks/useLiveStandings';
 import { afterMatchDeadline, isLiveMatchStatus, standingsMatchesInLeague } from '@/services/liveStandings';
@@ -340,6 +340,7 @@ export default function MatchDetail({
     fallbackLabel: archivedLabel || (routeMatchId ? `Maç #${routeMatchId}` : undefined),
     hasStandings: Boolean(standingsText),
   });
+  const schemaStatus = match ? matchEventSchemaStatus(match) : null;
   const startDateIso = matchStartDateIso(match);
   const pageTitle = seo.title;
   const pageDescription = seo.description;
@@ -453,12 +454,7 @@ export default function MatchDetail({
                   }
                 : {}),
               description: pageDescription,
-              eventStatus:
-                match.state_code === 'POSTPONED'
-                  ? 'https://schema.org/EventPostponed'
-                  : match.state_code === 'CANCELLED' || match.state_code === 'ABANDONED'
-                    ? 'https://schema.org/EventCancelled'
-                    : 'https://schema.org/EventScheduled',
+              eventStatus: schemaStatus?.eventStatus,
               ...(match.venue_info?.name || match.location
                 ? {
                     location: {
@@ -481,7 +477,7 @@ export default function MatchDetail({
               '@context': 'https://schema.org',
               '@type': 'BroadcastEvent',
               name: `${homeName} - ${awayName} canlı yayın`,
-              isLiveBroadcast: true,
+              isLiveBroadcast: schemaStatus?.isLiveBroadcast,
               inLanguage: 'tr',
               ...(startDateIso ? { startDate: startDateIso } : {}),
               broadcastOfEvent: { '@id': `${canonicalUrl}#event` },
