@@ -24,6 +24,18 @@ const respond = (data: unknown) =>
   vi.spyOn(global, 'fetch').mockImplementation(async () => new Response(JSON.stringify({ data }), { status: 200 }));
 
 describe('maç sayfası tek fixtures/{id} isteği', () => {
+  it('yalnız önbellekten boş okuma kesin yokluk üretmez', async () => {
+    await withServer(async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      const spy = respond(null);
+      const { withSportmonksCacheOnly } = await import('@/server/sportmonks/cachedFetch');
+      const { lookupSportmonksFixture } = await import('./liveScoreService');
+      const result = await withSportmonksCacheOnly({ misses: 0 }, () => lookupSportmonksFixture('19732741'));
+      expect(result.kind).toBe('error');
+      expect(spy).not.toHaveBeenCalled();
+    });
+  });
+
   it('lookup / getMatchWithEvents / getMatchStats / getMatchLineups aynı URL’e gider', async () => {
     await withServer(async () => {
       const spy = respond({ ...(celtaVigoFixture as object), statistics: [], lineups: [] });

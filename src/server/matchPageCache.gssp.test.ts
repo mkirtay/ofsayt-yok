@@ -11,14 +11,14 @@ vi.mock('@/services/sportmonksProviderFlag', () => ({
   isSportmonksProviderEnabled: () => true,
   toStandingsCompetitionId: (id: unknown) => id,
 }));
-const resolveKind = vi.hoisted(() => ({ value: 'match' as 'match' | 'error' | 'throw' | 'probe', upstream: 0 }));
+const resolveKind = vi.hoisted(() => ({ value: 'match' as 'match' | 'error' | 'missing' | 'throw' | 'probe', upstream: 0 }));
 vi.mock('@/lib/redis', () => ({ MAX_REDIS_VALUE_BYTES: 900_000, getRedisClient: () => null, withRedis: async (_fn: unknown, fallback: unknown) => fallback }));
 // Maçı çözen tek `fixtures/{id}` yanıtındaki istatistik / kadro (gerçek akış); undefined → yanıtta yok (yedek yol).
 const resolveSeed = vi.hoisted(() => ({ value: undefined as { stats?: unknown; lineups?: unknown; partial?: true } | undefined }));
 vi.mock('@/server/resolveMatchPage', () => ({
   resolveMatchPage: async () => {
     if (resolveKind.value === 'throw') throw new Error('Sportmonks 429');
-    if (resolveKind.value === 'error') return { kind: 'error' };
+    if (resolveKind.value === 'error' || resolveKind.value === 'missing') return { kind: resolveKind.value };
     if (resolveKind.value === 'probe') {
       // Gerçek önbellek katmanı (Redis yok): kapsam yalnız-önbellekse upstream'e gidilmez → geçici hata.
       const { fetchSportmonksCached } = await import('@/server/sportmonks/cachedFetch');
@@ -73,6 +73,15 @@ describe('maç sayfası Cache-Control — form / karşılaşma geçmişi', () =>
     resolveKind.upstream = 0;
     resolveSeed.value = undefined;
     reserve.value = false;
+  });
+
+  it('bozuk parametre ve kesin yokluk 404 üretir', async () => {
+    const { getServerSideProps } = await import('@/pages/matches/[slug]');
+    const { ctx } = context();
+    ctx.params = { slug: '[slug]' };
+    expect(await getServerSideProps(ctx)).toEqual({ notFound: true });
+    resolveKind.value = 'missing';
+    expect(await getServerSideProps(context().ctx)).toEqual({ notFound: true });
   });
 
   it('havuz rezervi (kalan < %30): maç yalnız önbellekten, Redis\'te yoksa Sportmonks\'a gidilmez → HTML 503 + Retry-After (istemci çeker)', async () => {

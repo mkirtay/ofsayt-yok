@@ -89,7 +89,7 @@ export async function resolveMatchPage(
   if (isUnambiguousSportmonksId(matchId)) {
     const lookup = await deps.resolve(matchId, {});
     if (lookup.kind === 'found') return found(lookup);
-    return lookup.kind === 'error' ? { kind: 'error' } : { kind: 'missing' };
+    return lookup.kind === 'missing' ? { kind: 'missing' } : { kind: 'error' };
   }
 
   const stored = await deps.findStored(matchId);

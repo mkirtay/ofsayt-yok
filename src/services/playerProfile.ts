@@ -228,14 +228,17 @@ export function mapPlayerProfile(raw: RawPlayer): PlayerProfile {
   };
 }
 
-/** Oyuncu profilini çeker; bulunamazsa/hata olursa `null`. `seasonId` → tek sezonluk (küçük) yanıt. */
-export async function getPlayerProfile(playerId: string | number, seasonId?: number): Promise<PlayerProfile | null> {
-  try {
-    const envelope = await sportmonksClientRequest<RawPlayer>('football', `/players/${playerId}`, {
+export async function fetchPlayerProfile(playerId: string | number, seasonId?: number): Promise<PlayerProfile | null> {
+  const envelope = await sportmonksClientRequest<RawPlayer>('football', `/players/${playerId}`, {
       include: PLAYER_PROFILE_INCLUDE,
       ...(seasonId != null ? { filters: `playerStatisticSeasons:${seasonId}` } : {}),
     });
-    return envelope.data ? mapPlayerProfile(envelope.data) : null;
+  return envelope.data?.id ? mapPlayerProfile(envelope.data) : null;
+}
+
+export async function getPlayerProfile(playerId: string | number, seasonId?: number): Promise<PlayerProfile | null> {
+  try {
+    return await fetchPlayerProfile(playerId, seasonId);
   } catch (error) {
     console.error('Error fetching player profile (sportmonks)', error);
     return null;

@@ -23,12 +23,19 @@ export const getStaticPaths: GetStaticPaths = async () => ({ paths: [], fallback
 export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
   const id = String(params?.id ?? '');
   if (!/^\d{1,10}$/.test(id)) return { notFound: true, revalidate: 86_400 };
-  const [{ getPlayerProfile }, { buildPlayerSeo }, { withSportmonksTimeout, SPORTMONKS_TIMEOUT_MS }] = await Promise.all([
+  const [{ fetchPlayerProfile }, { buildPlayerSeo }, { withSportmonksTimeout, SPORTMONKS_TIMEOUT_MS }] = await Promise.all([
     import('@/services/playerProfile'),
     import('@/utils/playerSeo'),
     import('@/server/sportmonks/cachedFetch'),
   ]);
-  const profile = await withSportmonksTimeout(SPORTMONKS_TIMEOUT_MS.page, () => getPlayerProfile(id)).catch(() => null);
+  const { SportmonksHttpError } = await import('@/services/sportmonks/httpClient');
+  let profile;
+  try {
+    profile = await withSportmonksTimeout(SPORTMONKS_TIMEOUT_MS.page, () => fetchPlayerProfile(id));
+  } catch (error) {
+    if (error instanceof SportmonksHttpError && error.status === 404) return { notFound: true, revalidate: 86_400 };
+    throw error;
+  }
   // Hata ya da oyuncu yok → kabuk (istemci kendi dener); kısa süre sonra yeniden.
   if (!profile) return { props: { seo: null }, revalidate: 300 };
   return { props: { seo: JSON.parse(JSON.stringify(buildPlayerSeo(profile))) as PlayerSeo }, revalidate: 86_400 };

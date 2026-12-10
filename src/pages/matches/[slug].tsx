@@ -116,10 +116,10 @@ export const getServerSideProps: GetServerSideProps<MatchDetailProps> = async (c
   const setCache = (kind: MatchPageCacheKind) =>
     context.res.setHeader('Cache-Control', matchPageCacheControl(kind));
 
-  if (!matchId) {
+  if (!/^[1-9]\d{0,11}$/.test(matchId)) {
     // Id'siz / bozuk URL (bot taramaları): her istekte SSR olmasın.
     setCache('missing');
-    return { props: { initialMatch: null } };
+    return { notFound: true };
   }
 
   // Sportmonks bütçesi sayfa render'ı için kısa (zaman aşımı → 'error' → istemci çeker; bkz. cachedFetch).
@@ -219,7 +219,7 @@ export const getServerSideProps: GetServerSideProps<MatchDetailProps> = async (c
         return { props: { initialMatch: null, gone: true } };
       case 'missing':
         setCache('missing');
-        return { props: { initialMatch: null } };
+        return { notFound: true };
       default:
         return transientError();
     }
