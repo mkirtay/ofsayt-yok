@@ -1,3 +1,4 @@
+import { withLocative } from "./matchStandingsLine";
 /**
  * Takım sayfası SEO / GEO: sunucuda (ISR kabuğu) görünür "Takım hakkında" cümleleri + SportsTeam yapısal verisi.
  * Girdi yalnız kabuğun durağan bilgileri (bkz. server/teamPageShell.ts) — ek istek yok.
@@ -40,7 +41,12 @@ export function teamPageTitle(name: string, league: TeamLeague | null, brand: (t
   return candidates.find((t) => t.length <= TEAM_TITLE_MAX) ?? candidates[candidates.length - 1]!;
 }
 
-export function teamPageDescription(name: string, league: TeamLeague | null, coach: string | null | undefined): string {
+export function teamPageDescription(name: string, league: TeamLeague | null, coach: string | null | undefined, standing?: TeamPageFacts['standing']): string {
+  if (league && standing) {
+    const lead = `${name}, ${withLocative(league.name)} ${standing.played} maçta ${standing.points} puanla ${standing.rank}. sırada.`;
+    const full = `${lead} Son maç sonuçları, fikstür ve kadro.`;
+    return full.length <= TEAM_DESCRIPTION_MAX ? full : lead;
+  }
   const lig = league ? ` (${league.name})` : '';
   const table = league ? `güncel ${league.name} puan durumu` : 'puan durumu';
   const candidates = [
@@ -57,7 +63,7 @@ export function buildTeamSummary(name: string, f: TeamPageFacts | null | undefin
   if (f.league) out.push(`${name}, ${f.league.name} takımı.`);
   if (f.standing && f.league) {
     out.push(
-      `${f.standing.asOf} itibarıyla ${f.league.name} puan durumunda ${f.standing.rank}. sırada: ${f.standing.played} maçta ${f.standing.points} puan (${f.standing.won} galibiyet, ${f.standing.drawn} beraberlik, ${f.standing.lost} mağlubiyet; averaj ${f.standing.goalDiff > 0 ? '+' : ''}${f.standing.goalDiff}).`,
+      `${f.league.name} puan durumunda ${f.standing.rank}. sırada: ${f.standing.played} maçta ${f.standing.points} puan (${f.standing.won} galibiyet, ${f.standing.drawn} beraberlik, ${f.standing.lost} mağlubiyet; averaj ${f.standing.goalDiff > 0 ? '+' : ''}${f.standing.goalDiff}).`,
     );
   }
   if (f.season) {

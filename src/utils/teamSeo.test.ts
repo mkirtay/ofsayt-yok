@@ -56,6 +56,9 @@ describe('teamSeo', () => {
   });
 
   it('açıklama: lig + teknik direktör, ≤155', () => {
+    const standing = { played: 12, points: 31, rank: 1, won: 10, drawn: 1, lost: 1, goalDiff: 22, asOf: '22 Kasım' };
+    expect(teamPageDescription('Galatasaray', { id: 600, name: 'Süper Lig' }, null, standing))
+      .toBe("Galatasaray, Süper Lig'de 12 maçta 31 puanla 1. sırada. Son maç sonuçları, fikstür ve kadro.");
     const d = teamPageDescription('Galatasaray', { id: 600, name: 'Süper Lig' }, 'Okan Buruk');
     expect(d).toBe('Galatasaray (Süper Lig) maçları, sonuçları ve fikstürü; oyuncu istatistikleri, kadro ve güncel Süper Lig puan durumu. Teknik direktör: Okan Buruk.');
     expect(d.length).toBeLessThanOrEqual(155);
@@ -69,7 +72,7 @@ describe('teamSeo', () => {
       standing: { rank: 1, points: 31, played: 12, won: 10, drawn: 1, lost: 1, goalDiff: 22, asOf: '22 Kasım' },
     });
     expect(s[0]).toBe('Galatasaray, Süper Lig takımı.');
-    expect(s[1]).toBe('22 Kasım itibarıyla Süper Lig puan durumunda 1. sırada: 12 maçta 31 puan (10 galibiyet, 1 beraberlik, 1 mağlubiyet; averaj +22).');
+    expect(s[1]).toBe('Süper Lig puan durumunda 1. sırada: 12 maçta 31 puan (10 galibiyet, 1 beraberlik, 1 mağlubiyet; averaj +22).');
   });
 
   it('memberOf: ligler SportsOrganization, lig sayfası olanlar /lig/{slug} bağlantılı', () => {

@@ -100,7 +100,7 @@ export default function TeamDetail({ teamName, ogImagePath, facts, initialOvervi
   const seoLeague = facts?.league ? { id: facts.league.id, name: facts.league.name } : null;
   const title = teamName ? teamPageTitle(teamName, seoLeague, brandTitle) : brandTitle('Takım Detayı');
   const description = teamName
-    ? teamPageDescription(teamName, seoLeague, facts?.coach)
+    ? teamPageDescription(teamName, seoLeague, facts?.coach, facts?.standing)
     : 'Takımın son maçları, kadro bilgileri ve lig istatistikleri.';
   const summary = teamName ? buildTeamSummary(teamName, facts) : [];
   const ogImage = ogImagePath ? `${SITE_URL}${ogImagePath}` : null;
@@ -143,6 +143,7 @@ export default function TeamDetail({ teamName, ogImagePath, facts, initialOvervi
         variant="page"
         initialHeader={teamName ? { name: teamName, logo: facts?.logo ?? null } : null}
         initialOverview={initialOverview}
+        initialDescription={facts?.standing ? description : undefined}
       />
       {/* Büyüme raporu 2.8 — "Takımım" sezon paketi (krediyle; yalnız Süper Lig). */}
       {teamName && facts?.league?.slug === 'super-lig' ? <TeamPassCard teamId={Number(teamId)} teamName={teamName} /> : null}

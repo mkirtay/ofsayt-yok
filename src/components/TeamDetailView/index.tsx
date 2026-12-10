@@ -176,6 +176,7 @@ export type TeamDetailViewProps = {
   /** Sunucu kabuğundan ad + logo (takım sayfası ISR): başlık veri gelmeden çizilir (LCP). */
   initialHeader?: { name: string; logo: string | null } | null;
   /** Sunucu kabuğundan genel bakış (takım sayfası ISR): son maçlar / fikstür sunucu HTML'inde. */
+  initialDescription?: string;
   initialOverview?: InitialTeamOverview | null;
 };
 
@@ -193,7 +194,7 @@ function useHydrationSafeToday(at: number | null): string {
   );
 }
 
-function LeagueTeamDetailView({ teamId, variant = 'page', initialHeader = null, initialOverview = null }: TeamDetailViewProps) {
+function LeagueTeamDetailView({ teamId, variant = 'page', initialHeader = null, initialOverview = null, initialDescription }: TeamDetailViewProps) {
   const overviewQuery = useTeamOverview(teamId, Boolean(teamId), initialOverview);
   // Veri yoksa ve hata da yoksa yükleniyor (statik HTML'de `teamId` henüz boşken de iskelet; "maç yok" görünmez).
   const overviewLoading = !overviewQuery.data && !overviewQuery.isError;
@@ -597,7 +598,7 @@ function LeagueTeamDetailView({ teamId, variant = 'page', initialHeader = null, 
   // Sunucu kabuğuyla aynı işlevler ve aynı genel bakış verisi (ana lig, teknik direktör) → hydration sonrası başlık değişmez.
   const seoLeague = primaryLeague(overviewQuery.data?.campaigns);
   const teamPageTitle = teamPageTitleFor(teamInfo.name, seoLeague, brandTitle);
-  const teamPageDescription = teamPageDescriptionFor(teamInfo.name, seoLeague, overviewQuery.data?.coach?.name);
+  const teamPageDescription = initialDescription ?? teamPageDescriptionFor(teamInfo.name, seoLeague, overviewQuery.data?.coach?.name);
 
   return (
     <div className={`${styles.root} ${variant === 'panel' ? styles.panelVariant : styles.pageVariant}`}>
