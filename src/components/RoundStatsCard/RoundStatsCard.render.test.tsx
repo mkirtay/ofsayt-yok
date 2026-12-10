@@ -62,7 +62,7 @@ describe('<RoundStatsCard />', () => {
     expect(t).toContain('Adem Arous');
     expect(html).toContain('href="/players/37667492"');
     expect(t).toContain('Haftanın takımı');
-    expect(html).toContain('href="/teams/1071"');
+    expect(html).toContain('href="/teams/1071-kasimpasa"');
     expect(html).toContain('aria-label="Önceki hafta"');
     // son birim → sonraki düğmesi kapalı
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Sonraki hafta"/);
@@ -112,7 +112,7 @@ describe('<RoundStatsCard />', () => {
     expect(t).toContain('Asist kralı');
     expect(t).toContain('4 asist');
     expect(t).toContain('En çok gol yiyen takım');
-    expect(html).toContain('href="/teams/3224"');
+    expect(html).toContain('href="/teams/3224-eyupspor"');
     expect(t).toContain('En çok kart gören oyuncu');
     expect(t).toContain('3 kart');
     expect(t).toContain('En çok maçta gol yemeyen kaleci');

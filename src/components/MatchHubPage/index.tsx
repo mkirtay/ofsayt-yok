@@ -782,6 +782,17 @@ export default function MatchHubPage({
   const selectedMatchParam = readSelectedMatchParam(router.query);
   const selectedMatchId = readSelectedMatchId(router.query);
   const selectedTeamId = readSelectedTeamId(router.query);
+  const selectedTeamName = useMemo(() => {
+    if (!selectedTeamId) return undefined;
+    const id = Number(selectedTeamId);
+    for (const list of [allMatches, liveMatches, fixtureMatches]) {
+      for (const match of list) {
+        if (match.home?.id === id && match.home.name) return match.home.name;
+        if (match.away?.id === id && match.away.name) return match.away.name;
+      }
+    }
+    return undefined;
+  }, [selectedTeamId, allMatches, liveMatches, fixtureMatches]);
   // Tek panel: maç YA DA takım (URL'de biri; seçim helper'ları diğerini düşürür). Layout/liste bunu birlikte kullanır.
   const sidePanel = resolveHubSidePanel({
     isSplit,
@@ -1196,7 +1207,7 @@ export default function MatchHubPage({
             {showDetailPanel ? (
               <div className={styles.hubDetail}>
                 {selectedTeamId ? (
-                  <TeamDetailPanel teamId={selectedTeamId} onClose={handleCloseDetail} />
+                  <TeamDetailPanel teamId={selectedTeamId} teamName={selectedTeamName} onClose={handleCloseDetail} />
                 ) : selectedMatchId ? (
                   <MatchDetailPanel matchId={selectedMatchId} onClose={handleCloseDetail} />
                 ) : null}

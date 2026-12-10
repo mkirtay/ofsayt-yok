@@ -1,3 +1,4 @@
+import { teamHref } from '@/utils/teamUrl';
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import TeamDetailView from '@/components/TeamDetailView';
@@ -7,11 +8,12 @@ import styles from '@/components/MatchDetailPanel/matchDetailPanel.module.scss';
 type Props = {
   /** Sayısal takım id'si */
   teamId: string;
+  teamName?: string;
   onClose: () => void;
 };
 
 /** Split-view sağ paneli (takım): kapatınca URL'den `team` param'ı silinir. "Detaylı Görünüm" tam sayfaya gider. */
-export default function TeamDetailPanel({ teamId, onClose }: Props) {
+export default function TeamDetailPanel({ teamId, teamName, onClose }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -34,7 +36,7 @@ export default function TeamDetailPanel({ teamId, onClose }: Props) {
       <header className={styles.bar}>
         <span className={styles.barTitle}>Takım Detayı</span>
         <div className={styles.barActions}>
-          <Link href={`/teams/${teamId}`} className={styles.fullLink}>
+          <Link href={teamHref(teamId, teamName)} className={styles.fullLink}>
             Detaylı Görünüm ↗
           </Link>
           <button type="button" className={styles.close} onClick={onClose} aria-label="Detay panelini kapat">

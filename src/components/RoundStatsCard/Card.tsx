@@ -1,3 +1,4 @@
+import { teamHref } from '@/utils/teamUrl';
 import '@/lib/i18nNamespaces/roundStats';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -359,7 +360,7 @@ function Highlight({ kind, label, entity, children }: { kind: 'player' | 'team';
       />
       <span className={styles.hlText}>
         <span className={styles.hlLabel}>{label}</span>
-        <Link href={kind === 'player' ? `/players/${entity.id}` : `/teams/${entity.id}`} prefetch={false} className={styles.hlName}>
+        <Link href={kind === 'player' ? `/players/${entity.id}` : teamHref(entity.id, entity.name)} prefetch={false} className={styles.hlName}>
           {entity.name}
         </Link>
       </span>

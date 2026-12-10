@@ -10,6 +10,11 @@ import TeamDetailPanel from './index';
 describe('<TeamDetailPanel />', () => {
   const html = renderToStaticMarkup(<TeamDetailPanel teamId="13860" onClose={() => {}} />);
 
+  it('adı bilinen takım doğrudan kanonik adrese gider', () => {
+    const named = renderToStaticMarkup(<TeamDetailPanel teamId="13860" teamName="Kocaelispor" onClose={() => {}} />);
+    expect(named).toContain('href="/teams/13860-kocaelispor"');
+  });
+
   it('panel varyantıyla TeamDetailView\'i saran MatchDetailPanel modeli (bar + kaydırılan .scroll)', () => {
     expect(html).toContain('aria-label="Takım detayı"');
     expect(html).toContain('data-variant="panel"');

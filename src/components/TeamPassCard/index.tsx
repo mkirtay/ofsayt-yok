@@ -1,3 +1,4 @@
+import { teamHref } from '@/utils/teamUrl';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
@@ -67,7 +68,7 @@ export default function TeamPassCard({ teamId, teamName }: { teamId: number; tea
             {info ? `${info.cost} krediyle aç` : 'Yükleniyor…'}
           </button>
         ) : (
-          <Link className={styles.btn} href={`/auth/signup?callbackUrl=${encodeURIComponent(`/teams/${teamId}`)}`}>
+          <Link className={styles.btn} href={`/auth/signup?callbackUrl=${encodeURIComponent(teamHref(teamId, teamName))}`}>
             Üye ol ve aç
           </Link>
         )}

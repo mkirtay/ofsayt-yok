@@ -1,3 +1,4 @@
+import { teamHref } from '@/utils/teamUrl';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -143,7 +144,7 @@ export default function FavoritesTab() {
             const info = teams.get(id);
             return (
               <li key={id} className={styles.favItem}>
-                <Link href={`/teams/${id}`} className={styles.favLink}>
+                <Link href={teamHref(id, info?.name)} className={styles.favLink}>
                   <LeagueLogo src={info?.logo} size={24} />
                   <span className={styles.favName}>{info?.name ?? `#${id}`}</span>
                 </Link>
