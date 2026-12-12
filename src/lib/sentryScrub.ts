@@ -21,6 +21,7 @@ const norm = (k: string) => k.toLowerCase().replace(/[-_.]/g, '');
 
 const SENSITIVE_KEYS = new Set(
   [
+    'endpoint', 'auth', 'p256dh', 'VAPID_PRIVATE_KEY', 'subscription',
     'api_token',
     'token',
     'access_token',
@@ -62,6 +63,7 @@ const BEARER_RE = /\b(Bearer\s+)[A-Za-z0-9._~+/=-]+/gi;
 /** Metindeki gizli parametre değerlerini gizler (URL, sorgu, form gövdesi, JSON metni, `Bearer …`). */
 export function scrubSecretParams(text: string): string {
   return text
+    .replace(/https:\/\/(?:fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[\w.-]*notify\.windows\.com|[\d.]+)\/[^\s"']+/gi, FILTERED)
     .replace(PARAM_RE, (m, pre: string, key: string) => {
       const n = norm(key);
       if (SENSITIVE_KEYS.has(n)) return `${pre}${key}=${FILTERED}`;

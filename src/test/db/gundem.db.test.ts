@@ -8,6 +8,7 @@
  * Çalıştırma: `npm run test:db`. Tüm kullanıcılar `itest-<runId>` e-posta önekli; test sonunda silinir
  * (Post/PostLike/PostComment/Follow/PushToken/Notification User'a cascade bağlı).
  */
+import { createECDH, randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { NextApiRequest, NextApiResponse } from 'next';
 
@@ -532,11 +533,15 @@ d('DB entegrasyonu — Gündem (post, beğeni, yorum, takip, bildirim, push, bot
 
     it('rate limit: dakikada 10 istek, 11.si 429', async () => {
       const u = await mkUser('rl-push');
+      const tokenFor = (i: number) => JSON.stringify({
+        endpoint: 'https://fcm.googleapis.com/fcm/send/' + runId + '-' + i,
+        keys: { p256dh: createECDH('prime256v1').generateKeys().toString('base64url'), auth: randomBytes(16).toString('base64url') },
+      });
       for (let i = 0; i < 10; i++) {
-        const r = await call(pushHandler, makeReq({ method: 'POST', token: u.token, body: { token: `${runId}-rl-${i}`, platform: 'web' } }));
+        const r = await call(pushHandler, makeReq({ method: 'POST', token: u.token, body: { token: tokenFor(i), platform: 'web' } }));
         expect(r.status).toBe(204);
       }
-      expect((await call(pushHandler, makeReq({ method: 'POST', token: u.token, body: { token: `${runId}-rl-x`, platform: 'web' } }))).status).toBe(429);
+      expect((await call(pushHandler, makeReq({ method: 'POST', token: u.token, body: { token: tokenFor(11), platform: 'web' } }))).status).toBe(429);
     });
   });
 

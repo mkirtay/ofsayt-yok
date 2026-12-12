@@ -1,8 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { prisma } from '@/lib/prisma';
-import { hitFixedWindowRateLimit } from '@/lib/rateLimit';
+import { guardPush } from '@/server/push/guard';
 import { captureError } from '@/lib/logger';
-import { requireAuth } from '@/lib/requireAuth';
 import { optionalString, readJsonBody } from '@/lib/gundem/validation';
 import { parseSubscription } from '@/lib/webPush';
 
@@ -20,16 +19,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   try {
-    const guard = await requireAuth(req, res);
-    if (!guard.ok) return;
-    const { userId } = guard;
-
-    const rl = await hitFixedWindowRateLimit(`push-register:user:${userId}`, 10, 60_000);
-    if (!rl.success) {
-      res.setHeader('Retry-After', String(Math.ceil((rl.resetAt - Date.now()) / 1000)));
-      return res.status(429).json({ error: 'Çok fazla istek. Biraz bekleyin.' });
-    }
-
+    const userId = await guardPush(req, res, 'register');
+    if (!userId) return;
     const input = readJsonBody(req);
     const token = optionalString(input.token, MAX_TOKEN_LENGTH);
     if (!token) return res.status(400).json({ error: 'Geçersiz token.' });
@@ -53,8 +44,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       update: { userId, platform, lastSeenAt: now, disabledAt: null },
     });
     return res.status(204).end();
-  } catch (e) {
-    captureError('push:register', e);
+  } catch {
+    captureError('push:register', new Error('registration failed'));
     return res.status(500).json({ error: 'Sunucu hatası.' });
   }
 }
