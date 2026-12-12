@@ -30,7 +30,7 @@ export const CRON_LOCK_TTL_MS: Record<CronJobName, number> = {
   'evaluate-predictions': 300_000,
   'analysis-pregenerate': 120_000,
   'game-settle': 120_000,
-  'push-tick': 55_000,
+  'push-tick': 30_000,
 };
 
 export type CronHeartbeat = {
@@ -61,7 +61,7 @@ export async function acquireCronLock(job: CronJobName): Promise<CronLock | null
 }
 
 export async function releaseCronLock(lock: CronLock | null): Promise<void> {
-  // Push uses a fixed one-minute admission window. Let the key expire even on early completion.
+  // Push uses a fixed 30 s admission window (absorbs cron-job.org jitter: late tick + next on-time tick). Let the key expire even on early completion.
   if (!lock || lock.key.endsWith('cron-lock:push-tick')) return;
   await withRedis(async (r) => {
     if ((await r.get<string>(lock.key)) === lock.token) await r.del(lock.key);
