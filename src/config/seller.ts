@@ -27,7 +27,7 @@ export const SELLER: Readonly<SellerInfo> = {
  * (ISO gün). Bu metinlerde esaslı değişiklik yapınca güncellenir; satın alma onayının sürümü de budur
  * (`PaymentOrder.termsVersion`, config/legalConsent.ts `PURCHASE_TERMS_VERSION`).
  */
-export const LEGAL_EFFECTIVE_DATE = '2026-10-19';
+export const LEGAL_EFFECTIVE_DATE = '2026-12-12';
 
 /** Metin değişkenleri: `{{seller.name}}`, `{{seller.website}}`, `{{seller.email}}` ve `{{legalEffectiveDate}}`. */
 export const SELLER_TEXT_VARS: Readonly<Record<string, string>> = {
