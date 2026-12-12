@@ -77,6 +77,7 @@ type StoredEntry = Omit<Entry, 'body'> & { body?: unknown; gz?: string };
 export type CacheOutcome = 'HIT' | 'MISS' | 'STALE' | 'BYPASS';
 
 export type SportmonksCachedResult = {
+  fetchedAt?: number;
   status: number;
   body: unknown;
   cache: CacheOutcome;
@@ -434,6 +435,7 @@ function dataOf(body: unknown): unknown {
 
 function toResult(e: Entry, cache: CacheOutcome, now: number, stale = false): SportmonksCachedResult {
   return {
+    fetchedAt: e.fetchedAt,
     status: e.status,
     body: e.body,
     cache,

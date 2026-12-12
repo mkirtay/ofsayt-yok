@@ -19,7 +19,7 @@ import { isCronAuthorization } from '@/lib/cronSecret';
 /** AI istatistikleri admin bandında gösterilen işler. */
 export type AiCronJobName = 'evaluate-predictions' | 'analysis-pregenerate';
 /** `game-settle`: tahmin oyunu sonuç işi (server/game/settle.ts; cron-job.org 10 dk). */
-export type CronJobName = AiCronJobName | 'game-settle';
+export type CronJobName = AiCronJobName | 'game-settle' | 'push-tick';
 export const CRON_JOBS: readonly AiCronJobName[] = ['evaluate-predictions', 'analysis-pregenerate'];
 
 /** 15 dk'lık zamanlamada 3 çalışma kaçırılmış demek. */
@@ -30,6 +30,7 @@ export const CRON_LOCK_TTL_MS: Record<CronJobName, number> = {
   'evaluate-predictions': 300_000,
   'analysis-pregenerate': 120_000,
   'game-settle': 120_000,
+  'push-tick': 55_000,
 };
 
 export type CronHeartbeat = {
@@ -55,12 +56,13 @@ export type CronLock = { key: string; token: string };
 export async function acquireCronLock(job: CronJobName): Promise<CronLock | null> {
   const key = lockKey(job);
   const token = randomUUID();
-  const ok = await withRedis(async (r) => (await r.set(key, token, { nx: true, px: CRON_LOCK_TTL_MS[job] })) === 'OK', true);
+  const ok = await withRedis(async (r) => (await r.set(key, token, { nx: true, px: CRON_LOCK_TTL_MS[job] })) === 'OK', job !== 'push-tick');
   return ok ? { key, token } : null;
 }
 
 export async function releaseCronLock(lock: CronLock | null): Promise<void> {
-  if (!lock) return;
+  // Push uses a fixed one-minute admission window. Let the key expire even on early completion.
+  if (!lock || lock.key.endsWith('cron-lock:push-tick')) return;
   await withRedis(async (r) => {
     if ((await r.get<string>(lock.key)) === lock.token) await r.del(lock.key);
     return true;
@@ -93,7 +95,7 @@ export function staleGapMs(previous: CronHeartbeat | null, now: number): number 
 
 /** Özet gerçek iş içeriyor mu (değerlendirilen ya da üretilen var)? */
 export function summaryHasWork(summary: Record<string, number>): boolean {
-  return (summary.evaluated ?? 0) > 0 || (summary.generated ?? 0) > 0;
+  return (summary.verified ?? 0) > 0 || (summary.accepted ?? 0) > 0 || (summary.evaluated ?? 0) > 0 || (summary.generated ?? 0) > 0;
 }
 
 export type CronTick = { previous: CronHeartbeat | null; at: number };
@@ -105,7 +107,8 @@ export type CronTick = { previous: CronHeartbeat | null; at: number };
 export async function recordCronTick(job: CronJobName, trigger: CronHeartbeat['trigger']): Promise<CronTick> {
   const at = Date.now();
   const previous = await readCronHeartbeat(job);
-  const gap = staleGapMs(previous, at);
+  const gap = job === 'push-tick' && previous && at - Date.parse(previous.lastRunAt) > 180000
+    ? at - Date.parse(previous.lastRunAt) : staleGapMs(previous, at);
   if (gap != null) {
     Sentry.captureMessage(`Zamanlanmış iş ${Math.round(gap / 60_000)} dk çalışmamış: ${job}`, {
       level: 'warning',
@@ -136,7 +139,7 @@ export async function runCronJob<T>(
   try {
     const result = await work();
     const summary = summarize(result);
-    const lastWorkAt = summaryHasWork(summary) ? new Date().toISOString() : tick.previous?.lastWorkAt;
+    const lastWorkAt = summaryHasWork(summary) ? lastRunAt : tick.previous?.lastWorkAt;
     await writeCronHeartbeat(job, { lastRunAt, lastWorkAt, phase: 'done', ms: Date.now() - started, ok: true, summary, trigger });
     console.log(JSON.stringify({ event: 'cron-run', job, trigger, ms: Date.now() - started, ok: true, ...summary }));
     return { status: 'done', result };

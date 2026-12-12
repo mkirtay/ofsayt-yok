@@ -21,10 +21,10 @@ import { getMatchStats, getMatchWithEvents } from '@/services/liveScoreService';
 import { isMatchLive } from '@/utils/matchActivity';
 
 // `aggregate`: iki ayaklı eşleşmede toplam skor canlı güncellemede de kaybolmasın (bkz. utils/aggregateScore.ts).
-const LIVE_INCLUDE = 'participants;scores;state;periods;events;statistics;aggregate';
+export const LIVE_INCLUDE = 'participants;scores;state;periods;events;statistics;aggregate';
 /** Sayfa = cache anahtarı: 25 maçlık sayfa Redis boyut sınırının (900 KB) altında kalır (maç başına ~15–25 KB). */
-const LIVE_PER_PAGE = 25;
-const LIVE_MAX_PAGES = 4;
+export const LIVE_PER_PAGE = 25;
+export const LIVE_MAX_PAGES = 4;
 
 /** İstemcinin canlı maçta güncellediği alanlar (lig/stadyum/hakem vb. sayfa yüklenirken gelmişti). */
 export type LiveMatchPatch = Pick<Match, 'id' | 'status' | 'state_code' | 'time' | 'scores' | 'finish' | 'red_cards'>;

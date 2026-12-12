@@ -1,56 +1,37 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
+const h = vi.hoisted(()=>({ users:vi.fn(),poll:vi.fn(),drain:vi.fn(), enabled:vi.fn() }));
+vi.mock('@/lib/prisma',()=>({prisma:{user:{ findMany:h.users },pushDelivery:{count:async()=>0}}}));
+vi.mock('./provider',()=>({poll:h.poll}));
+vi.mock('./outbox',()=>({cleanup:async()=>({}),drain:h.drain,counters:()=>({})}));
+vi.mock('@/lib/webPush',async original=>({...await original<typeof import('@/lib/webPush')>(),webPushEnabled:h.enabled}));
+import { runPushTick } from './tick';
 
-const h = vi.hoisted(() => ({ tokens: [] as unknown[], sent: [] as unknown[] }));
-vi.mock('@/lib/prisma', () => ({ prisma: { pushToken: { findMany: async () => h.tokens, updateMany: async () => ({ count: 0 }) } } }));
-vi.mock('@/lib/livescoreCache', () => {
-  const m = new Map<string, unknown>();
-  return { readCache: async (k: string) => m.get(k) ?? null, writeCache: async (k: string, v: unknown) => void m.set(k, v) };
+afterEach(()=>{ vi.unstubAllEnvs(); vi.resetAllMocks(); });
+it('skips on off/missing configuration, rejects DB failure and skips provider with no subscriptions',async()=>{
+  vi.stubEnv('WEB_PUSH_MODE','off');
+  expect(await runPushTick()).toEqual({disabled:1});
+  vi.stubEnv('WEB_PUSH_MODE','live');
+  await expect(runPushTick()).rejects.toThrow('configuration');
+  h.enabled.mockReturnValue(true);
+  h.users.mockRejectedValueOnce(new Error('db'));
+  await expect(runPushTick()).rejects.toThrow('db');
+  h.users.mockResolvedValue([]);
+  await runPushTick();
+  expect(h.poll).not.toHaveBeenCalled();
+  expect(h.drain).toHaveBeenCalledOnce();
 });
-vi.mock('@/lib/webPush', () => ({
-  webPushEnabled: () => !!process.env.VAPID_PRIVATE_KEY,
-  sendWebPush: async (_t: string, p: unknown) => (h.sent.push(p), 'ok'),
-}));
-const live = vi.hoisted(() => ({ score: '0-0' }));
-vi.mock('@/services/liveScoreService', () => ({
-  getLiveMatches: async () => ({ matches: [{ id: 7, status: 'IN PLAY', time: "23'", home: { id: 34, name: 'Galatasaray' }, away: { id: 88, name: 'Fenerbahçe' }, scores: { score: live.score } }] }),
-  getFixturesByDate: async () => [],
-  getMatchLineups: async () => null,
-}));
-
-import { goalEvents, runPushTick } from './tick';
-
-afterEach(() => {
-  delete process.env.VAPID_PRIVATE_KEY;
+it('deduplicates teams, omits AF, drains deliveries even if provider fails',async()=>{
+  vi.stubEnv('WEB_PUSH_MODE','live');
+  h.enabled.mockReturnValue(true);
+  h.users.mockResolvedValue([{favoriteTeamIds:[34,34,2000000001]},{favoriteTeamIds:[88]}]);
+  h.poll.mockRejectedValue(new Error('provider'));
+  expect(await runPushTick()).toMatchObject({providerError:1});
+  expect(h.poll.mock.calls[0][0]).toEqual(new Set([34,88]));
+  expect(h.drain).toHaveBeenCalledOnce();
 });
-
-describe('favori takım bildirimleri (büyüme raporu 3.1)', () => {
-  const m = { id: 7, status: 'IN PLAY', time: "23'", home: { id: 34, name: 'Galatasaray' }, away: { id: 88, name: 'Fenerbahçe' }, scores: { score: '1-0' } } as never;
-
-  it('skor artınca gol olayı; ilk görüşte olay yok', () => {
-    expect(goalEvents(m, null)).toEqual([]);
-    const [ev] = goalEvents(m, { home: 0, away: 0 });
-    expect(ev!.payload).toMatchObject({ title: '⚽ GOL! Galatasaray', body: "Galatasaray 1-0 Fenerbahçe · 23'" });
-    expect(ev!.teamIds).toEqual([34, 88]);
-    expect(goalEvents(m, { home: 1, away: 0 })).toEqual([]);
-  });
-
-  it('gizli anahtar yok / abone yok → Sportmonks\'a gitmeden döner', async () => {
-    expect(await runPushTick()).toEqual({ skipped: 'disabled' });
-    process.env.VAPID_PRIVATE_KEY = 'x';
-    h.tokens = [];
-    expect(await runPushTick()).toEqual({ skipped: 'no-subscribers', subscribers: 0 });
-  });
-
-  it('favori takımın golü yalnız o takımın abonesine gider', async () => {
-    process.env.VAPID_PRIVATE_KEY = 'x';
-    h.tokens = [
-      { id: 't1', token: 'a', user: { favoriteTeamIds: [34] } },
-      { id: 't2', token: 'b', user: { favoriteTeamIds: [999] } },
-    ];
-    live.score = '0-0';
-    expect(await runPushTick()).toMatchObject({ events: 0, sent: 0 }); // ilk görüş: kayıt
-    live.score = '1-0';
-    expect(await runPushTick()).toMatchObject({ events: 1, sent: 1 });
-    expect(h.sent).toHaveLength(1);
-  });
+it('dry run has no outbound delivery',async()=>{
+  vi.stubEnv('WEB_PUSH_MODE','dry-run');
+  h.users.mockResolvedValue([{favoriteTeamIds:[34]}]);
+  expect(await runPushTick()).toMatchObject({dryRun:1});
+  expect(h.drain).not.toHaveBeenCalled();
 });

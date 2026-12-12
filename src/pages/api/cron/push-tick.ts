@@ -1,18 +1,28 @@
-/**
- * Favori takım web bildirimleri (büyüme raporu 3.1) — harici cron dakikada bir (`Authorization: Bearer $CRON_SECRET`).
- * Bayrak kapalı / abone yoksa Sportmonks'a gitmeden döner. Mantık: server/push/tick.ts.
- */
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { isValidCronRequest } from '@/lib/gundem/botAuth';
-import { captureError } from '@/lib/logger';
 import { runPushTick } from '@/server/push/tick';
+import { pushMode } from '@/lib/webPush';
+import { acquireCronLock, runCronJob } from '@/server/cronJobs';
+import { captureWarning } from '@/lib/logger';
+
+export const config = { maxDuration:60 };
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  if (!isValidCronRequest(req)) return res.status(401).json({ error: 'Unauthorized' });
+  res.setHeader('Cache-Control','private, no-store');
+  if (req.method !== 'POST') return res.status(405).end();
+  if (!isValidCronRequest(req)) return res.status(401).end();
+  if (Object.keys(req.query).length) return res.status(400).end();
+  if (pushMode() === 'off') return res.json({ disabled:true });
   try {
-    return res.status(200).json(await runPushTick());
-  } catch (e) {
-    captureError('cron-push-tick', e);
-    return res.status(500).json({ error: 'push tick failed' });
-  }
+    const lock = await acquireCronLock('push-tick');
+    if (!lock) return res.status(503).json({ skipped:'locked-or-unavailable' });
+    const result = await runCronJob('push-tick','cron',async () => {
+      try { return await runPushTick(); }
+      catch { throw new Error('push worker failed'); }
+    }, data => Object.fromEntries(Object.entries(data).filter(([,v])=>typeof v === 'number')), { lock });
+    if (result.status !== 'done') return res.status(503).end();
+    const metrics:Record<string,unknown> = result.result;
+    if (metrics.providerError || metrics.failed || metrics.partial || metrics.limited) captureWarning('push','degraded',metrics);
+    return res.json(metrics);
+  } catch { return res.status(503).end(); }
 }

@@ -96,3 +96,12 @@ describe('zamanlanmış işler — kilit, nabız, uyarı', () => {
     expect(isCronRequest('Bearer ')).toBe(false);
   });
 });
+
+it('push admission rejects concurrent and immediately repeated ticks', async () => {
+  h.store.clear();
+  const work = vi.fn(async () => ({verified:1}));
+  const run = () => runCronJob('push-tick','cron',work,r=>r);
+  await Promise.all([run(),run()]);
+  expect((await run()).status).toBe('busy');
+  expect(work).toHaveBeenCalledOnce();
+});

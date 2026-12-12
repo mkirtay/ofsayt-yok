@@ -81,7 +81,7 @@ export const SPORTMONKS_FIXTURE_INCLUDE =
  * istek, ek sayfa yok. Önbellek anahtarı include/filters'la değişir: eski kayıtlar kendi süreleri dolunca (bugün/yakın
  * günler 24 sa, canlı 10 dk) Redis'ten düşer; ilk istekte bir kez upstream'e gidilir.
  */
-const SPORTMONKS_LIST_PARAMS = {
+export const SPORTMONKS_LIST_PARAMS = {
   include: `${SPORTMONKS_FIXTURE_INCLUDE};${RED_CARD_EVENTS_INCLUDE}`,
   filters: RED_CARD_EVENTS_FILTER,
 };
