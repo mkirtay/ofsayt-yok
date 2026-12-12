@@ -35,10 +35,11 @@ function destination(raw) {
   } catch { return null; }
 }
 
+const validBinding = (data) => !!data && typeof data.binding === 'string' && /^[a-zA-Z0-9_-]{1,80}$/.test(data.binding);
+
+// Returns the server response, or null when the check could not run at all.
 async function resolveMessage(data, click) {
-  if (!data || typeof data.binding !== 'string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(data.binding)) return null;
-  if (!click && (!Number.isSafeInteger(data.expires) || data.expires <= Date.now() ||
-    (data.test !== true && !/^sm:\d+:(?:goal:\d+|correction:\d+|start|final)$/.test(data.eventKey)))) return null;
+  if (!validBinding(data)) return null;
   const sub = await self.registration.pushManager.getSubscription();
   if (!sub) return null;
   const res = await fetch('/api/push/resolve', {
@@ -47,16 +48,45 @@ async function resolveMessage(data, click) {
     body: JSON.stringify({ token: JSON.stringify(sub), binding: data.binding, test: data.test, eventKey: data.eventKey, click }),
     signal: AbortSignal.timeout(5000),
   });
-  if (!res.ok) return null;
-  return click ? true : res.json();
+  if (res.status === 410) {
+    // This subscription belongs to no signed-in account here anymore: stop further pushes to it.
+    await sub.unsubscribe().catch(() => false);
+    const list = await self.clients.matchAll({ type: 'window' });
+    for (const client of list) client.postMessage({ type: 'scor3-push-change' });
+  }
+  return res;
+}
+
+// Browsers require a visible notification for every push: Safari revokes subscriptions that stay silent and
+// Chrome shows its own generic message. When the content cannot be checked, show a neutral notice that
+// carries no account data and opens a public page.
+function fallback(data, status) {
+  const en = String(self.navigator.language || '').startsWith('en');
+  const match = typeof data?.eventKey === 'string' && /^sm:(\d+):/.exec(data.eventKey);
+  const signedOut = status === 401 || status === 410;
+  const url = !signedOut && match && data.test !== true ? '/matches/' + match[1] : '/';
+  const body = signedOut
+    ? (en ? 'Sign in to Scor3 to see your match alerts.' : 'Maç bildirimlerini görmek için Scor3\'e giriş yap.')
+    : (en ? 'There is an update in a match you follow. Tap for the latest score.'
+      : 'Takip ettiğin maçta yeni gelişme var. Güncel skor için dokun.');
+  const tag = match ? 'scor3-update-' + match[1] : 'scor3-update';
+  return self.registration.showNotification('Scor3', {
+    body, tag, icon: '/brand/icon-192.png', badge: '/brand/icon-192.png', data: { url, fallback: true },
+  });
 }
 
 async function displayPush(event) {
-  const data = event.data?.json();
-  const notice = await resolveMessage(data, false);
-  if (!notice || Date.now() >= data.expires) return;
-  const url = destination(notice.url);
-  if (!url || typeof notice.body !== 'string' || typeof notice.title !== 'string' || typeof notice.tag !== 'string') return;
+  let data = null;
+  try { data = event.data?.json() ?? null; } catch { data = null; }
+  const fresh = !!data && Number.isSafeInteger(data.expires) && data.expires > Date.now() &&
+    (data.test === true || /^sm:\d+:(?:goal:\d+|correction:\d+|start|final)$/.test(data.eventKey));
+  let res = null;
+  try { res = fresh ? await resolveMessage(data, false) : null; } catch { res = null; }
+  let notice = null;
+  if (res?.ok) { try { notice = await res.json(); } catch { notice = null; } }
+  const url = notice && destination(notice.url);
+  if (!url || typeof notice.body !== 'string' || typeof notice.title !== 'string' || typeof notice.tag !== 'string')
+    return fallback(data, res?.status);
   await self.registration.showNotification(notice.title.slice(0, 100), {
     body: notice.body.slice(0, 240), tag: notice.tag.slice(0, 100),
     icon: '/brand/icon-192.png', badge: '/brand/icon-192.png', data: { url, binding: data.binding },
@@ -67,7 +97,8 @@ async function openNotice(data) {
   const target = destination(data?.url);
   if (!target) return;
   const offline = self.navigator.onLine === false;
-  if (!offline && !await resolveMessage(data, true)) return;
+  // Fallback notices were built here, link to a public page and need no account check.
+  if (!offline && data.fallback !== true && !(await resolveMessage(data, true))?.ok) return;
   const path = offline ? '/' : target;
   const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
   const windows = list.filter(c => new URL(c.url).origin === self.location.origin);
@@ -84,7 +115,7 @@ async function openNotice(data) {
   }
 }
 
-self.addEventListener('push', event => event.waitUntil(displayPush(event).catch(() => undefined)));
+self.addEventListener('push', event => event.waitUntil(displayPush(event).catch(() => fallback(null).catch(() => undefined))));
 self.addEventListener('notificationclick', event => {
   event.notification.close();
   event.waitUntil(openNotice(event.notification.data).catch(() => undefined));
