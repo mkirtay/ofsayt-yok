@@ -1,6 +1,7 @@
+import { logoutDevice } from '@/lib/pushDevice';
 import { useCallback, useRef, useState } from 'react';
 import Link from 'next/link';
-import { signOut, useSession } from 'next-auth/react';
+import { useSession } from 'next-auth/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { prefetchProfile } from '@/hooks/useProfile';
 import { useTranslation } from '@/lib/i18n';
@@ -44,7 +45,7 @@ export default function AccountMenu() {
           <Link href="/pricing" role="menuitem" className={styles.menuItem} onClick={close}>
             {t('pricing')}
           </Link>
-          <button type="button" role="menuitem" className={`${styles.menuItem} ${styles.menuItemButton}`} onClick={() => signOut()}>
+          <button type="button" role="menuitem" className={`${styles.menuItem} ${styles.menuItemButton}`} onClick={() => void logoutDevice()}>
             {t('signOut')}
           </button>
         </div>

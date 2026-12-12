@@ -543,6 +543,7 @@ model Follow {
 
 /// Cihaz push token'ı (Expo push token; ileride web push endpoint'i de aynı tabloya).
 model PushToken {
+  endpointHash String? @unique
   id         String    @id @default(cuid())
   userId     String
   user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)

@@ -1,6 +1,7 @@
+import { logoutDevice } from '@/lib/pushDevice';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { useSession, signOut } from 'next-auth/react';
+import { useSession } from 'next-auth/react';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useQueryClient } from '@tanstack/react-query';
@@ -302,7 +303,7 @@ export default function Header() {
                   >
                     {t('profile')}
                   </Link>
-                  <button className={styles.mobileSignOut} onClick={() => signOut()}>
+                  <button className={styles.mobileSignOut} onClick={() => void logoutDevice()}>
                     {t('signOut')}
                   </button>
                 </>

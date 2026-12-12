@@ -16,6 +16,11 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 // (prod) Redis'e yazılmaz, prod cache'i de teste sızmaz (bkz. lib/gundem/feedCache.ts).
 vi.mock('@/lib/redis', () => ({ getRedisClient: () => null, withRedis: async (_fn: unknown, fallback: unknown) => fallback }));
 
+// Only the VAPID availability gate is simulated. Subscription validation and ownership stay real.
+vi.mock('@/lib/webPush', async (original) => ({
+  ...await original<typeof import('@/lib/webPush')>(), webPushEnabled: () => true,
+}));
+
 const ENABLED = process.env.DB_INTEGRATION === '1';
 
 // runId modül yüklenmeden önce üretilmeli: resmi/bot hesabı env'i test kullanıcısına yönlenir (official.ts env'i çağrı anında okur).
