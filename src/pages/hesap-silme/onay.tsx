@@ -67,7 +67,10 @@ export default function HesapSilmeOnayPage() {
       if (res.ok) {
         // Belirteç artık geçersiz; adres çubuğundan da kalksın.
         window.history.replaceState(null, '', window.location.pathname);
-        if (sessionStatus === 'authenticated') await signOut({ redirect: false }).catch(() => {});
+        if (sessionStatus === 'authenticated') {
+          await import('@/lib/pushDevice').then(m => m.detachPush()).catch(() => undefined);
+          await signOut({ redirect: false }).catch(() => {});
+        }
         setEmailSent(data.emailSent === true);
         setView('done');
         return;

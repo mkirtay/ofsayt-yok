@@ -1,5 +1,6 @@
 {
   "push": {
+    "digest": "Favori takımlarımın haftalık maçlarını ve AI isabet özetini e-postayla almak istiyorum. E-postadaki bağlantıyla istediğim zaman çıkabilirim.",
     "title": "Maç bildirimleri",
     "teams": "Aşağıdaki hesap favorilerinin Sportmonks maçlarını takip et. Milli maçlar henüz desteklenmiyor.",
     "empty": "Bildirim almak için hesabına bir favori takım ekle.",

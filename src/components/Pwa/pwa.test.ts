@@ -117,3 +117,15 @@ describe('sw.js', () => {
     expect(caches.match).not.toHaveBeenCalled();
   });
 });
+
+it('offers a prompt received before hydration once', () => {
+  const {win,stop}=browser();
+  stop();
+  const prompt=vi.fn();
+  const scor3Install=Object.assign(new Event('beforeinstallprompt'),{prompt});
+  const show=vi.fn();
+  listenForInstall(Object.assign(win,{scor3Install}),show)();
+  listenForInstall(win,show)();
+  expect(show).toHaveBeenCalledOnce();
+  expect(prompt).not.toHaveBeenCalled();
+});

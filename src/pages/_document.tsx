@@ -11,6 +11,8 @@ export default function Document({ __NEXT_DATA__ }: DocumentProps) {
       <Head>
         {paymentReturnScript ? <script dangerouslySetInnerHTML={{ __html: paymentReturnScript }} /> : null}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        {/* Chrome can offer installation before React effects are mounted. */}
+        <script dangerouslySetInnerHTML={{ __html: "window.scor3Capture=function(e){e.preventDefault();window.scor3Install=e};window.addEventListener('beforeinstallprompt',window.scor3Capture)" }} />
       </Head>
       <body>
         <Main />

@@ -144,6 +144,7 @@ d('DB entegrasyonu — yönetici kredisiz analiz, kredi geçmişi, favoriler, av
   });
 
   afterAll(async () => {
+    vi.unstubAllEnvs();
     if (!prisma) return;
     await prisma.matchAnalysis.deleteMany({ where: { matchId: { in: [matchAdmin, matchNormal] } } }); // PredictionRecord cascade
     await prisma.user.deleteMany({ where: { email: { startsWith: runId } } }); // CreditTransaction cascade
@@ -233,8 +234,18 @@ d('DB entegrasyonu — yönetici kredisiz analiz, kredi geçmişi, favoriler, av
     expect(rm.body.favoriteTeamIds).toEqual([34, 88, 3563]);
   });
 
+  it('favori eşzamanlı cihaz işlemleri birbirini ezmez', async () => {
+    const edit = (add:number[],remove:number[]) => call(favoritesHandler,makeReq({ method:'PATCH',token:adminUser.token,body:{add,remove} }));
+    const responses = await Promise.all([edit([101], [34]),edit([102], [])]);
+    expect(responses.map(r => r.status)).toEqual([200,200]);
+    const row = await prisma.user.findUniqueOrThrow({where:{id:adminUser.id}});
+    expect(row.favoriteTeamIds).toEqual(expect.arrayContaining([101,102]));
+    expect(row.favoriteTeamIds).not.toContain(34);
+  });
+
   it('(d) image: DB göreli kalır, tüm API çıkışları (me/PATCH/mobile me) mutlak URL döner; geri yazımda göreli forma döner', async () => {
-    const BASE = 'https://itest.ofsaytyok.example';
+    const BASE = 'https://itest.getscor3.example';
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', BASE);
     const set = await call(meHandler, makeReq({ method: 'PATCH', body: { image: '/avatars/ball.svg' }, token: adminUser.token }));
     expect(set.status).toBe(200);
     expect(set.body.image).toBe(`${BASE}/avatars/ball.svg`);

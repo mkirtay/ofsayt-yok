@@ -30,13 +30,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       if (!webPushEnabled()) return res.status(503).end();
       return res.status(await registerWeb(userId, token)).end();
     }
-    if ((platform !== 'ios' && platform !== 'android') || token.length > 1024 || token.startsWith('{')) return res.status(400).end();
+    if ((platform !== 'ios' && platform !== 'android') || token.length > 1024 || token.startsWith('{'))
+      return res.status(400).end();
     // Preserve native re-login transfer, never convert a web token into a mobile token.
     await prisma.pushToken.upsert({
-      where: { token, platform: { in: ['ios','android'] } },
+      where: { token, platform: { in: ['ios', 'android'] } },
       create: { userId, token, platform },
       update: { userId, platform, lastSeenAt: new Date(), disabledAt: null },
     });
     return res.status(204).end();
-  } catch { return res.status(503).end(); }
+  } catch {
+    return res.status(503).end();
+  }
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/router';
 import { useTranslation } from '@/lib/i18n';
 import Container from '../Container';
@@ -6,6 +7,29 @@ import styles from '../WebPush/webPush.module.scss';
 import { listenForInstall, type Offer } from './install';
 
 export default function Pwa() {
+  const account = useSession().data?.user?.id;
+  useEffect(() => {
+    if (!account || !window.isSecureContext || !('serviceWorker' in navigator)) return;
+    const refresh = () => {
+      try {
+        if (localStorage.getItem('scor3.push.binding')) {
+          void import('../WebPush/device').then(m => m.reconcile(account, document.documentElement.lang)).catch(() => undefined);
+        }
+      } catch { /* Storage blocked. The profile panel can still reconcile the device. */ }
+    };
+    const rotated = (event: MessageEvent) => {
+      if (event.source === navigator.serviceWorker.controller && event.data?.type === 'scor3-push-change') refresh();
+    };
+    navigator.serviceWorker.addEventListener('message', rotated);
+    refresh();
+    window.addEventListener('online', refresh);
+    window.addEventListener('focus', refresh);
+    return () => {
+      navigator.serviceWorker.removeEventListener('message', rotated);
+      window.removeEventListener('online', refresh);
+      window.removeEventListener('focus', refresh);
+    };
+  }, [account]);
   const { t } = useTranslation('common');
   const { pathname } = useRouter();
   const [offer, setOffer] = useState<Offer | null>(null);

@@ -14,7 +14,11 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 
 // Redis `null` → rate limit ve akış cache'i süreç içi fallback: anonim akış yanıtları (test resmi hesabıyla!) paylaşılan
 // (prod) Redis'e yazılmaz, prod cache'i de teste sızmaz (bkz. lib/gundem/feedCache.ts).
-vi.mock('@/lib/redis', () => ({ getRedisClient: () => null, withRedis: async (_fn: unknown, fallback: unknown) => fallback }));
+vi.mock('@/lib/redis', async (original) => ({
+  ...await original<typeof import('@/lib/redis')>(),
+  getRedisClient: () => null,
+  withRedis: async (_fn: unknown, fallback: unknown) => fallback,
+}));
 
 // Only the VAPID availability gate is simulated. Subscription validation and ownership stay real.
 vi.mock('@/lib/webPush', async (original) => ({

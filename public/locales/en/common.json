@@ -1,5 +1,6 @@
 {
   "push": {
+    "digest": "Email me a weekly summary of my favorite teams’ matches and AI prediction accuracy. I can unsubscribe using the link in each email.",
     "title": "Match alerts",
     "teams": "Follow Sportmonks matches for the account favorites below. National teams are not supported yet.",
     "empty": "Add a favorite team to your account to receive match alerts.",

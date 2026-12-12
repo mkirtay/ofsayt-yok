@@ -99,7 +99,7 @@ export async function hitFixedWindowRateLimit(
   // Rate limit bir koruma katmanı; Redis kesintisi siteyi kapatmamalı (instance içi sayaç da dağıtık
   // ortamda anlamsız derecede gevşek/katı olurdu). Kimlik uçları `failClosed` ile reddeder (kısa Retry-After).
   const result = await withRedis(() => upstash.limit(key), null);
-  if (!result) {
+  if (!result || (opts.failClosed && result.reason === 'timeout')) {
     if (opts.failClosed) return { success: false, remaining: 0, resetAt: Date.now() + 60_000 };
     if (opts.memoryFallback) return hitInMemory(`mem:${key}`, limit, windowMs);
     return { success: true, remaining: limit, resetAt: Date.now() + windowMs };

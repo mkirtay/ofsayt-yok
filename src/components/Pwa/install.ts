@@ -43,6 +43,11 @@ export function listenForInstall(win: Window, show: (offer: Offer | null) => voi
     });
   };
 
+  const early = win as Window & { scor3Capture?: EventListener; scor3Install?: Event };
+  if (early.scor3Capture) win.removeEventListener('beforeinstallprompt', early.scor3Capture);
+  if (early.scor3Install) onPrompt(early.scor3Install);
+  delete early.scor3Capture;
+  delete early.scor3Install;
   if (ios && eligible()) show({ dismiss });
   win.addEventListener('beforeinstallprompt', onPrompt);
   win.addEventListener('appinstalled', hide);

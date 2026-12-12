@@ -24,11 +24,15 @@ export async function registerWeb(userId: string, token: string) {
   const current = await binding(userId, token);
   if (current && !current.disabledAt) {
     const result = await prisma.pushToken.updateMany({
-      where: { id: current.id, userId, disabledAt: null }, data: { lastSeenAt: new Date() },
+      where: { id: current.id, userId, disabledAt: null },
+      data: { lastSeenAt: new Date() },
     });
     return result.count ? 204 : 409;
   }
   // A conflicting account or changed keys require a fresh browser subscription.
-  const created = await prisma.pushToken.createMany({ data: [{ userId, ...d, platform: 'web' }], skipDuplicates: true });
+  const created = await prisma.pushToken.createMany({
+    data: [{ userId, ...d, platform: 'web' }],
+    skipDuplicates: true,
+  });
   return created.count ? 204 : 409;
 }

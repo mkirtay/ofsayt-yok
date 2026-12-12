@@ -8,8 +8,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const userId = await guardPush(req, res, 'preferences', 30);
     if (!userId) return;
     const { key, value } = req.body ?? {};
-    if (!['pushStart','pushGoal','pushFinal'].includes(key) || typeof value !== 'boolean') return res.status(400).end();
+    if (!['pushStart', 'pushGoal', 'pushFinal'].includes(key) || typeof value !== 'boolean')
+      return res.status(400).end();
     await prisma.user.update({ where: { id: userId }, data: { [key]: value }, select: { id: true } });
     return res.status(204).end();
-  } catch { return res.status(503).end(); }
+  } catch {
+    return res.status(503).end();
+  }
 }

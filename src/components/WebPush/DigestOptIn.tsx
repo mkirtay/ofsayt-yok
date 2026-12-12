@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from '@/lib/i18n';
 import styles from './webPush.module.scss';
 
 /** Haftalık e-posta özeti açık izni (büyüme raporu 3.3) — kutu işaretlenmeden izin yok (varsayılan kapalı). */
 
 export default function DigestOptIn() {
+  const { t } = useTranslation('common');
   const [optIn, setOptIn] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -25,10 +27,7 @@ export default function DigestOptIn() {
   return (
     <label className={styles.check}>
       <input type="checkbox" checked={optIn} disabled={busy} onChange={(e) => void change(e.target.checked)} />
-      <span>
-        Haftalık e-posta özeti almak istiyorum: favori takımlarımın haftalık maçları ve AI isabet özeti. İstediğim zaman
-        e-postadaki bağlantıyla çıkabilirim.
-      </span>
+      <span>{t('push.digest')}</span>
     </label>
   );
 }

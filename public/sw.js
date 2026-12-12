@@ -88,3 +88,10 @@ self.addEventListener('notificationclick', event => {
   event.notification.close();
   event.waitUntil(openNotice(event.notification.data).catch(() => undefined));
 });
+
+// A new endpoint requires explicit confirmation in the profile.
+self.addEventListener('pushsubscriptionchange', event => {
+  event.waitUntil(self.clients.matchAll({ type: 'window' }).then(list => {
+    for (const client of list) client.postMessage({ type: 'scor3-push-change' });
+  }));
+});

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { detachPush } from '@/lib/pushDevice';
 import { signOut } from 'next-auth/react';
 import { useTranslation } from '@/lib/i18n';
 import '@/lib/i18nNamespaces/profile';
@@ -44,6 +45,7 @@ export default function DeleteAccountSection({ email }: { email: string }) {
         setDeleting(false);
         return;
       }
+      await detachPush().catch(() => undefined);
       await signOut({ callbackUrl: '/' });
     } catch {
       setError(t('connectionError'));

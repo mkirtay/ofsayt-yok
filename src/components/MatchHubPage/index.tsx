@@ -294,6 +294,8 @@ export default function MatchHubPage({
   const { status: sessionStatus, data: sessionData } = useSession();
   const account = sessionData?.user?.id;
   const [guestIds, setGuestIds] = useState<number[]>([]);
+  const dismissedAlerts = useRef(false);
+  const [alertOffer, setAlertOffer] = useState<string>();
   const [saveError, setSaveError] = useState(false);
   const saving = useRef(false);
   const accountFavorites = useQuery({
@@ -364,6 +366,7 @@ export default function MatchHubPage({
             remove: favoriteTeamIds.filter(id => !next.includes(id)),
           });
           setSaveError(false);
+          if (change === 'added' && !dismissedAlerts.current) setAlertOffer(account);
         } catch {
           setSaveError(true);
           return;
@@ -1237,9 +1240,11 @@ export default function MatchHubPage({
                   </Link>
                 </p>
               ) : null}
-              {account && favoriteTeamIds.length > 0 && activeTab === 'favorites' && !uefaFixtureMode && (
+              {account && favoriteTeamIds.length > 0 && (activeTab === 'favorites' || alertOffer === account) && !uefaFixtureMode && (
                 <p className={styles.favGuestNote}>
                   <Link className={styles.emptyAction} href="/profile?tab=favorites">{tc('push.manage')}</Link>
+                  {activeTab !== 'favorites' && <button className={styles.emptyAction} type="button"
+                    onClick={() => { dismissedAlerts.current = true; setAlertOffer(undefined); }}>{tc('close')}</button>}
                 </p>
               )}
               {listNode}

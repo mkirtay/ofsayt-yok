@@ -15,7 +15,7 @@ export function pushMode() {
 
 function vapid() {
   const privateKey = process.env.VAPID_PRIVATE_KEY;
-  if (!privateKey) return null;
+  if (!privateKey || !/^[A-Za-z0-9_-]{43}$/.test(privateKey)) return null;
   try {
     const curve = createECDH('prime256v1');
     curve.setPrivateKey(Buffer.from(privateKey, 'base64url'));
@@ -24,7 +24,9 @@ function vapid() {
     if (!/^(mailto:[^\s@]+@[^\s@]+|https:\/\/[^\s]+)$/.test(subject)) return null;
     webpush.setVapidDetails(subject, VAPID_PUBLIC_KEY, privateKey);
     return { subject, publicKey: VAPID_PUBLIC_KEY, privateKey };
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }
 
 export const webPushEnabled = () => pushMode() === 'live' && !!vapid();
@@ -34,11 +36,15 @@ export function trustedPushUrl(raw: string) {
   try {
     const u = new URL(raw);
     if (u.href !== raw || u.pathname.length < 2) return false;
-    return (u.hostname === 'fcm.googleapis.com' && /^\/(fcm|wp)\//.test(u.pathname))
-      || u.hostname === 'updates.push.services.mozilla.com'
-      || u.hostname === 'web.push.apple.com'
-      || /^([a-z0-9-]+\.)*notify\.windows\.com$/.test(u.hostname);
-  } catch { return false; }
+    return (
+      (u.hostname === 'fcm.googleapis.com' && /^\/(fcm|wp)\//.test(u.pathname)) ||
+      u.hostname === 'updates.push.services.mozilla.com' ||
+      u.hostname === 'web.push.apple.com' ||
+      /^([a-z0-9-]+\.)*notify\.windows\.com$/.test(u.hostname)
+    );
+  } catch {
+    return false;
+  }
 }
 
 function bytes(key: unknown, length: number) {
@@ -50,23 +56,31 @@ function bytes(key: unknown, length: number) {
 export function parseSubscription(token: string): webpush.PushSubscription | null {
   try {
     const { endpoint, keys } = JSON.parse(token);
-    if (typeof endpoint !== 'string' || !trustedPushUrl(endpoint) || !bytes(keys?.auth, 16) || !bytes(keys.p256dh, 65)) return null;
+    if (typeof endpoint !== 'string' || !trustedPushUrl(endpoint) || !bytes(keys?.auth, 16) || !bytes(keys.p256dh, 65))
+      return null;
     const point = Buffer.from(keys.p256dh, 'base64url');
     if (point[0] !== 4 || !Buffer.from(ECDH.convertKey(point, 'prime256v1') as Buffer).equals(point)) return null;
     return { endpoint, keys: { auth: keys.auth, p256dh: keys.p256dh } };
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }
 
 // Only A records. Pin a checked address for the connection and keep the original TLS name.
 export function publicAddress(ip: string) {
   if (!isIPv4(ip)) return false;
-  const [a,b,c] = ip.split('.').map(Number);
-  return a > 0 && a < 224 && ![10,127].includes(a)
-    && !(a === 100 && b >= 64 && b <= 127) && !(a === 169 && b === 254)
-    && !(a === 172 && b >= 16 && b <= 31)
-    && !(a === 192 && (b === 168 || b === 0 || (b === 88 && c === 99)))
-    && !(a === 198 && (b === 18 || b === 19 || (b === 51 && c === 100)))
-    && !(a === 203 && b === 0 && c === 113);
+  const [a, b, c] = ip.split('.').map(Number);
+  return (
+    a > 0 &&
+    a < 224 &&
+    ![10, 127].includes(a) &&
+    !(a === 100 && b >= 64 && b <= 127) &&
+    !(a === 169 && b === 254) &&
+    !(a === 172 && b >= 16 && b <= 31) &&
+    !(a === 192 && (b === 168 || b === 0 || (b === 88 && c === 99))) &&
+    !(a === 198 && (b === 18 || b === 19 || (b === 51 && c === 100))) &&
+    !(a === 203 && b === 0 && c === 113)
+  );
 }
 
 export function classify(status: number, after?: string): Result {
@@ -88,22 +102,32 @@ export async function transmit(token: string, payload: object, expires: number):
     if (!addresses.length || !addresses.every(publicAddress)) return { outcome: 'failed' };
     const TTL = Math.floor((expires - Date.now()) / 1000);
     if (TTL <= 0) return { outcome: 'failed' };
-    const { headers, body } = webpush.generateRequestDetails(sub, JSON.stringify(payload), { TTL, urgency: 'high', vapidDetails });
+    const { headers, body } = webpush.generateRequestDetails(sub, JSON.stringify(payload), {
+      TTL,
+      urgency: 'high',
+      vapidDetails,
+    });
     // No redirects, no second DNS lookup, no pooled socket or provider response logging.
     return await new Promise<Result>((resolve) => {
-      const req = request({
-        hostname: addresses[0], servername: hostname, path: pathname + search, agent: false,
-        method: 'POST', headers: { ...headers, Host: hostname }, signal: AbortSignal.timeout(4500),
-      }, res => {
-        res.resume();
-        resolve(classify(res.statusCode ?? 500, res.headers['retry-after']));
-      });
+      const req = request(
+        {
+          hostname: addresses[0],
+          servername: hostname,
+          path: pathname + search,
+          agent: false,
+          method: 'POST',
+          headers: { ...headers, Host: hostname },
+          signal: AbortSignal.timeout(4500),
+        },
+        (res) => {
+          res.resume();
+          resolve(classify(res.statusCode ?? 500, res.headers['retry-after']));
+        },
+      );
       req.on('error', () => resolve({ outcome: 'retry' }));
       req.end(body);
     });
-  } catch { return { outcome: 'retry' }; }
-}
-
-export async function sendWebPush(token: string, payload: PushPayload) {
-  return (await transmit(token, payload, Date.now() + 600000)).outcome;
+  } catch {
+    return { outcome: 'retry' };
+  }
 }
