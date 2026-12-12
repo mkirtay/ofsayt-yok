@@ -546,6 +546,7 @@ model Follow {
 
 /// Cihaz push token'ı (Expo push token; ileride web push endpoint'i de aynı tabloya).
 model PushToken {
+  deliveries PushDelivery[]
   language String @default("tr")
   endpointHash String? @unique
   id         String    @id @default(cuid())
@@ -1063,4 +1064,38 @@ model NewsArticle {
   createdAt   DateTime @default(now())
 
   @@index([publishedAt])
+}
+
+model PushSnapshot {
+  key       String   @id
+  data      Json
+  updatedAt DateTime @updatedAt
+  @@index([updatedAt])
+}
+
+model PushEvent {
+  key          String @id
+  kind         String
+  notice       Json
+  createdAt    DateTime @default(now())
+  expiresAt    DateTime
+  cancelled    Boolean @default(false)
+  deliveries   PushDelivery[]
+  @@index([expiresAt])
+}
+
+model PushDelivery {
+  eventKey    String
+  event       PushEvent @relation(fields: [eventKey], references: [key], onDelete: Cascade)
+  tokenId     String
+  device      PushToken @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+  owner       String
+  state       String @default("pending")
+  attempts    Int @default(0)
+  availableAt DateTime @default(now())
+  lease       String?
+  expiresAt   DateTime
+  @@id([eventKey, tokenId])
+  @@index([state, availableAt])
+  @@index([tokenId])
 }
