@@ -1,4 +1,27 @@
 {
+  "push": {
+    "title": "Maç bildirimleri",
+    "teams": "Aşağıdaki hesap favorilerinin Sportmonks maçlarını takip et. Milli maçlar henüz desteklenmiyor.",
+    "empty": "Bildirim almak için hesabına bir favori takım ekle.",
+    "unsupported": "Bu tarayıcı Web Push desteklemiyor.",
+    "denied": "Bildirim izni kapalı. Tarayıcı veya cihaz ayarlarından açabilirsin.",
+    "unavailable": "Bildirim gönderimi şu anda kapalı.",
+    "on": "Bu cihazda bildirimler açık.",
+    "off": "Bu cihazda bildirimler kapalı.",
+    "enable": "Bu cihazda aç",
+    "disable": "Bu cihazda kapat",
+    "account": "Tüm cihazlarındaki tercihler",
+    "pushStart": "Maç başladı",
+    "pushGoal": "Gol (iki takım da)",
+    "pushFinal": "Maç sonucu",
+    "test": "Test bildirimi gönder",
+    "error": "Bildirim ayarları güncellenemedi. Tekrar dene.",
+    "disabled": "Bildirimler kapatıldı.",
+    "enabled": "Bildirimler açıldı.",
+    "saved": "Tercihin kaydedildi.",
+    "accepted": "Test isteğini bildirim servisi kabul etti.",
+    "manage": "Maç bildirimlerini yönet"
+  },
   "importDeviceTeams": "Bu cihazdaki takımları hesabına aktar",
   "pwa": {
     "install": "{{brand}} uygulamasını yükle",

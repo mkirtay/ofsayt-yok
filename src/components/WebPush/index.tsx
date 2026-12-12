@@ -1,92 +1,87 @@
 import { useEffect, useState } from 'react';
+import { useSession } from 'next-auth/react';
+import { useQuery } from '@tanstack/react-query';
+import { useI18n, useTranslation } from '@/lib/i18n';
+import { trackGrowth } from '@/lib/growthEvents';
+import { detachPush, pushRequest } from '@/lib/pushDevice';
+import { capability, currentSubscription, enableDevice, reconcile, type Preferences } from './device';
 import styles from './webPush.module.scss';
 import DigestOptIn from './DigestOptIn';
-import { VAPID_PUBLIC_KEY } from '@/config/webPush';
-import { trackGrowth } from '@/lib/growthEvents';
 
-/**
- * Favori takım bildirimleri (büyüme raporu 3.1). Profil › Favorilerim'in üstünde.
- * Bildirim: service worker (/sw.js) + Push API aboneliği → /api/push/register (platform "web"). VAPID açık anahtarı
- * config/webPush.ts'te; tarayıcı desteklemiyorsa bildirim bölümü görünmez.
- */
-const VAPID = VAPID_PUBLIC_KEY;
-
-function urlBase64ToUint8Array(base64: string): Uint8Array {
-  const pad = '='.repeat((4 - (base64.length % 4)) % 4);
-  const raw = atob((base64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
-  return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
-}
-
-export default function WebPushPanel() {
-  const [supported, setSupported] = useState(false);
-  const [state, setState] = useState<'unknown' | 'on' | 'off' | 'denied'>('unknown');
+export default function WebPushPanel({ hasTeams }: { hasTeams: boolean }) {
+  const { t } = useTranslation('common');
+  const { locale } = useI18n();
+  const account = useSession().data?.user?.id;
   const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState('');
+  const q = useQuery({
+    queryKey: ['push-device', account, locale], enabled: !!account && typeof window !== 'undefined',
+    queryFn: async () => {
+      const support = capability(navigator, window);
+      const state = await reconcile(account!, locale);
+      return { support, ...state };
+    }, retry: false, refetchOnWindowFocus: 'always',
+  });
+  const { refetch } = q;
   useEffect(() => {
-    const ok = !!VAPID && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-    if (ok) {
-      navigator.serviceWorker.getRegistration('/sw.js').then(async (reg) => {
-        const sub = Notification.permission === 'denied' ? null : await reg?.pushManager.getSubscription();
-        setSupported(true);
-        setState(Notification.permission === 'denied' ? 'denied' : sub ? 'on' : 'off');
-      }).catch(() => setSupported(false));
-    }
-  }, []);
+    let disposed = false;
+    let permission: PermissionStatus | undefined;
+    const refresh = () => void refetch();
+    navigator.permissions?.query({ name: 'notifications' }).then(result => {
+      if (!disposed) { permission = result; result.addEventListener('change', refresh); }
+    }).catch(() => undefined);
+    return () => { disposed = true; permission?.removeEventListener('change', refresh); };
+  }, [refetch]);
 
-  const enable = async () => {
+  async function run(action: () => Promise<void>, message: string) {
     setBusy(true);
+    setNotice('');
     try {
-      const perm = await Notification.requestPermission();
-      if (perm !== 'granted') return setState(perm === 'denied' ? 'denied' : 'off');
-      const reg = await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' });
-      await navigator.serviceWorker.ready;
-      const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID) as BufferSource }));
-      const res = await fetch('/api/push/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: JSON.stringify(sub), platform: 'web' }) });
-      setState(res.ok ? 'on' : 'off');
-      if (res.ok) trackGrowth('push_enable', {});
-    } catch {
-      setState('off');
-    } finally {
-      setBusy(false);
-    }
-  };
+      await action();
+      setNotice(message);
+    } catch { setNotice('error'); }
+    finally { await refetch(); setBusy(false); }
+  }
 
-  const disable = async () => {
-    setBusy(true);
-    try {
-      const reg = await navigator.serviceWorker.getRegistration('/sw.js');
-      const sub = await reg?.pushManager.getSubscription();
-      if (sub) {
-        await fetch('/api/push/register', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: JSON.stringify(sub) }) });
-        await sub.unsubscribe();
-      }
-      setState('off');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  // E-posta özeti izni her zaman görünür → panel her zaman çizilir.
+  async function enable() {
+    const result = await Notification.requestPermission();
+    trackGrowth('push_permission', { result });
+    if (result !== 'granted') throw new Error('permission');
+    await enableDevice(account!);
+    trackGrowth('push_enable', {});
+  }
+  const state = q.data;
+  const hint = state?.support !== 'supported' ? state?.support : !state.enabled ? 'unavailable' : state.active ? 'on' : 'off';
+  const keys: (keyof Preferences)[] = ['pushStart','pushGoal','pushFinal'];
   return (
-    <section className={styles.panel} aria-labelledby="bildirimler">
-      <h2 id="bildirimler" className={styles.title}>
-        Bildirimler
-      </h2>
-      {supported ? (
-        <div className={styles.row}>
-          <p className={styles.text}>Favori takımlarının golleri ve resmî kadroları açıklanınca anında haber al.</p>
-          {state === 'on' ? (
-            <button type="button" className={styles.ghost} onClick={() => void disable()} disabled={busy}>
-              Bildirimleri kapat
-            </button>
-          ) : state === 'denied' ? (
-            <span className={styles.note}>Tarayıcı ayarlarından bildirim iznini açman gerekiyor.</span>
-          ) : (
-            <button type="button" className={styles.btn} onClick={() => void enable()} disabled={busy || state === 'unknown'}>
-              Bildirimleri aç
-            </button>
-          )}
-        </div>
-      ) : null}
+    <section className={styles.panel} aria-labelledby="bildirimler" aria-busy={busy}>
+      <h2 id="bildirimler" className={styles.title}>{t('push.title')}</h2>
+      <p className={styles.note}>{t(hasTeams ? 'push.teams' : 'push.empty')}</p>
+      {q.isError ? <button type="button" className={styles.ghost} onClick={() => void refetch()}>{t('retry')}</button>
+        : !state ? <span role="status">{t('loading')}</span> : <>
+          <div className={styles.row}>
+            <p className={styles.text}>{t(hint === 'ios' ? 'pwa.ios' : 'push.' + hint)}</p>
+            {state.active ? <button type="button" className={styles.ghost} disabled={busy}
+              onClick={() => void run(detachPush, 'disabled')}>{t('push.disable')}</button>
+              : state.enabled && state.support === 'supported' && <button type="button" className={styles.btn}
+                disabled={busy} onClick={() => void run(enable, 'enabled')}>{t('push.enable')}</button>}
+          </div>
+          <fieldset className={styles.options} disabled={busy}>
+            <legend>{t('push.account')}</legend>
+            {keys.map(key => <label className={styles.check} key={key}>
+              <input type="checkbox" checked={state.preferences[key]} onChange={e => {
+                const value = e.target.checked;
+                void run(async () => { await pushRequest('preferences', { key, value, account }); }, 'saved');
+              }} />
+              {t('push.' + key)}
+            </label>)}
+          </fieldset>
+          {state.active && state.enabled && <button type="button" disabled={busy} className={styles.ghost}
+            onClick={() => void run(async () => {
+              await pushRequest('test', { account, token: JSON.stringify(await currentSubscription()) });
+            }, 'accepted')}>{t('push.test')}</button>}
+        </>}
+      <span role="status" aria-live="polite" className={styles.note}>{q.isError ? t('push.error') : notice && t('push.' + notice)}</span>
       <DigestOptIn />
     </section>
   );

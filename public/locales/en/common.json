@@ -1,4 +1,27 @@
 {
+  "push": {
+    "title": "Match alerts",
+    "teams": "Follow Sportmonks matches for the account favorites below. National teams are not supported yet.",
+    "empty": "Add a favorite team to your account to receive match alerts.",
+    "unsupported": "Web Push is unavailable in this browser.",
+    "denied": "Notifications are blocked. Allow them in your browser or device settings.",
+    "unavailable": "Notification delivery is currently disabled.",
+    "on": "Notifications are on for this device.",
+    "off": "Notifications are off for this device.",
+    "enable": "Enable on this device",
+    "disable": "Disable on this device",
+    "account": "Preferences for all your devices",
+    "pushStart": "Kickoff",
+    "pushGoal": "Goals by either team",
+    "pushFinal": "Final score",
+    "test": "Send a test notification",
+    "error": "Could not update notifications. Please try again.",
+    "disabled": "Notifications disabled.",
+    "enabled": "Notifications enabled.",
+    "saved": "Preference saved.",
+    "accepted": "The push service accepted the test request.",
+    "manage": "Manage match alerts"
+  },
   "importDeviceTeams": "Import teams from this device into your account",
   "pwa": {
     "install": "Install {{brand}}",

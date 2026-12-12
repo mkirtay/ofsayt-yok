@@ -26,6 +26,9 @@ enum PostEntityType {
 }
 
 model User {
+  pushStart Boolean @default(true)
+  pushGoal Boolean @default(true)
+  pushFinal Boolean @default(true)
   id                   String              @id @default(cuid())
   name                 String?
   username             String?             @unique
@@ -543,6 +546,7 @@ model Follow {
 
 /// Cihaz push token'ı (Expo push token; ileride web push endpoint'i de aynı tabloya).
 model PushToken {
+  language String @default("tr")
   endpointHash String? @unique
   id         String    @id @default(cuid())
   userId     String

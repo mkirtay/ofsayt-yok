@@ -12,9 +12,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const token = req.body?.token;
     const row = typeof token === 'string' && token.length <= 2048 ? await binding(userId, token) : null;
     const active = !!row && !row.disabledAt;
-    if (active && Date.now() - row.lastSeenAt.getTime() > 86400000) {
-      await prisma.pushToken.updateMany({ where: { id: row.id, userId }, data: { lastSeenAt: new Date() } });
+    const preferences = await prisma.user.findUniqueOrThrow({ where: { id: userId },
+      select: { pushStart: true, pushGoal: true, pushFinal: true } });
+    const language = req.body?.language === 'en' ? 'en' : 'tr';
+    if (active && (language !== row.language || Date.now() - row.lastSeenAt.getTime() > 86400000)) {
+      await prisma.pushToken.updateMany({ where: { id: row.id, userId }, data: { language, lastSeenAt: new Date() } });
     }
-    return res.json({ enabled: webPushEnabled(), active, binding: active ? row.id : null });
+    return res.json({ preferences, enabled: webPushEnabled(), active, binding: active ? row.id : null });
   } catch { return res.status(503).end(); }
 }

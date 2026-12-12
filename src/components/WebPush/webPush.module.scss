@@ -107,3 +107,15 @@
   font-size: var(--fs-body);
   border-top: 2px solid $color-warning;
 }
+
+.options {
+  display: grid;
+  gap: $spacing-2;
+  margin: 0;
+  padding: $spacing-3;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+  min-width: 0;
+  legend { font-size: var(--fs-meta); font-weight: 600; }
+  .check { align-items: center; min-height: var(--touch-target); }
+}

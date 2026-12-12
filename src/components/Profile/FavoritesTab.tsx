@@ -125,7 +125,7 @@ export default function FavoritesTab() {
   return (
     <>
       {/* Büyüme raporu 3.1 / 3.2: favori takım bildirimleri + ana ekrana ekle */}
-      <WebPushPanel />
+      <WebPushPanel key={account} hasTeams={teamIds.length > 0} />
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>{t('favorites.teams')}</h2>
         {q.isLoading ? <p className={styles.hint}>{t('loading')}</p> : null}

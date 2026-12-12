@@ -15,6 +15,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (!userId) return;
     const input = readJsonBody(req);
     const token = optionalString(input.token, 2048);
+    if (req.method === 'DELETE' && typeof input.binding === 'string') {
+      await prisma.pushToken.deleteMany({ where: { id: input.binding, platform: 'web', userId } });
+      return res.status(204).end();
+    }
     if (!token) return res.status(400).end();
     if (req.method === 'DELETE') {
       const web = await binding(userId, token);

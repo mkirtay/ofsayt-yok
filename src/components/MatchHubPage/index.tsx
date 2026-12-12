@@ -1237,6 +1237,11 @@ export default function MatchHubPage({
                   </Link>
                 </p>
               ) : null}
+              {account && favoriteTeamIds.length > 0 && activeTab === 'favorites' && !uefaFixtureMode && (
+                <p className={styles.favGuestNote}>
+                  <Link className={styles.emptyAction} href="/profile?tab=favorites">{tc('push.manage')}</Link>
+                </p>
+              )}
               {listNode}
             </div>
             {showDetailPanel ? (

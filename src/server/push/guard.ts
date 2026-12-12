@@ -18,6 +18,7 @@ export async function guardPush(req: NextApiRequest, res: NextApiResponse, bucke
   res.setHeader('Cache-Control', 'private, no-store');
   const auth = await requireAuth(req, res);
   if (!auth.ok) return;
+  if (req.body?.account && req.body.account !== auth.userId) { res.status(409).end(); return; }
   if (!trustedMutation(req)) { res.status(403).end(); return; }
   if (process.env.NODE_ENV !== 'test' && !getRedisClient()) { res.status(503).end(); return; }
   const rl = await hitFixedWindowRateLimit('push:' + bucket + ':' + auth.userId, max, 60000, { failClosed: true });

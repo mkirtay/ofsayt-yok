@@ -14,6 +14,8 @@ type Events = {
   league_join: Record<string, never>;
   invite_share: { channel: 'copy' | 'whatsapp' | 'league_whatsapp' | 'league_share' };
   team_pass_purchase: { cost: number };
+  push_permission: { result: NotificationPermission };
+  push_click: Record<string, never>;
   push_enable: Record<string, never>;
   /** Hakem sayfasından maç sayfasına geçiş (reklam → hakem → maç yolculuğu). */
   referee_match_click: { slot: 'next_card'; referee_id: number; match_id: number };
