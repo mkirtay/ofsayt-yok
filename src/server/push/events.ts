@@ -26,7 +26,7 @@ type Mark = {
   firstSeen: number;
   phase: 'baseline' | 'pending' | 'verified' | 'cancelled';
   missing?: number;
-  beforeRemoval?: string;
+  confirmedScore?: string;
 };
 export type Snapshot = { at: number; state: number; marks: Mark[]; started: boolean; finished: boolean; score: string };
 export const liveStates = [2, 3, 4, 6, 9, 11, 18, 21, 22, 23, 25];
@@ -116,8 +116,7 @@ export function advance(f: SportmonksFixture, at: number, previous: Snapshot | n
         next.marks.push(mark);
       }
       present.add(mark);
-      delete mark.missing;
-      delete mark.beforeRemoval;
+
       if (mark.phase !== 'pending') continue;
       if (baseline || now - mark.firstSeen >= ttl.GOAL * 1000) {
         mark.phase = 'baseline';
@@ -144,16 +143,29 @@ export function advance(f: SportmonksFixture, at: number, previous: Snapshot | n
       );
       if (!verified.ok) continue;
       mark.phase = 'verified';
+      mark.confirmedScore = score;
       emit('GOAL', 'goal:' + mark.id, mark.firstSeen, goal.minute);
       const standing = scoreAtEvent(eventsUpTo(rows, goal.id) ?? [], home.id, away.id);
       const notice = events.at(-1);
-      if (notice?.kind === 'GOAL' && standing.reliable) notice.score = standing.home + '-' + standing.away;
+      if (notice?.kind === 'GOAL' && standing.reliable) {
+        notice.score = standing.home + '-' + standing.away;
+        mark.confirmedScore = notice.score;
+      }
     }
-  // Require a matching score reduction and two coherent observations before correcting.
+  // A scoreboard may be corrected before the provider removes the event row.
+  // Suspend delivery immediately and require a second read before notifying.
+
   const invalidated: string[] = [];
-  if ((active || final) && consistent && Array.isArray(f.events))
+  if ((active || final) && score && Array.isArray(f.events))
     for (const mark of next.marks) {
-      if (present.has(mark) || mark.phase === 'cancelled' || mark.phase === 'baseline') continue;
+      if (mark.phase === 'cancelled' || mark.phase === 'baseline') continue;
+      const [oldHome, oldAway] = (mark.confirmedScore ?? '').split('-').map(Number);
+      const reduced = oldHome > h || oldAway > a;
+      if (present.has(mark) && (consistent || !reduced)) {
+        delete mark.missing;
+        continue;
+      }
+      if (!consistent && !reduced) continue;
       if (mark.phase === 'pending') {
         mark.phase = 'cancelled';
         continue;
@@ -162,11 +174,9 @@ export function advance(f: SportmonksFixture, at: number, previous: Snapshot | n
       invalidated.push(key);
       if (!mark.missing) {
         mark.missing = at;
-        mark.beforeRemoval = previous?.score;
       } else if (at - mark.missing >= 20000) {
         mark.phase = 'cancelled';
-        const [oldHome, oldAway] = (mark.beforeRemoval ?? '').split('-').map(Number);
-        if (!baseline && (oldHome > h || oldAway > a) && now - mark.firstSeen < 600000)
+        if (!baseline && reduced && now - mark.firstSeen < 600000)
           emit('GOAL_CORRECTION', 'correction:' + mark.id, at, 0, key);
       }
     }

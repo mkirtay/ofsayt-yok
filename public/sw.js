@@ -73,7 +73,8 @@ async function openNotice(data) {
   const windows = list.filter(c => new URL(c.url).origin === self.location.origin);
   let client = windows.find(c => destination(c.url) === path);
   if (!client) {
-    const current = windows.find(c => destination(c.url) && 'navigate' in c);
+    const current = windows.find(c => 'navigate' in c &&
+      !/^\/(auth|admin|odeme|api|hesap-silme)(\/|$)/.test(new URL(c.url).pathname));
     if (current) client = await current.navigate(path).catch(() => null);
   }
   if (!client) client = await self.clients.openWindow(path);

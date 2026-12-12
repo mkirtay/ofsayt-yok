@@ -79,3 +79,14 @@ it('requires actual final states, distinguishes AET and penalties', () => {
     expect(step(f, 3, end.next).events).toEqual([]);
   }
 });
+
+it('suspends pending sends when the scoreboard rolls back before the event feed', () => {
+  const f = fixture(2, [goal()], [1, 0]);
+  const sent = step(f, 3, step(f, 2, live).next);
+  const corrected = fixture(2, [goal()], [0, 0]);
+  const hold = step(corrected, 4, sent.next);
+  expect(hold.invalidated).toEqual([sent.events[0].key]);
+  expect(hold.events).toEqual([]);
+  expect(step(corrected, 5, hold.next).events[0]).toMatchObject({ kind: 'GOAL_CORRECTION', score: '0-0' });
+  expect(step(f, 5, hold.next).events).toEqual([]);
+});

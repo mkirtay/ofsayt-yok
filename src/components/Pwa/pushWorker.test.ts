@@ -60,6 +60,7 @@ it('rejects external and sensitive links, focuses the right tab and reuses the P
   await click('/matches/123-a');
   expect(client.focus).toHaveBeenCalledOnce();
   expect(client.navigate).not.toHaveBeenCalled();
+  client.url = 'https://www.getscor3.com/profile?tab=favorites';
   await click('/matches/42-b');
   expect(client.navigate).toHaveBeenCalledWith('/matches/42-b');
   expect(openWindow).not.toHaveBeenCalled();

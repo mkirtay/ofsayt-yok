@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
+import { SessionProvider } from 'next-auth/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 const router = vi.hoisted(() => ({ pathname: '/' }));
@@ -22,7 +23,7 @@ import { usesStaticPageLayout } from './staticPageLayout';
 
 const render = (pathname: string) => {
   router.pathname = pathname;
-  return renderToStaticMarkup(<Layout>içerik</Layout>);
+  return renderToStaticMarkup(<SessionProvider session={null}><Layout>içerik</Layout></SessionProvider>);
 };
 
 const read = (rel: string) => readFileSync(path.resolve(__dirname, '../../..', rel), 'utf8');
