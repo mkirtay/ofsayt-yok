@@ -14,25 +14,8 @@ import { useToast } from '@/components/Toast';
 import styles from './profile.module.scss';
 import WebPushPanel from '@/components/WebPush';
 
-type Favorites = { favoriteTeamIds: number[]; favoriteLeagueIds: number[] };
-const FAV_KEY = ['favorites-me'] as const;
-
-async function fetchFavorites(): Promise<Favorites> {
-  const res = await fetch('/api/user/favorites', { credentials: 'include' });
-  if (!res.ok) throw new Error('favorites');
-  return res.json() as Promise<Favorites>;
-}
-
-async function saveFavorites(patch: Partial<Favorites>): Promise<Favorites> {
-  const res = await fetch('/api/user/favorites', {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    credentials: 'include',
-    body: JSON.stringify(patch),
-  });
-  if (!res.ok) throw new Error('favorites-save');
-  return res.json() as Promise<Favorites>;
-}
+import { useSession } from 'next-auth/react';
+import { favoritesKey, favoritesRequest, type Favorites } from '@/lib/accountFavorites';
 
 type Named = { id: number; name: string; logo: string | null };
 
@@ -82,7 +65,9 @@ function useLeagueNames(ids: number[]): Map<number, Named | null> {
 export default function FavoritesTab() {
   const { t } = useTranslation('profile');
   const queryClient = useQueryClient();
-  const q = useQuery({ queryKey: FAV_KEY, queryFn: fetchFavorites, staleTime: 30_000 });
+  const account = useSession().data?.user?.id;
+  const FAV_KEY = favoritesKey(account);
+  const q = useQuery({ queryKey: FAV_KEY, queryFn: () => favoritesRequest(account!), enabled: !!account });
   const teamIds = q.data?.favoriteTeamIds ?? [];
   const leagueIds = q.data?.favoriteLeagueIds ?? [];
   const teams = useTeamNames(teamIds);
@@ -93,35 +78,42 @@ export default function FavoritesTab() {
   const { show, toastNode } = useToast(t('toastClose'));
 
   async function remove(kind: 'team' | 'league', id: number) {
-    if (!q.data) return;
+    if (!q.data || !account || busy) return;
+    setBusy(true);
     const next: Favorites = {
       favoriteTeamIds: kind === 'team' ? teamIds.filter((x) => x !== id) : teamIds,
       favoriteLeagueIds: kind === 'league' ? leagueIds.filter((x) => x !== id) : leagueIds,
     };
     queryClient.setQueryData(FAV_KEY, next); // iyimser güncelleme
     try {
-      queryClient.setQueryData(FAV_KEY, await saveFavorites(kind === 'team' ? { favoriteTeamIds: next.favoriteTeamIds } : { favoriteLeagueIds: next.favoriteLeagueIds }));
+      queryClient.setQueryData(FAV_KEY, await favoritesRequest(account, kind === 'team' ? { remove: [id], add: [] } : { favoriteLeagueIds: next.favoriteLeagueIds }));
     } catch {
       queryClient.setQueryData(FAV_KEY, q.data);
+      void q.refetch();
       show('error', t('favorites.error'));
-    }
+    } finally { setBusy(false); }
   }
 
   async function importFromDevice() {
+    if (!account) return;
     let local: number[] = [];
     try {
       local = parseLocalFavoriteIds(localStorage.getItem(HOME_FAVORITES_LS_KEY));
     } catch {
       /* localStorage kapalı */
     }
-    const { merged, added } = mergeFavoriteIds(teamIds, local);
+    const { added } = mergeFavoriteIds(teamIds, local);
     if (added.length === 0) {
       show('success', local.length === 0 ? t('favorites.importNone') : t('favorites.importNothingNew'));
       return;
     }
     setBusy(true);
     try {
-      queryClient.setQueryData(FAV_KEY, await saveFavorites({ favoriteTeamIds: merged }));
+      queryClient.setQueryData(FAV_KEY, await favoritesRequest(account, { add: added, remove: [] }));
+      try {
+        const raw = localStorage.getItem(HOME_FAVORITES_LS_KEY);
+        localStorage.setItem(HOME_FAVORITES_LS_KEY, JSON.stringify(parseLocalFavoriteIds(raw).filter(id => !teamIds.includes(id) && !added.includes(id))));
+      } catch { /* The server copy was saved. */ }
       show('success', t('favorites.imported', { count: added.length }));
     } catch {
       show('error', t('favorites.error'));

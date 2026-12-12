@@ -1,4 +1,5 @@
 {
+  "importDeviceTeams": "Bu cihazdaki takımları hesabına aktar",
   "pwa": {
     "install": "{{brand}} uygulamasını yükle",
     "intro": "Canlı skorlara ana ekranından tek dokunuşla ulaş.",

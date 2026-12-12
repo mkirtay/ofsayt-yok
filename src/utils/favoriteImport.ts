@@ -1,4 +1,4 @@
-/** Ana sayfanın (henüz DB'ye taşınmamış) favori takımlarını tuttuğu localStorage anahtarı. */
+/** Misafirlerin favori takımlarını tuttuğu localStorage anahtarı. */
 export const HOME_FAVORITES_LS_KEY = 'oy_fav_club_teams';
 export const MAX_FAVORITES = 50;
 

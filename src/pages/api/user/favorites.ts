@@ -2,7 +2,9 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { prisma } from '@/lib/prisma';
 import { getRequestUserId } from '@/lib/mobileAuth';
 
-const MAX_FAVORITES = 50;
+import { changeTeams } from '@/lib/accountFavorites';
+import { trustedMutation } from '@/server/push/guard';
+import { MAX_FAVORITES } from '@/utils/favoriteImport';
 
 function parseIntArray(val: unknown): number[] | null {
   if (!Array.isArray(val)) return null;
@@ -18,11 +20,13 @@ function parseIntArray(val: unknown): number[] | null {
 }
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  res.setHeader('Cache-Control', 'private, no-store');
   const userId = await getRequestUserId(req, res);
   if (!userId) {
     return res.status(401).json({ error: 'Giriş yapmanız gerekiyor.' });
   }
 
+  if (req.headers['x-scor3-account'] && req.headers['x-scor3-account'] !== userId) return res.status(409).end();
   try {
     if (req.method === 'GET') {
       const user = await prisma.user.findUnique({
@@ -34,7 +38,23 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     if (req.method === 'PATCH') {
+      if (!trustedMutation(req)) return res.status(403).end();
       const body = req.body ?? {};
+      if (body.add !== undefined || body.remove !== undefined) {
+        const add = parseIntArray(body.add);
+        const remove = parseIntArray(body.remove);
+        if (!add || !remove) return res.status(400).end();
+        // Apply intent to the latest row, including concurrent profile and other-device edits.
+        const result = await prisma.$transaction(async tx => {
+          const [row] = await tx.$queryRaw<{ favoriteTeamIds: number[] | null }[]>`SELECT "favoriteTeamIds" FROM "User" WHERE id = ${userId} FOR UPDATE`;
+          if (!row) return null;
+          const ids = changeTeams(row.favoriteTeamIds ?? [], { add, remove });
+          if (ids.length > MAX_FAVORITES) return null;
+          return tx.user.update({ where: { id: userId }, data: { favoriteTeamIds: ids },
+            select: { favoriteTeamIds: true, favoriteLeagueIds: true } });
+        });
+        return result ? res.json(result) : res.status(409).end();
+      }
       const data: { favoriteTeamIds?: number[]; favoriteLeagueIds?: number[] } = {};
 
       if (body.favoriteTeamIds !== undefined) {

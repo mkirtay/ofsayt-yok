@@ -2,6 +2,8 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useSyncExt
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
+import { useQuery } from '@tanstack/react-query';
+import { favoritesKey, favoritesRequest } from '@/lib/accountFavorites';
 import { useSession } from 'next-auth/react';
 import { useI18n, useTranslation } from '@/lib/i18n';
 import {
@@ -289,7 +291,17 @@ export default function MatchHubPage({
     }
   }, [sidebarData?.selectedSeasonId, selectedSeasonId]);
 
-  const [favoriteTeamIds, setFavoriteTeamIds] = useState<number[]>([]);
+  const { status: sessionStatus, data: sessionData } = useSession();
+  const account = sessionData?.user?.id;
+  const [guestIds, setGuestIds] = useState<number[]>([]);
+  const [saveError, setSaveError] = useState(false);
+  const saving = useRef(false);
+  const accountFavorites = useQuery({
+    queryKey: favoritesKey(account), queryFn: () => favoritesRequest(account!), enabled: !!account,
+    refetchOnWindowFocus: true, retry: 1,
+  });
+  const favoriteTeamIds = useMemo(() => account ? accountFavorites.data?.favoriteTeamIds ?? [] : guestIds,
+    [account, accountFavorites.data, guestIds]);
 
   // Polling `useHomeHubMatches` içinde (react-query `refetchInterval`): canlı/başlamak üzere maç varken
   // 30 sn, yoksa 5 dk; sekme gizliyken durur.
@@ -317,7 +329,7 @@ export default function MatchHubPage({
     try {
       const ids = parseLocalFavoriteIds(localStorage.getItem(HOME_FAVORITES_LS_KEY));
       // eslint-disable-next-line react-hooks/set-state-in-effect -- favori kulüpler localStorage'dan yalnız istemcide okunur (SSR/hydration uyumu)
-      if (ids.length) setFavoriteTeamIds(ids);
+      if (ids.length) setGuestIds(ids);
     } catch {}
   }, []);
 
@@ -339,13 +351,30 @@ export default function MatchHubPage({
   }, [favToast]);
 
   const toggleFavoriteTeam = useCallback(
-    (homeTeamId: number, awayTeamId: number) => {
+    async (homeTeamId: number, awayTeamId: number) => {
       const { next, change } = toggleMatchFavorite(favoriteTeamIds, homeTeamId, awayTeamId);
       if (!change) return;
-      setFavoriteTeamIds(next);
-      try {
-        localStorage.setItem(HOME_FAVORITES_LS_KEY, JSON.stringify(next));
-      } catch {}
+      if (saving.current || sessionStatus === 'loading') return;
+      if (account) {
+        if (!accountFavorites.data) { setSaveError(true); void accountFavorites.refetch(); return; }
+        saving.current = true;
+        try {
+          await favoritesRequest(account, {
+            add: next.filter(id => !favoriteTeamIds.includes(id)),
+            remove: favoriteTeamIds.filter(id => !next.includes(id)),
+          });
+          setSaveError(false);
+        } catch {
+          setSaveError(true);
+          return;
+        } finally {
+          await accountFavorites.refetch();
+          saving.current = false;
+        }
+      } else {
+        setGuestIds(next);
+        try { localStorage.setItem(HOME_FAVORITES_LS_KEY, JSON.stringify(next)); } catch {}
+      }
       const toast = () => setFavToast((prev) => ({ id: (prev?.id ?? 0) + 1, added: change === 'added', visible: true }));
       // İlk yıldızlama: kısa bildirim yerine "Favoriler sekmesinde" baloncuğu, görünür Favoriler sekmesinin/çipinin
       // yanında (bir kez). Sekme ekranda yoksa ya da katman yüklenemezse olağan bildirim.
@@ -366,9 +395,8 @@ export default function MatchHubPage({
       }
       toast();
     },
-    [favoriteTeamIds, tc],
+    [favoriteTeamIds, tc, account, accountFavorites, sessionStatus],
   );
-  const { status: sessionStatus, data: sessionData } = useSession();
   const comboAccess = Boolean(sessionData?.user?.comboAccess);
   const isMobileLayout = useSyncExternalStore(subscribeMobile, getMobileSnapshot, getMobileServerSnapshot);
   // Kombine kartı: mobilde ilk maç grubunun altındaki satırda (Frikik kartının ardından), masaüstünde sol sütunda puan tablosunun üstünde.
@@ -1193,7 +1221,14 @@ export default function MatchHubPage({
                 </div>
               ) : null}
               {delayedNote}
-              {/* Ana sayfa favorileri yalnız bu cihazda (localStorage); hesaba otomatik gitmez — misafire nerede durduğunu söyle. */}
+              {account && (saveError || accountFavorites.isError) && (
+                <p className={styles.favGuestNote} role="alert">{tc('connectionError')}</p>
+              )}
+              {account && guestIds.length > 0 && activeTab === 'favorites' && (
+                <p className={styles.favGuestNote}>
+                  <Link href="/profile?tab=favorites" className={styles.emptyAction}>{tc('importDeviceTeams')}</Link>
+                </p>
+              )}
               {activeTab === 'favorites' && sessionStatus === 'unauthenticated' && !uefaFixtureMode ? (
                 <p className={styles.favGuestNote}>
                   {t('hub.favoritesGuestNote')}{' '}

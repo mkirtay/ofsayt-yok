@@ -1,4 +1,5 @@
 {
+  "importDeviceTeams": "Import teams from this device into your account",
   "pwa": {
     "install": "Install {{brand}}",
     "intro": "Open live scores from your home screen with one tap.",

@@ -1,5 +1,5 @@
 /**
- * Ana sayfa favorileri (yalnız bu cihaz, `localStorage` — hesapla senkron değil; üye profilden içeri aktarır, bkz.
+ * Ana sayfa favorileri (misafirler cihazda, üyeler hesapta; açık onayla içeri aktarma için bkz.
  * Profile/FavoritesTab). Yıldız aç/kapa kuralı ve "Favoriler (n)" sayacı.
  *
  * Sayaç ISR HTML'inde bilinmez: hub'ın başındaki satır içi betik boyamadan önce sayıyı `<html>` üzerindeki CSS
