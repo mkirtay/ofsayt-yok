@@ -178,3 +178,14 @@ table {
   letter-spacing: $score-letter-spacing;
   font-weight: 800;
 }
+
+// iOS Safari 16 px altı yazı alanına odaklanınca sayfayı yakınlaştırır; ana ekran uygulamasında (PWA) bu yakınlaştırma
+// geri alınamaz gibi kalır. Yalnız dokunmatik cihazlarda tüm yazı alanları en az 16 px; masaüstü tasarımı değişmez.
+// `!important`: bileşen modüllerindeki 13–14 px sınıf kuralları element seçicisini ezer.
+@media (hover: none) and (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']),
+  textarea,
+  select {
+    font-size: max(16px, 1em) !important;
+  }
+}
