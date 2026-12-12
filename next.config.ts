@@ -73,6 +73,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: '/:path*', headers: SECURITY_HEADERS },
+      { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache, must-revalidate' }] },
       // Ödeme dönüş sayfaları: Hikie adrese kişisel sorgu (customerEmail …) ekler; dışarı giden isteklerde adres (Referer)
       // gitmesin. Aynı anahtarlı sonraki kural öncekini ezer (yalnız bu yollarda).
       { source: '/odeme/:path*', headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }] },

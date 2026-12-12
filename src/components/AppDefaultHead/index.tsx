@@ -1,6 +1,6 @@
 import Head from 'next/head';
 import { siteBaseUrl } from '@/lib/siteUrl';
-import { BRAND_ICON_SVG, OG_DEFAULT_IMAGE } from '@/config/brandImages';
+import { BRAND_INK, BRAND_ICON_SVG, OG_DEFAULT_IMAGE } from '@/config/brandImages';
 import { BRAND } from '@/config/brand';
 
 /**
@@ -30,6 +30,10 @@ export default function AppDefaultHead() {
       <link rel="icon" href="/favicon.ico" sizes="any" />
       <link rel="icon" href="/brand/favicon-32.png" type="image/png" sizes="32x32" />
       <link rel="icon" href="/brand/favicon-16.png" type="image/png" sizes="16x16" />
+      <meta name="theme-color" content={BRAND_INK} />
+      <meta name="mobile-web-app-capable" content="yes" />
+      <meta name="apple-mobile-web-app-capable" content="yes" />
+      <meta name="apple-mobile-web-app-title" content={BRAND.shortName} />
       <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
       <link rel="manifest" href="/manifest.webmanifest" />
     </Head>

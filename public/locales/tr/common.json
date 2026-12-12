@@ -1,4 +1,11 @@
 {
+  "pwa": {
+    "install": "{{brand}} uygulamasını yükle",
+    "intro": "Canlı skorlara ana ekranından tek dokunuşla ulaş.",
+    "ios": "{{brand}}’ü ana ekranına eklemek için Safari’de Paylaş menüsünü aç, Ana Ekrana Ekle’yi seç ve Ekle’ye dokun.",
+    "offline": "Çevrimdışısın. Skorlar güncel olmayabilir.",
+    "reconnect": "Bağlantı geri geldi. Güncel skorlar için sayfayı yenile."
+  },
   "loading": "Yükleniyor…",
   "error": "Bir hata oluştu.",
   "connectionError": "Bağlantı hatası. Lütfen tekrar deneyin.",

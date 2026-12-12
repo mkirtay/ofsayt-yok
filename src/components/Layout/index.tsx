@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
 import { useRouter } from 'next/router';
+import Pwa from '../Pwa';
 import Header from '../Header';
 import Footer from '../Footer';
 import Container from '../Container';
@@ -23,6 +24,7 @@ export default function Layout({ children }: LayoutProps) {
       <div className={isStatic ? styles.shell : undefined}>
         <Header />
         <main className={isStatic ? styles.main : `${styles.main} ${styles.mainFill}`}>{children}</main>
+        <Pwa />
         <Container className={styles.sponsor}>
           <SponsorSlider />
         </Container>

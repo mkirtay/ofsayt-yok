@@ -5,7 +5,7 @@ import { VAPID_PUBLIC_KEY } from '@/config/webPush';
 import { trackGrowth } from '@/lib/growthEvents';
 
 /**
- * Favori takım bildirimleri (büyüme raporu 3.1) + ana ekrana ekle (3.2). Profil › Favorilerim'in üstünde.
+ * Favori takım bildirimleri (büyüme raporu 3.1). Profil › Favorilerim'in üstünde.
  * Bildirim: service worker (/sw.js) + Push API aboneliği → /api/push/register (platform "web"). VAPID açık anahtarı
  * config/webPush.ts'te; tarayıcı desteklemiyorsa bildirim bölümü görünmez.
  */
@@ -17,14 +17,10 @@ function urlBase64ToUint8Array(base64: string): Uint8Array {
   return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
 }
 
-type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
-
 export default function WebPushPanel() {
   const [supported, setSupported] = useState(false);
   const [state, setState] = useState<'unknown' | 'on' | 'off' | 'denied'>('unknown');
   const [busy, setBusy] = useState(false);
-  const [install, setInstall] = useState<InstallEvent | null>(null);
-
   useEffect(() => {
     const ok = !!VAPID && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
     if (ok) {
@@ -32,14 +28,8 @@ export default function WebPushPanel() {
         const sub = Notification.permission === 'denied' ? null : await reg?.pushManager.getSubscription();
         setSupported(true);
         setState(Notification.permission === 'denied' ? 'denied' : sub ? 'on' : 'off');
-      });
+      }).catch(() => setSupported(false));
     }
-    const onPrompt = (e: Event) => {
-      e.preventDefault();
-      setInstall(e as InstallEvent);
-    };
-    window.addEventListener('beforeinstallprompt', onPrompt);
-    return () => window.removeEventListener('beforeinstallprompt', onPrompt);
   }, []);
 
   const enable = async () => {
@@ -47,7 +37,7 @@ export default function WebPushPanel() {
     try {
       const perm = await Notification.requestPermission();
       if (perm !== 'granted') return setState(perm === 'denied' ? 'denied' : 'off');
-      const reg = await navigator.serviceWorker.register('/sw.js');
+      const reg = await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' });
       await navigator.serviceWorker.ready;
       const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID) as BufferSource }));
       const res = await fetch('/api/push/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: JSON.stringify(sub), platform: 'web' }) });
@@ -98,21 +88,6 @@ export default function WebPushPanel() {
         </div>
       ) : null}
       <DigestOptIn />
-      {install ? (
-        <div className={styles.row}>
-          <p className={styles.text}>Scor3&apos;ü ana ekranına ekle: uygulama gibi tek dokunuşla aç.</p>
-          <button
-            type="button"
-            className={styles.ghost}
-            onClick={() => {
-              void install.prompt();
-              setInstall(null);
-            }}
-          >
-            Ana ekrana ekle
-          </button>
-        </div>
-      ) : null}
     </section>
   );
 }

@@ -29,7 +29,7 @@
   --touch-target: 40px; // buton/pill min. yükseklik
 
   // Üst header yüksekliği (sticky SubHeader ve mobil menü buna göre konumlanır)
-  --header-height: 64px;
+  --header-height: calc(64px + env(safe-area-inset-top, 0px));
 
   // Alt navigasyon (§3/§4)
   --bottom-nav-height: 58px;
@@ -149,7 +149,7 @@
 
 @include v.below-desktop {
   :root {
-    --header-height: 60px;
+    --header-height: calc(60px + env(safe-area-inset-top, 0px));
   }
 }
 

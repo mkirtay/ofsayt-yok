@@ -3,6 +3,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import {
+  BRAND_INK,
   BRAND_ICON_SVG,
   BRAND_LOGO_PNG,
   BRAND_LOGO_SVG_ON_DARK,
@@ -75,7 +76,13 @@ describe('marka görselleri', () => {
 
   it('manifest: PWA ikonları 192/512 + maskable 512 (tam dolu zemin) ve dosya boyutları tutarlı', async () => {
     const m = buildWebManifest();
-    expect(m.name).toBe(BRAND.name);
+    expect(m).toMatchObject({
+      id: '/', start_url: '/', scope: '/', display: 'standalone', lang: 'tr',
+      name: BRAND.name, short_name: BRAND.shortName, theme_color: BRAND_INK, background_color: BRAND_INK,
+    });
+    expect(m.icons.map(({ sizes, purpose }) => [sizes, purpose])).toEqual(
+      expect.arrayContaining([['192x192', 'any'], ['512x512', 'any'], ['512x512', 'maskable']]),
+    );
     expect(m.icons).toBe(BRAND_PWA_ICONS);
     for (const icon of BRAND_PWA_ICONS) {
       const meta = await sharp(pub(icon.src)).metadata();

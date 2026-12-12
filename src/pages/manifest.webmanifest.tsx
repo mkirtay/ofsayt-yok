@@ -5,6 +5,7 @@ import { BRAND_INK, BRAND_PWA_ICONS } from '@/config/brandImages';
 /** Web uygulama bildirimi. Ad `config/brand.ts`'ten okunur (statik dosya olsaydı marka değişiminde unutulurdu). */
 export function buildWebManifest() {
   return {
+    id: '/',
     name: BRAND.name,
     short_name: BRAND.shortName,
     description: BRAND.description,

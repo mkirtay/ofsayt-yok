@@ -1,4 +1,11 @@
 {
+  "pwa": {
+    "install": "Install {{brand}}",
+    "intro": "Open live scores from your home screen with one tap.",
+    "ios": "To install {{brand}} in Safari, open Share, choose Add to Home Screen, then tap Add.",
+    "offline": "You’re offline. Scores may be out of date.",
+    "reconnect": "You’re back online. Refresh for the latest scores."
+  },
   "loading": "Loading…",
   "error": "An error occurred.",
   "connectionError": "Connection error. Please try again.",

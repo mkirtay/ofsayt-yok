@@ -2,7 +2,7 @@ import Head from 'next/head';
 import Link from 'next/link';
 import Container from '@/components/Container';
 
-/** Çevrimdışı yedek sayfa (büyüme raporu 3.2): service worker ağ yokken gezinmede bunu gösterir (public/sw.js). */
+/** Çevrimdışı yedek sayfa (büyüme raporu 3.2): ağsız ilk açılış için public/sw.js bağımsız bir yanıt verir. */
 export default function OfflinePage() {
   return (
     <Container>

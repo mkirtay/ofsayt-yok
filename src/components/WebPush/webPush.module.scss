@@ -86,3 +86,24 @@
     accent-color: $color-primary;
   }
 }
+
+.connection {
+  position: fixed;
+  inset: auto 0 0;
+  @include below-desktop {
+    bottom: calc(var(--bottom-nav-height) + var(--safe-bottom));
+  }
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: $spacing-2;
+  padding: $spacing-2
+    max(#{$spacing-4}, env(safe-area-inset-right, 0px)) $spacing-2
+    max(#{$spacing-4}, env(safe-area-inset-left, 0px));
+  background: $color-surface;
+  color: $color-text;
+  font-size: var(--fs-body);
+  border-top: 2px solid $color-warning;
+}

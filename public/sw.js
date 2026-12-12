@@ -1,30 +1,35 @@
-/* Scor3 service worker (büyüme raporu 3.1 / 3.2): web bildirimleri + çevrimdışı yedek sayfa.
- * Önbellek stratejisi bilerek dar: yalnız sayfa gezinmesinde ağ hata verirse /offline gösterilir; başka hiçbir istek
- * önbelleğe alınmaz (canlı skor her zaman ağdan). */
-const OFFLINE_CACHE = 'scor3-offline-v1';
-const OFFLINE_URL = '/offline';
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(OFFLINE_CACHE).then((c) => c.add(new Request(OFFLINE_URL, { cache: 'reload' }))).catch(() => {}));
-  self.skipWaiting();
-});
-
+/* Yalnız halka açık sayfa gezinmeleri. Cache Storage'a yazma, HTTP yanıtlarını değiştirme. */
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== OFFLINE_CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()),
-  );
+  event.waitUntil(caches.delete('scor3-offline-v1').catch(() => false).then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.mode !== 'navigate') return;
-  event.respondWith(fetch(event.request).catch(() => caches.match(OFFLINE_URL).then((r) => r || Response.error())));
+  const request = event.request;
+  if (request.method !== 'GET' || request.mode !== 'navigate' || request.destination !== 'document') return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin || request.headers.has('RSC') || url.searchParams.has('_rsc')) return;
+  if (url.pathname !== '/' && !/^\/(matches|teams|players|lig|standings|news|bugun|offline)(\/|$)/.test(url.pathname)) return;
+
+  // Next HTML/JS önbelleği gerektirmeyen, kişisel veri ve skor içermeyen hata ekranı.
+  event.respondWith(fetch(request).catch(() => {
+    const en = self.navigator.language.startsWith('en');
+    const title = en ? 'No connection' : 'Bağlantı yok';
+    const message = en ? 'Reconnect and reload for live scores.' : 'Canlı skorlar için bağlantın gelince sayfayı yenile.';
+    return new Response(`<!doctype html><html lang="${en ? 'en' : 'tr'}"><meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark light">
+      <title>${title} · Scor3</title><main style="font:1rem system-ui;text-align:center;padding:10vh 1rem">
+      <h1>${title}</h1><p>${message}</p><a href="">${en ? 'Retry' : 'Tekrar dene'}</a></main></html>`, {
+      status: 503,
+      headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
+    });
+  }));
 });
 
 self.addEventListener('push', (event) => {
   let data = {};
   try {
     data = event.data ? event.data.json() : {};
-  } catch (e) {
+  } catch {
     data = { title: 'Scor3', body: event.data ? event.data.text() : '' };
   }
   const title = data.title || 'Scor3';
