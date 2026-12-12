@@ -25,34 +25,66 @@ self.addEventListener('fetch', (event) => {
   }));
 });
 
-self.addEventListener('push', (event) => {
-  let data = {};
+function destination(raw) {
+  if (typeof raw !== 'string' || !raw || raw.length > 512) return null;
   try {
-    data = event.data ? event.data.json() : {};
-  } catch {
-    data = { title: 'Scor3', body: event.data ? event.data.text() : '' };
-  }
-  const title = data.title || 'Scor3';
-  event.waitUntil(
-    self.registration.showNotification(title, {
-      body: data.body || '',
-      icon: '/brand/icon-192.png',
-      badge: '/brand/icon-192.png',
-      tag: data.tag || undefined,
-      data: { url: data.url || '/' },
-    }),
-  );
-});
+    const url = new URL(raw, self.location.origin);
+    if (url.origin !== self.location.origin || url.username || url.password) return null;
+    if (url.pathname !== '/' && !/^\/matches\/[1-9]\d*(?:-[a-z0-9-]+)?$/.test(url.pathname)) return null;
+    return url.pathname;
+  } catch { return null; }
+}
 
-self.addEventListener('notificationclick', (event) => {
+async function resolveMessage(data, click) {
+  if (!data || typeof data.binding !== 'string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(data.binding)) return null;
+  if (!click && (!Number.isSafeInteger(data.expires) || data.expires <= Date.now() ||
+    (data.test !== true && !/^sm:\d+:(?:goal:\d+|correction:\d+|start|final)$/.test(data.eventKey)))) return null;
+  const sub = await self.registration.pushManager.getSubscription();
+  if (!sub) return null;
+  const res = await fetch('/api/push/resolve', {
+    method: 'POST', credentials: 'same-origin', redirect: 'error', cache: 'no-store',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token: JSON.stringify(sub), binding: data.binding, test: data.test, eventKey: data.eventKey, click }),
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!res.ok) return null;
+  return click ? true : res.json();
+}
+
+async function displayPush(event) {
+  const data = event.data?.json();
+  const notice = await resolveMessage(data, false);
+  if (!notice || Date.now() >= data.expires) return;
+  const url = destination(notice.url);
+  if (!url || typeof notice.body !== 'string' || typeof notice.title !== 'string' || typeof notice.tag !== 'string') return;
+  await self.registration.showNotification(notice.title.slice(0, 100), {
+    body: notice.body.slice(0, 240), tag: notice.tag.slice(0, 100),
+    icon: '/brand/icon-192.png', badge: '/brand/icon-192.png', data: { url, binding: data.binding },
+  });
+}
+
+async function openNotice(data) {
+  const target = destination(data?.url);
+  if (!target) return;
+  const offline = self.navigator.onLine === false;
+  if (!offline && !await resolveMessage(data, true)) return;
+  const path = offline ? '/' : target;
+  const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  const windows = list.filter(c => new URL(c.url).origin === self.location.origin);
+  let client = windows.find(c => destination(c.url) === path);
+  if (!client) {
+    const current = windows.find(c => destination(c.url) && 'navigate' in c);
+    if (current) client = await current.navigate(path).catch(() => null);
+  }
+  if (!client) client = await self.clients.openWindow(path);
+  if (client) {
+    await client.focus();
+    client.postMessage({ type: 'scor3-push-click' });
+  }
+}
+
+self.addEventListener('push', event => event.waitUntil(displayPush(event).catch(() => undefined)));
+self.addEventListener('notificationclick', event => {
   event.notification.close();
-  const url = (event.notification.data && event.notification.data.url) || '/';
-  event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
-      for (const c of list) {
-        if (c.url.endsWith(url) && 'focus' in c) return c.focus();
-      }
-      return self.clients.openWindow(url);
-    }),
-  );
+  event.waitUntil(openNotice(event.notification.data).catch(() => undefined));
 });

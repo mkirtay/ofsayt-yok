@@ -21,6 +21,12 @@ export default function Pwa() {
     window.addEventListener('offline', offline);
     window.addEventListener('online', online);
     window.addEventListener('pageshow', sync);
+    const clicked = (event: MessageEvent) => {
+      if (event.source === navigator.serviceWorker.controller && event.data?.type === 'scor3-push-click') {
+        void import('@/lib/growthEvents').then(({ trackGrowth }) => trackGrowth('push_click', {}));
+      }
+    };
+    navigator.serviceWorker?.addEventListener('message', clicked);
     const unsubscribe = listenForInstall(window, setOffer);
     if (process.env.NODE_ENV === 'production' && window.isSecureContext && 'serviceWorker' in navigator) {
       void navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {
@@ -28,6 +34,7 @@ export default function Pwa() {
       });
     }
     return () => {
+      navigator.serviceWorker?.removeEventListener('message', clicked);
       unsubscribe();
       window.removeEventListener('offline', offline);
       window.removeEventListener('online', online);

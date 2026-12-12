@@ -18,6 +18,11 @@ type Row = { provider: string; tr: [string, string]; en: [string, string] };
 
 const ROWS: Row[] = [
   {
+    provider: 'Web Push (Apple, Google, Mozilla, Microsoft)',
+    tr: ['Tarayıcınızın abonelik adresi ve şifreli bildirim referansı.', 'Seçtiğiniz maç bildirimlerinin iletilmesi'],
+    en: ['Browser subscription address and encrypted notification reference.', 'Routing your selected match alerts'],
+  },
+  {
     provider: 'Hikie',
     tr: ['Ödeme sayfasına yalnız sipariş numarası iletilir; kart ve iletişim bilgilerini kullanıcı doğrudan Hikie\'ye girer. Hikie\'den ödeme sonucu, tutar, para birimi ve işlem numarası alınır.', 'Kredi satın alma ödemesi'],
     en: ['Only the order number is passed to the payment page; the user enters card and contact details directly at Hikie. We receive the payment result, amount, currency and transaction number.', 'Payment for credit purchases'],
